@@ -1,0 +1,202 @@
+const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const path = require('path');
+const dbService = require('./database');
+const ordersService = require('./orders.service');
+const filesService = require('./files.service');
+const pdfService = require('./pdf.service');
+const qrService = require('./qr.service');
+const whatsappService = require('./whatsapp.service');
+const evidenceServerService = require('./evidence-server.service');
+const evidenceSessionService = require('./evidence-session.service');
+const evidencePhotoService = require('./evidence-photo.service');
+
+// Handle creating/removing shortcuts on Windows when installing/uninstalling.
+// The package is optional in development, so fall through when it is not installed.
+let shouldQuitForSquirrel = false;
+try {
+    shouldQuitForSquirrel = require('electron-squirrel-startup');
+} catch (err) {
+    if (err.code !== 'MODULE_NOT_FOUND') {
+        throw err;
+    }
+}
+
+if (shouldQuitForSquirrel) {
+    app.quit();
+}
+
+let mainWindow;
+let evidenceServerInfo = null;
+
+const createWindow = () => {
+    mainWindow = new BrowserWindow({
+        width: 1200,
+        height: 800,
+        webPreferences: {
+            preload: path.join(__dirname, '../preload/preload.js'),
+            nodeIntegration: false,
+            contextIsolation: true,
+            webSecurity: false // Permitir cargar imágenes locales desde el file system con absolute paths
+        },
+        title: 'ReparaCell Cabada',
+    });
+
+    // Remove menu bar for cleaner look
+    mainWindow.setMenuBarVisibility(false);
+
+    mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
+
+    // mainWindow.webContents.openDevTools(); // Debug
+};
+
+app.whenReady().then(() => {
+    (async () => {
+        // Inicializar la base de datos y archivos en el directorio del ejecutable o userdata
+        let dataPath = path.join(app.getAppPath(), 'data'); // Portable if run locally
+        
+        if (app.isPackaged) {
+             // Si prefieres que sea 100% portable estando empaquetado, 
+             // usar path.dirname(process.execPath). 
+             // Aquí usaremos una carpeta local si podemos, de lo contrario appData
+             dataPath = path.join(path.dirname(process.execPath), 'data');
+        }
+
+        dbService.initDatabase(app.isPackaged ? path.dirname(process.execPath) : app.getAppPath());
+        filesService.setFilesDataPath(dataPath);
+
+        evidenceServerInfo = await evidenceServerService.startEvidenceServer();
+
+        createWindow();
+
+        app.on('activate', () => {
+            if (BrowserWindow.getAllWindows().length === 0) {
+                createWindow();
+            }
+        });
+    })().catch(err => {
+        console.error('No se pudo iniciar la app:', err);
+        app.quit();
+    });
+});
+
+app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') {
+        app.quit();
+    }
+});
+
+app.on('before-quit', () => {
+    evidenceServerService.stopEvidenceServer();
+});
+
+// IPC Handlers
+
+// Orders
+ipcMain.handle('orders:list', (event, filters) => {
+    const orders = ordersService.listOrders(filters);
+    return orders.map(o => ({
+        ...o,
+        warranty_status: ordersService.calculateWarrantyStatus(o)
+    }));
+});
+
+ipcMain.handle('orders:get', (event, id) => {
+    const order = ordersService.getOrderById(id);
+    if(order) order.warranty_status = ordersService.calculateWarrantyStatus(order);
+    return order;
+});
+
+ipcMain.handle('orders:create', (event, data) => {
+    return ordersService.createOrder(data);
+});
+
+ipcMain.handle('orders:update', (event, id, data) => {
+    return ordersService.updateOrder(id, data);
+});
+
+ipcMain.handle('orders:deliver', (event, id) => {
+    return ordersService.deliverOrder(id);
+});
+
+// Evidence capture
+ipcMain.handle('evidence:startCapture', async (event, orderId) => {
+    return evidenceServerService.startCaptureForOrder(orderId);
+});
+
+ipcMain.handle('evidence:getInfo', async (event, orderId) => {
+    const snapshot = evidenceServerService.getCaptureSnapshotForOrder(orderId);
+    return {
+        ...snapshot,
+        all_photos: evidencePhotoService.getOrderEvidencePhotos(orderId)
+    };
+});
+
+ipcMain.handle('evidence:closeCapture', async (event, orderId) => {
+    return evidenceSessionService.closeLatestSession(orderId);
+});
+
+ipcMain.handle('evidence:deletePhoto', async (event, photoId) => {
+    return evidencePhotoService.deleteEvidencePhoto(photoId);
+});
+
+ipcMain.handle('evidence:openFolder', async (event, orderId) => {
+    const order = ordersService.getOrderById(orderId);
+    if (!order) throw new Error('Order not found');
+    const dir = filesService.getEvidenceDir(order.folio);
+    return shell.openPath(dir);
+});
+
+// Files & Evidence
+ipcMain.handle('files:uploadEvidence', async (event, orderId, folio, type) => {
+    // Abrir diálogo de selección
+    const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+        title: 'Seleccionar imagen',
+        filters: [{ name: 'Imágenes', extensions: ['jpg', 'png', 'jpeg', 'webp'] }],
+        properties: ['openFile']
+    });
+
+    if (canceled || filePaths.length === 0) {
+        return null;
+    }
+
+    try {
+        return filesService.saveEvidencePhoto(orderId, folio, filePaths[0], type);
+    } catch (err) {
+        throw err;
+    }
+});
+
+ipcMain.handle('files:getEvidence', (event, orderId) => {
+    return filesService.getEvidencePhotos(orderId);
+});
+
+ipcMain.handle('files:deleteEvidence', (event, photoId) => {
+    return filesService.deleteEvidencePhoto(photoId);
+});
+
+// PDF
+ipcMain.handle('pdf:generate', async (event, order) => {
+    try {
+        const filePath = await pdfService.generatePdf(order);
+        shell.openPath(filePath); // Abre el PDF con el visor por defecto
+        return filePath;
+    } catch (err) {
+        console.error(err);
+        throw err;
+    }
+});
+
+// QR
+ipcMain.handle('qr:generate', async (event, folio) => {
+    return await qrService.generateOrderQR(folio);
+});
+
+// WhatsApp
+ipcMain.handle('whatsapp:open', (event, order, type) => {
+    const link = whatsappService.generateWhatsAppLink(order, type);
+    if (link) {
+        shell.openExternal(link);
+    } else {
+        throw new Error('No hay número de teléfono válido.');
+    }
+});

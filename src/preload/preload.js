@@ -1,0 +1,32 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('api', {
+    orders: {
+        list: (filters) => ipcRenderer.invoke('orders:list', filters),
+        get: (id) => ipcRenderer.invoke('orders:get', id),
+        create: (data) => ipcRenderer.invoke('orders:create', data),
+        update: (id, data) => ipcRenderer.invoke('orders:update', id, data),
+        deliver: (id) => ipcRenderer.invoke('orders:deliver', id)
+    },
+    files: {
+        uploadEvidence: (orderId, folio, type) => ipcRenderer.invoke('files:uploadEvidence', orderId, folio, type),
+        getEvidence: (orderId) => ipcRenderer.invoke('files:getEvidence', orderId),
+        deleteEvidence: (photoId) => ipcRenderer.invoke('files:deleteEvidence', photoId)
+    },
+    evidenceCapture: {
+        start: (orderId) => ipcRenderer.invoke('evidence:startCapture', orderId),
+        getInfo: (orderId) => ipcRenderer.invoke('evidence:getInfo', orderId),
+        close: (orderId) => ipcRenderer.invoke('evidence:closeCapture', orderId),
+        deletePhoto: (photoId) => ipcRenderer.invoke('evidence:deletePhoto', photoId),
+        openFolder: (orderId) => ipcRenderer.invoke('evidence:openFolder', orderId)
+    },
+    pdf: {
+        generate: (order) => ipcRenderer.invoke('pdf:generate', order)
+    },
+    qr: {
+        generate: (folio) => ipcRenderer.invoke('qr:generate', folio)
+    },
+    whatsapp: {
+        open: (order, type) => ipcRenderer.invoke('whatsapp:open', order, type)
+    }
+});

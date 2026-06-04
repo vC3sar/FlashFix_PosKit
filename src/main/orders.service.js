@@ -1,0 +1,185 @@
+const { getDb } = require('./database');
+const { nanoid } = require('nanoid');
+const dayjs = require('dayjs');
+
+function normalizePhone(value) {
+    return String(value || '').replace(/\D/g, '');
+}
+
+function createOrder(orderData) {
+    const db = getDb();
+    
+    const folio = 'F-' + nanoid(6).toUpperCase();
+    const now = dayjs().toISOString();
+
+    const insert = db.prepare(`
+        INSERT INTO orders (
+            folio, customer_name, customer_phone, device_brand, device_model, device_type, imei_serial,
+            reported_issue, diagnosis, work_done, parts_used, total_cost, advance_payment, remaining_balance,
+            status, received_at, warranty_days, warranty_terms, internal_notes, created_at, updated_at
+        ) VALUES (
+            @folio, @customer_name, @customer_phone, @device_brand, @device_model, @device_type, @imei_serial,
+            @reported_issue, @diagnosis, @work_done, @parts_used, @total_cost, @advance_payment, @remaining_balance,
+            @status, @received_at, @warranty_days, @warranty_terms, @internal_notes, @created_at, @updated_at
+        )
+    `);
+
+    // Fetch default warranty terms if not provided
+    let terms = orderData.warranty_terms;
+    if (!terms) {
+        const getTerms = db.prepare("SELECT value FROM settings WHERE key = 'default_warranty_terms'");
+        terms = getTerms.get()?.value || '';
+    }
+
+    const info = insert.run({
+        folio: folio,
+        customer_name: orderData.customer_name || '',
+        customer_phone: (orderData.customer_phone || '').trim(),
+        device_brand: orderData.device_brand || '',
+        device_model: orderData.device_model || '',
+        device_type: orderData.device_type || '',
+        imei_serial: orderData.imei_serial || '',
+        reported_issue: orderData.reported_issue || '',
+        diagnosis: orderData.diagnosis || '',
+        work_done: orderData.work_done || '',
+        parts_used: orderData.parts_used || '',
+        total_cost: orderData.total_cost || 0,
+        advance_payment: orderData.advance_payment || 0,
+        remaining_balance: (orderData.total_cost || 0) - (orderData.advance_payment || 0),
+        status: orderData.status || 'Recibido',
+        received_at: orderData.received_at || now,
+        warranty_days: orderData.warranty_days || 30,
+        warranty_terms: terms,
+        internal_notes: orderData.internal_notes || '',
+        created_at: now,
+        updated_at: now
+    });
+
+    return getOrderById(info.lastInsertRowid);
+}
+
+function updateOrder(id, orderData) {
+    const db = getDb();
+    const now = dayjs().toISOString();
+
+    const currentOrder = getOrderById(id);
+    if (!currentOrder) throw new Error('Order not found');
+
+    const updateFields = [];
+    const params = { id, updated_at: now };
+
+    const allowedFields = [
+        'customer_name', 'customer_phone', 'device_brand', 'device_model', 'device_type', 'imei_serial',
+        'reported_issue', 'diagnosis', 'work_done', 'parts_used', 'total_cost', 'advance_payment', 'remaining_balance',
+        'status', 'received_at', 'delivered_at', 'warranty_days', 'warranty_until', 'warranty_terms', 'internal_notes'
+    ];
+
+    for (const field of allowedFields) {
+        if (orderData[field] !== undefined) {
+            updateFields.push(`${field} = @${field}`);
+            params[field] = field === 'customer_phone' ? String(orderData[field] || '').trim() : orderData[field];
+        }
+    }
+
+    if (orderData.total_cost !== undefined && orderData.advance_payment !== undefined) {
+        params.remaining_balance = orderData.total_cost - orderData.advance_payment;
+        if (!updateFields.includes('remaining_balance = @remaining_balance')) {
+            updateFields.push('remaining_balance = @remaining_balance');
+        }
+    }
+
+    if (updateFields.length > 0) {
+        const sql = `UPDATE orders SET ${updateFields.join(', ')}, updated_at = @updated_at WHERE id = @id`;
+        db.prepare(sql).run(params);
+    }
+
+    return getOrderById(id);
+}
+
+function getOrderById(id) {
+    const db = getDb();
+    return db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+}
+
+function getOrderByFolio(folio) {
+    const db = getDb();
+    return db.prepare('SELECT * FROM orders WHERE folio = ?').get(folio);
+}
+
+function listOrders(filters = {}) {
+    const db = getDb();
+    let query = 'SELECT * FROM orders WHERE 1=1';
+    const params = {};
+
+    if (filters.search) {
+        const search = String(filters.search).trim();
+        const searchDigits = normalizePhone(search);
+
+        query += ` AND (
+            folio LIKE @search OR 
+            customer_phone LIKE @search OR 
+            imei_serial LIKE @search OR 
+            customer_name LIKE @search OR
+            device_model LIKE @search`;
+
+        if (searchDigits) {
+            query += ` OR replace(replace(replace(replace(replace(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), '+', '') LIKE @searchDigits`;
+            params.searchDigits = '%' + searchDigits + '%';
+        }
+
+        query += `)`;
+        params.search = '%' + search + '%';
+    }
+
+    if (filters.status) {
+        query += ' AND status = @status';
+        params.status = filters.status;
+    }
+
+    query += ' ORDER BY created_at DESC LIMIT @limit OFFSET @offset';
+    params.limit = filters.limit || 50;
+    params.offset = filters.offset || 0;
+
+    return db.prepare(query).all(params);
+}
+
+// Helper para calcular estado de garantía dinámicamente
+function calculateWarrantyStatus(order) {
+    if (order.status === 'Cancelado') return 'Cancelada';
+    if (!order.delivered_at || !order.warranty_until) return 'Sin garantía';
+    
+    const now = dayjs();
+    const until = dayjs(order.warranty_until);
+    
+    if (now.isAfter(until)) {
+        return 'Vencida';
+    }
+    return 'Vigente';
+}
+
+function deliverOrder(id) {
+    const db = getDb();
+    const currentOrder = getOrderById(id);
+    if (!currentOrder) throw new Error('Order not found');
+
+    const now = dayjs();
+    const delivered_at = now.toISOString();
+    const warranty_until = now.add(currentOrder.warranty_days || 30, 'day').toISOString();
+
+    return updateOrder(id, {
+        status: 'Entregado',
+        delivered_at: delivered_at,
+        warranty_until: warranty_until
+    });
+}
+
+
+module.exports = {
+    createOrder,
+    updateOrder,
+    getOrderById,
+    getOrderByFolio,
+    listOrders,
+    deliverOrder,
+    calculateWarrantyStatus
+};

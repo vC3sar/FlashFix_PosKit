@@ -1,0 +1,25 @@
+{
+  "name": "flashfix-toolkit",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "set \"ELECTRON_RUN_AS_NODE=\" && electron .",
+    "postinstall": "npm rebuild better-sqlite3 --runtime=electron --target=41.6.1 --dist-url=https://electronjs.org/headers",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "better-sqlite3": "^12.10.0",
+    "dayjs": "^1.11.21",
+    "electron": "41.6.1",
+    "express": "^5.2.1",
+    "image-size": "^2.0.2",
+    "multer": "^2.1.1",
+    "nanoid": "^5.1.11",
+    "pdfkit": "^0.18.0",
+    "qrcode": "^1.5.4"
+  }
+}

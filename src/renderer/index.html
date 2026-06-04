@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReparaCell Cabada</title>
+    <!-- Use Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-wrench"></i>
+                <h2>ReparaCell</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-view="order-form">
+                    <i class="fa-solid fa-plus-circle"></i> Nueva Orden
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="topbar">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="topbar-actions">
+                    <span id="clock">--:--</span>
+                </div>
+            </header>
+
+            <div class="view-container">
+                <!-- VISTA: Dashboard (Lista) -->
+                <div id="view-dashboard" class="view active">
+                    <div class="search-bar-container">
+                        <input type="text" id="search-input" placeholder="Buscar por Folio, Nombre, Teléfono o IMEI..." class="search-input">
+                        <select id="status-filter" class="select-input">
+                            <option value="">Todos los Estados</option>
+                            <option value="Recibido">Recibido</option>
+                            <option value="En revisión">En revisión</option>
+                            <option value="En reparación">En reparación</option>
+                            <option value="Listo para entregar">Listo para entregar</option>
+                            <option value="Entregado">Entregado</option>
+                            <option value="En garantía">En garantía</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                        <button id="btn-search" class="btn btn-primary"><i class="fa-solid fa-search"></i> Buscar</button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Cliente</th>
+                                    <th>Equipo</th>
+                                    <th>Estado</th>
+                                    <th>Garantía</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-tbody">
+                                <!-- Filas inyectadas por JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- VISTA: Formulario Nueva/Editar Orden -->
+                <div id="view-order-form" class="view">
+                    <form id="order-form" class="modern-form">
+                        <input type="hidden" id="form-order-id">
+                        
+                        <div class="form-grid">
+                            <!-- Sección: Cliente -->
+                            <div class="form-section">
+                                <h3><i class="fa-solid fa-user"></i> Datos del Cliente</h3>
+                                <div class="form-group">
+                                    <label>Nombre Completo</label>
+                                    <input type="text" id="f-customer_name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Teléfono (WhatsApp)</label>
+                                    <input type="text" id="f-customer_phone">
+                                </div>
+                            </div>
+
+                            <!-- Sección: Equipo -->
+                            <div class="form-section">
+                                <h3><i class="fa-solid fa-mobile-screen"></i> Datos del Equipo</h3>
+                                <div class="form-row">
+                                    <div class="form-group half">
+                                        <label>Marca</label>
+                                        <input type="text" id="f-device_brand" required>
+                                    </div>
+                                    <div class="form-group half">
+                                        <label>Modelo</label>
+                                        <input type="text" id="f-device_model" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group half">
+                                        <label>Tipo</label>
+                                        <select id="f-device_type">
+                                            <option value="Celular">Celular</option>
+                                            <option value="Tablet">Tablet</option>
+                                            <option value="Laptop">Laptop</option>
+                                            <option value="Otro">Otro</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group half">
+                                        <label>IMEI / Serie</label>
+                                        <input type="text" id="f-imei_serial">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sección: Diagnóstico -->
+                            <div class="form-section full-width">
+                                <h3><i class="fa-solid fa-stethoscope"></i> Falla y Diagnóstico</h3>
+                                <div class="form-group">
+                                    <label>Falla Reportada por el Cliente</label>
+                                    <textarea id="f-reported_issue" rows="2" required></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>Diagnóstico Técnico / Trabajo a Realizar</label>
+                                    <textarea id="f-diagnosis" rows="2"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Sección: Costos -->
+                            <div class="form-section">
+                                <h3><i class="fa-solid fa-money-bill-wave"></i> Costos</h3>
+                                <div class="form-row">
+                                    <div class="form-group third">
+                                        <label>Costo Total ($)</label>
+                                        <input type="number" step="0.01" id="f-total_cost" value="0">
+                                    </div>
+                                    <div class="form-group third">
+                                        <label>Anticipo ($)</label>
+                                        <input type="number" step="0.01" id="f-advance_payment" value="0">
+                                    </div>
+                                    <div class="form-group third">
+                                        <label>Días de Garantía</label>
+                                        <input type="number" id="f-warranty_days" value="30">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" onclick="app.showView('dashboard')">Cancelar</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Guardar Orden</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- VISTA: Detalle de Orden -->
+                <div id="view-order-detail" class="view">
+                    <div class="detail-header">
+                        <div>
+                            <h2 id="d-folio">Folio: ---</h2>
+                            <span id="d-status-badge" class="badge">---</span>
+                        </div>
+                        <div class="detail-actions">
+                            <button class="btn btn-icon btn-pdf" id="btn-d-pdf" title="Generar PDF"><i class="fa-solid fa-file-pdf"></i></button>
+                            <button class="btn btn-icon btn-wa" id="btn-d-wa-received" title="WA: Registrado"><i class="fa-brands fa-whatsapp"></i> Ingreso</button>
+                            <button class="btn btn-icon btn-wa" id="btn-d-wa-ready" title="WA: Listo"><i class="fa-brands fa-whatsapp"></i> Listo</button>
+                            <button class="btn btn-primary" id="btn-d-edit"><i class="fa-solid fa-pen"></i> Editar</button>
+                        </div>
+                    </div>
+
+                    <div class="detail-grid">
+                        <div class="detail-card info-card">
+                            <h3>Resumen</h3>
+                            <p><strong>Cliente:</strong> <span id="d-customer"></span></p>
+                            <p><strong>Teléfono:</strong> <span id="d-phone"></span></p>
+                            <p><strong>Equipo:</strong> <span id="d-device"></span></p>
+                            <p><strong>Falla:</strong> <span id="d-issue"></span></p>
+                            <p><strong>Costo Total:</strong> $<span id="d-total"></span></p>
+                            <p><strong>Saldo:</strong> $<span id="d-balance"></span></p>
+                            <div class="status-updater">
+                                <label>Cambiar Estado:</label>
+                                <select id="d-status-select" class="select-input">
+                                    <option value="Recibido">Recibido</option>
+                                    <option value="En revisión">En revisión</option>
+                                    <option value="En reparación">En reparación</option>
+                                    <option value="Listo para entregar">Listo para entregar</option>
+                                    <option value="Entregado">Entregado</option>
+                                    <option value="En garantía">En garantía</option>
+                                    <option value="Cancelado">Cancelado</option>
+                                </select>
+                                <button class="btn btn-sm btn-success" id="btn-d-update-status">Actualizar</button>
+                            </div>
+                            <!-- Botón rápido para entregar -->
+                            <button class="btn btn-block btn-primary" id="btn-d-deliver" style="margin-top: 15px;">
+                                <i class="fa-solid fa-check-double"></i> Marcar como Entregado
+                            </button>
+                        </div>
+
+                        <div class="detail-card evidence-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <h3>Evidencias Fotográficas</h3>
+                                <div>
+                                    <select id="evidence-type-select" class="select-input" style="width: auto; display: inline-block;">
+                                        <option value="frente">Frente</option>
+                                        <option value="trasera">Trasera</option>
+                                        <option value="daño">Daño Visible</option>
+                                        <option value="accesorio">Accesorio</option>
+                                    </select>
+                                    <button class="btn btn-secondary btn-sm" id="btn-add-evidence"><i class="fa-solid fa-camera"></i> Subir Foto</button>
+                                </div>
+                            </div>
+                            <div class="evidence-gallery" id="evidence-gallery">
+                                <!-- Fotos aquí -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+    
+    <script src="js/app.js"></script>
+</body>
+</html>
