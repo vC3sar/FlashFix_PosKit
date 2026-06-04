@@ -208,21 +208,40 @@
                         </div>
 
                         <div class="detail-card evidence-card">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                                <h3>Evidencias Fotográficas</h3>
+                            <div class="evidence-header">
                                 <div>
-                                    <select id="evidence-type-select" class="select-input" style="width: auto; display: inline-block;">
-                                        <option value="frente">Frente</option>
-                                        <option value="trasera">Trasera</option>
-                                        <option value="daño">Daño Visible</option>
-                                        <option value="accesorio">Accesorio</option>
-                                    </select>
-                                    <button class="btn btn-secondary btn-sm" id="btn-add-evidence"><i class="fa-solid fa-camera"></i> Subir Foto</button>
+                                    <h3>Evidencia fotográfica</h3>
+                                    <p class="evidence-help">Escanea este QR desde el celular del técnico para subir fotos directamente a la orden.</p>
+                                </div>
+                                <span id="evidence-session-status" class="badge">Sin captura</span>
+                            </div>
+
+                            <div class="evidence-toolbar">
+                                <button class="btn btn-primary" id="btn-start-capture"><i class="fa-solid fa-qrcode"></i> Capturar evidencia con celular</button>
+                                <button class="btn btn-secondary" id="btn-close-capture"><i class="fa-solid fa-lock"></i> Cerrar captura</button>
+                                <button class="btn btn-secondary" id="btn-open-evidence-folder"><i class="fa-solid fa-folder-open"></i> Abrir carpeta</button>
+                                <button class="btn btn-secondary" id="btn-refresh-evidence"><i class="fa-solid fa-rotate"></i> Actualizar</button>
+                            </div>
+
+                            <div class="evidence-layout">
+                                <div class="evidence-qr-panel">
+                                    <div class="evidence-qr-frame">
+                                        <img id="evidence-qr-image" alt="QR de captura de evidencia">
+                                    </div>
+                                    <div class="evidence-meta-lines">
+                                        <p><strong>URL:</strong> <span id="evidence-capture-url">Sin sesión activa</span></p>
+                                        <p><strong>Estado:</strong> <span id="evidence-session-detail-status">Sin captura</span></p>
+                                        <p class="evidence-warning" id="evidence-network-warning"></p>
+                                    </div>
+                                </div>
+
+                                <div class="evidence-missing-panel">
+                                    <h4>Fotos faltantes</h4>
+                                    <ul id="evidence-missing-list" class="evidence-missing-list"></ul>
                                 </div>
                             </div>
-                            <div class="evidence-gallery" id="evidence-gallery">
-                                <!-- Fotos aquí -->
-                            </div>
+
+                            <div class="evidence-gallery" id="evidence-gallery"></div>
                         </div>
                     </div>
                 </div>

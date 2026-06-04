@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Captura de Evidencia - ReparaCell Cabada</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/evidence.css">
+</head>
+<body>
+    <main class="capture-shell">
+        <section class="hero-card">
+            <p class="eyebrow">ReparaCell Cabada</p>
+            <h1>Captura de evidencia</h1>
+            <p class="hero-copy">Escanea desde el celular del técnico, toma las fotos y súbelas a la orden sin volver a escribir el folio.</p>
+            <div class="hero-badges">
+                <span class="pill" id="session-pill">Validando sesión...</span>
+                <span class="pill pill-muted" id="session-expiry">--</span>
+            </div>
+        </section>
+
+        <section class="info-grid">
+            <article class="info-card">
+                <span class="info-label">Folio</span>
+                <strong id="folio-value">--</strong>
+            </article>
+            <article class="info-card">
+                <span class="info-label">Cliente</span>
+                <strong id="customer-value">--</strong>
+            </article>
+            <article class="info-card">
+                <span class="info-label">Equipo</span>
+                <strong id="device-value">--</strong>
+            </article>
+            <article class="info-card">
+                <span class="info-label">Tipo</span>
+                <strong id="type-value">--</strong>
+            </article>
+        </section>
+
+        <section class="notice-card">
+            <h2>Antes de subir fotos</h2>
+            <ul>
+                <li>El celular y la PC deben estar en la misma red WiFi.</li>
+                <li>Si la página no abre, revisa la IP local o el Firewall de Windows.</li>
+                <li>Usa la cámara o la galería, pero sube una imagen por cada tipo solicitado.</li>
+            </ul>
+        </section>
+
+        <section class="status-card">
+            <div>
+                <h2>Estado</h2>
+                <p id="status-message">Cargando datos...</p>
+            </div>
+            <button id="retry-button" class="secondary-button" type="button">Reintentar</button>
+        </section>
+
+        <section class="uploads-card">
+            <div class="uploads-header">
+                <h2>Fotos requeridas</h2>
+                <p>Selecciona cada foto, revisa la vista previa y súbela.</p>
+            </div>
+            <div id="required-list" class="required-list"></div>
+        </section>
+    </main>
+
+    <template id="photo-card-template">
+        <article class="photo-card">
+            <div class="photo-card-top">
+                <div>
+                    <p class="photo-order"></p>
+                    <h3 class="photo-title"></h3>
+                </div>
+                <span class="photo-status">Pendiente</span>
+            </div>
+            <div class="preview-wrap">
+                <img class="preview-image" alt="Vista previa">
+                <div class="preview-placeholder">Sin foto</div>
+            </div>
+            <label class="file-button">
+                <input type="file" accept="image/*" capture="environment" class="photo-input">
+                Elegir o tomar foto
+            </label>
+            <div class="photo-actions">
+                <button type="button" class="upload-button">Subir foto</button>
+                <button type="button" class="clear-button">Cambiar</button>
+            </div>
+        </article>
+    </template>
+
+    <script src="/js/evidence.js"></script>
+</body>
+</html>

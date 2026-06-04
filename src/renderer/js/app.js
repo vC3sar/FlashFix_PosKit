@@ -1,5 +1,9 @@
 const App = {
     currentOrder: null,
+    currentCaptureSessionId: null,
+    currentCaptureUrl: null,
+    currentQrDataUrl: null,
+    evidencePoller: null,
 
     init() {
         this.bindEvents();
@@ -9,7 +13,6 @@ const App = {
     },
 
     bindEvents() {
-        // Nav
         document.querySelectorAll('.nav-item').forEach(el => {
             el.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -19,84 +22,78 @@ const App = {
             });
         });
 
-        // Search
         document.getElementById('btn-search').addEventListener('click', () => this.loadOrders());
         document.getElementById('search-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') this.loadOrders();
         });
 
-        // Form
         document.getElementById('order-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             await this.saveOrder();
         });
 
-        // Detalle - Acciones
         document.getElementById('btn-d-pdf').addEventListener('click', async () => {
-            if(this.currentOrder) {
+            if (this.currentOrder) {
                 try {
                     await window.api.pdf.generate(this.currentOrder);
-                } catch(e) {
+                } catch (e) {
                     alert('Error generando PDF: ' + e.message);
                 }
             }
         });
 
         document.getElementById('btn-d-wa-received').addEventListener('click', () => {
-            if(this.currentOrder) window.api.whatsapp.open(this.currentOrder, 'received');
+            if (this.currentOrder) window.api.whatsapp.open(this.currentOrder, 'received');
         });
 
         document.getElementById('btn-d-wa-ready').addEventListener('click', () => {
-            if(this.currentOrder) window.api.whatsapp.open(this.currentOrder, 'ready');
+            if (this.currentOrder) window.api.whatsapp.open(this.currentOrder, 'ready');
         });
 
         document.getElementById('btn-d-edit').addEventListener('click', () => {
-            if(this.currentOrder) this.editOrder(this.currentOrder);
+            if (this.currentOrder) this.editOrder(this.currentOrder);
         });
 
         document.getElementById('btn-d-update-status').addEventListener('click', async () => {
-            if(this.currentOrder) {
+            if (this.currentOrder) {
                 const newStatus = document.getElementById('d-status-select').value;
                 await window.api.orders.update(this.currentOrder.id, { status: newStatus });
-                this.loadOrderDetail(this.currentOrder.id);
+                await this.loadOrderDetail(this.currentOrder.id);
             }
         });
 
         document.getElementById('btn-d-deliver').addEventListener('click', async () => {
-            if(this.currentOrder) {
-                if(confirm('¿Seguro que deseas marcar este equipo como ENTREGADO? Se iniciará la garantía.')){
+            if (this.currentOrder) {
+                if (confirm('¿Seguro que deseas marcar este equipo como ENTREGADO? Se iniciará la garantía.')) {
                     await window.api.orders.deliver(this.currentOrder.id);
-                    this.loadOrderDetail(this.currentOrder.id);
+                    await this.loadOrderDetail(this.currentOrder.id);
                 }
             }
         });
 
-        document.getElementById('btn-add-evidence').addEventListener('click', async () => {
-            if(this.currentOrder) {
-                const type = document.getElementById('evidence-type-select').value;
-                try {
-                    await window.api.files.uploadEvidence(this.currentOrder.id, this.currentOrder.folio, type);
-                    this.loadEvidence(this.currentOrder.id);
-                } catch(e) {
-                    if(e.message) alert(e.message);
-                }
-            }
-        });
+        document.getElementById('btn-start-capture').addEventListener('click', () => this.startEvidenceCapture());
+        document.getElementById('btn-close-capture').addEventListener('click', () => this.closeEvidenceCapture());
+        document.getElementById('btn-open-evidence-folder').addEventListener('click', () => this.openEvidenceFolder());
+        document.getElementById('btn-refresh-evidence').addEventListener('click', () => this.refreshEvidenceInfo());
     },
 
     updateClock() {
         const now = new Date();
-        document.getElementById('clock').textContent = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        document.getElementById('clock').textContent = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     },
 
     showView(viewId) {
+        if (viewId !== 'order-detail') {
+            this.clearEvidencePolling();
+        }
+
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById(`view-${viewId}`).classList.add('active');
-        
+
         let title = 'Dashboard';
-        if(viewId === 'order-form') {
+        if (viewId === 'order-form') {
             title = document.getElementById('form-order-id').value ? 'Editar Orden' : 'Nueva Orden';
-        } else if(viewId === 'order-detail') {
+        } else if (viewId === 'order-detail') {
             title = 'Detalle de Orden';
         }
         document.getElementById('page-title').textContent = title;
@@ -106,18 +103,45 @@ const App = {
         }
     },
 
+    clearEvidencePolling() {
+        if (this.evidencePoller) {
+            clearInterval(this.evidencePoller);
+            this.evidencePoller = null;
+        }
+    },
+
+    startEvidencePolling() {
+        this.clearEvidencePolling();
+        this.evidencePoller = setInterval(() => {
+            if (this.currentOrder && document.getElementById('view-order-detail').classList.contains('active')) {
+                this.refreshEvidenceInfo(true).catch(() => {});
+            }
+        }, 2000);
+    },
+
     getBadgeClass(status) {
-        if(!status) return '';
+        if (!status) return '';
         return 'status-' + status.toLowerCase().replace(/ /g, '-');
+    },
+
+    getEvidenceStatusClass(status) {
+        if (!status) return 'evidence-status--cerrada';
+        return `evidence-status--${String(status).toLowerCase()}`;
+    },
+
+    setEvidenceBadge(el, status) {
+        if (!el) return;
+        el.className = `badge ${this.getEvidenceStatusClass(status)}`;
+        el.textContent = status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Sin captura';
     },
 
     async loadOrders() {
         const search = document.getElementById('search-input').value;
         const status = document.getElementById('status-filter').value;
-        
+
         const filters = {};
-        if(search) filters.search = search;
-        if(status) filters.status = status;
+        if (search) filters.search = search;
+        if (status) filters.status = status;
 
         const orders = await window.api.orders.list(filters);
         const tbody = document.getElementById('orders-tbody');
@@ -162,46 +186,49 @@ const App = {
             } else {
                 await window.api.orders.create(data);
             }
-            this.loadOrders();
+            await this.loadOrders();
             this.showView('dashboard');
-            
-            // Set nav active
+
             document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
             document.querySelector('.nav-item[data-view="dashboard"]').classList.add('active');
-        } catch(e) {
+        } catch (e) {
             alert('Error guardando la orden: ' + e.message);
         }
     },
 
     async loadOrderDetail(id) {
         try {
-            const order = await window.api.orders.get(id);
-            this.currentOrder = order;
-            
+            this.clearEvidencePolling();
+            this.currentOrder = await window.api.orders.get(id);
+            this.currentCaptureSessionId = null;
+            this.currentCaptureUrl = null;
+            this.currentQrDataUrl = null;
+
+            const order = this.currentOrder;
             document.getElementById('d-folio').textContent = `Folio: ${order.folio}`;
-            
+
             const badge = document.getElementById('d-status-badge');
             badge.textContent = order.status;
             badge.className = `badge ${this.getBadgeClass(order.status)}`;
-            
+
             document.getElementById('d-customer').textContent = order.customer_name;
             document.getElementById('d-phone').textContent = order.customer_phone;
             document.getElementById('d-device').textContent = `${order.device_brand} ${order.device_model} (${order.device_type})`;
             document.getElementById('d-issue').textContent = order.reported_issue;
             document.getElementById('d-total').textContent = order.total_cost;
             document.getElementById('d-balance').textContent = order.remaining_balance;
-            
+
             document.getElementById('d-status-select').value = order.status;
 
-            if(order.status === 'Entregado') {
+            if (order.status === 'Entregado') {
                 document.getElementById('btn-d-deliver').style.display = 'none';
             } else {
                 document.getElementById('btn-d-deliver').style.display = 'block';
             }
 
             this.showView('order-detail');
-            this.loadEvidence(order.id);
-
+            await this.refreshEvidenceInfo(false);
+            this.startEvidencePolling();
         } catch (e) {
             alert('Error cargando la orden.');
         }
@@ -220,40 +247,157 @@ const App = {
         document.getElementById('f-total_cost').value = order.total_cost;
         document.getElementById('f-advance_payment').value = order.advance_payment;
         document.getElementById('f-warranty_days').value = order.warranty_days;
-        
+
         this.showView('order-form');
     },
 
-    async loadEvidence(orderId) {
-        const photos = await window.api.files.getEvidence(orderId);
+    async startEvidenceCapture() {
+        if (!this.currentOrder) return;
+
+        try {
+            const info = await window.api.evidenceCapture.start(this.currentOrder.id);
+            this.currentCaptureSessionId = info.session?.id || null;
+            this.currentCaptureUrl = info.capture_url || null;
+            this.currentQrDataUrl = info.qr_data_url || null;
+            await this.refreshEvidenceInfo(true);
+        } catch (e) {
+            alert('No se pudo iniciar la captura: ' + e.message);
+        }
+    },
+
+    async closeEvidenceCapture() {
+        if (!this.currentOrder) return;
+
+        try {
+            await window.api.evidenceCapture.close(this.currentOrder.id);
+            this.currentCaptureSessionId = null;
+            this.currentCaptureUrl = null;
+            this.currentQrDataUrl = null;
+            await this.refreshEvidenceInfo(false);
+        } catch (e) {
+            alert('No se pudo cerrar la captura: ' + e.message);
+        }
+    },
+
+    async openEvidenceFolder() {
+        if (!this.currentOrder) return;
+
+        try {
+            await window.api.evidenceCapture.openFolder(this.currentOrder.id);
+        } catch (e) {
+            alert('No se pudo abrir la carpeta de evidencias: ' + e.message);
+        }
+    },
+
+    async deleteEvidencePhoto(photoId) {
+        if (!confirm('¿Eliminar esta foto?')) return;
+
+        try {
+            await window.api.evidenceCapture.deletePhoto(photoId);
+            await this.refreshEvidenceInfo(true);
+        } catch (e) {
+            alert('No se pudo eliminar la foto: ' + e.message);
+        }
+    },
+
+    async refreshEvidenceInfo(keepQr = true) {
+        if (!this.currentOrder) return null;
+
+        const info = await window.api.evidenceCapture.getInfo(this.currentOrder.id);
+        const session = info.session || null;
+
+        if (!session || session.status !== 'activa') {
+            this.currentQrDataUrl = null;
+            this.currentCaptureUrl = null;
+            this.currentCaptureSessionId = null;
+        } else if (this.currentCaptureSessionId && session.id !== this.currentCaptureSessionId) {
+            this.currentQrDataUrl = null;
+            this.currentCaptureUrl = null;
+            this.currentCaptureSessionId = session.id;
+        } else if (this.currentCaptureSessionId == null && !keepQr) {
+            this.currentQrDataUrl = null;
+            this.currentCaptureUrl = null;
+        }
+
+        this.renderEvidenceInfo(info);
+        return info;
+    },
+
+    renderEvidenceInfo(info) {
+        const session = info.session || null;
+        const status = session ? session.status : 'cerrada';
+        const statusEl = document.getElementById('evidence-session-status');
+        const detailStatusEl = document.getElementById('evidence-session-detail-status');
+        const qrImg = document.getElementById('evidence-qr-image');
+        const urlEl = document.getElementById('evidence-capture-url');
+        const warningEl = document.getElementById('evidence-network-warning');
+        const missingList = document.getElementById('evidence-missing-list');
         const gallery = document.getElementById('evidence-gallery');
+
+        this.setEvidenceBadge(statusEl, status);
+        if (detailStatusEl) detailStatusEl.textContent = status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Sin captura';
+
+        if (warningEl) {
+            warningEl.textContent = info.server?.warning || '';
+        }
+
+        if (session && session.status === 'activa' && this.currentQrDataUrl) {
+            qrImg.src = this.currentQrDataUrl;
+            qrImg.style.display = 'block';
+            urlEl.textContent = this.currentCaptureUrl || `${info.server?.base_url || ''}/evidencia/${info.order?.folio || ''}`;
+        } else {
+            qrImg.removeAttribute('src');
+            qrImg.style.display = 'none';
+            urlEl.textContent = session && session.status === 'activa'
+                ? 'Sesión activa, pero el QR debe regenerarse con el botón principal.'
+                : 'Sin sesión activa';
+        }
+
+        const required = info.required_photos || [];
+        missingList.innerHTML = '';
+        required.forEach(item => {
+            const li = document.createElement('li');
+            li.className = item.uploaded ? 'is-uploaded' : 'is-missing';
+            li.textContent = `${item.label}${item.uploaded ? ' - subida' : ' - pendiente'}`;
+            missingList.appendChild(li);
+        });
+
+        const photos = info.all_photos || info.photos || [];
         gallery.innerHTML = '';
-        
+
+        if (photos.length === 0) {
+            gallery.innerHTML = '<div class="empty-state">Aún no hay fotos subidas.</div>';
+            return;
+        }
+
         photos.forEach(photo => {
             const div = document.createElement('div');
             div.className = 'evidence-item';
-            // Usando file:// protocol for local absolute path
-            // In a real app we'd need webSecurity: false or custom protocol
-            const safePath = photo.absolute_path.replace(/\\/g, '/');
+            const safePath = encodeURI(`file:///${String(photo.absolute_path || '').replace(/\\/g, '/')}`);
+            const label = photo.photo_type || photo.type || 'foto';
             div.innerHTML = `
-                <img src="file:///${safePath}" alt="${photo.type}">
-                <div class="evidence-label">${photo.type.toUpperCase()}</div>
-                <button class="evidence-delete" onclick="app.deleteEvidence(${photo.id}, event)"><i class="fa-solid fa-trash"></i></button>
+                <img src="${safePath}" alt="${label}">
+                <div class="evidence-label">${label.toUpperCase()}</div>
+                <div class="evidence-item-actions">
+                    <button class="btn btn-sm btn-secondary" data-action="replace">Reemplazar</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete">Eliminar</button>
+                </div>
             `;
+
+            div.querySelector('[data-action="delete"]').addEventListener('click', (event) => {
+                event.stopPropagation();
+                this.deleteEvidencePhoto(photo.id);
+            });
+
+            div.querySelector('[data-action="replace"]').addEventListener('click', (event) => {
+                event.stopPropagation();
+                this.deleteEvidencePhoto(photo.id);
+            });
+
             gallery.appendChild(div);
         });
-    },
-
-    async deleteEvidence(photoId, event) {
-        event.stopPropagation();
-        if(confirm('¿Eliminar esta evidencia?')) {
-            await window.api.files.deleteEvidence(photoId);
-            if(this.currentOrder) {
-                this.loadEvidence(this.currentOrder.id);
-            }
-        }
     }
 };
 
-window.app = App; // Expose to global for onclick handlers
+window.app = App;
 document.addEventListener('DOMContentLoaded', () => App.init());
