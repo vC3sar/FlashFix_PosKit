@@ -243,6 +243,50 @@
 
                             <div class="evidence-gallery" id="evidence-gallery"></div>
                         </div>
+
+                        <div class="detail-card dev-debug-card" id="dev-debug-card" hidden>
+                            <div class="dev-debug-header">
+                                <div>
+                                    <h3>Debug de desarrollo</h3>
+                                    <p>Panel interno para probar la captura sin salir a producción.</p>
+                                </div>
+                                <span class="badge badge-debug" id="dev-debug-status">DEV</span>
+                            </div>
+
+                            <div class="dev-debug-grid">
+                                <div>
+                                    <span class="dev-label">Servidor</span>
+                                    <strong id="dev-server-url">--</strong>
+                                </div>
+                                <div>
+                                    <span class="dev-label">IP local</span>
+                                    <strong id="dev-local-ip">--</strong>
+                                </div>
+                                <div>
+                                    <span class="dev-label">Puerto</span>
+                                    <strong id="dev-port">--</strong>
+                                </div>
+                                <div>
+                                    <span class="dev-label">Sesión</span>
+                                    <strong id="dev-session-state">--</strong>
+                                </div>
+                                <div class="dev-debug-full">
+                                    <span class="dev-label">URL de captura</span>
+                                    <code id="dev-capture-url">--</code>
+                                </div>
+                                <div class="dev-debug-full">
+                                    <span class="dev-label">Advertencia de red</span>
+                                    <p id="dev-network-warning" class="dev-warning">--</p>
+                                </div>
+                            </div>
+
+                            <div class="dev-debug-actions">
+                                <button type="button" class="btn btn-secondary" id="btn-dev-copy-url"><i class="fa-solid fa-copy"></i> Copiar URL</button>
+                                <button type="button" class="btn btn-secondary" id="btn-dev-open-url"><i class="fa-solid fa-up-right-from-square"></i> Abrir URL</button>
+                                <button type="button" class="btn btn-primary" id="btn-dev-regenerate"><i class="fa-solid fa-qrcode"></i> Regenerar QR</button>
+                                <button type="button" class="btn btn-secondary" id="btn-dev-close-session"><i class="fa-solid fa-lock"></i> Cerrar sesión</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

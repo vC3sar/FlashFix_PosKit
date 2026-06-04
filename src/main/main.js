@@ -51,6 +51,8 @@ const createWindow = () => {
 
 app.whenReady().then(() => {
     (async () => {
+        process.env.REPAIRCELL_DEV = app.isPackaged ? '0' : '1';
+
         // Inicializar la base de datos y archivos en el directorio del ejecutable o userdata
         let dataPath = path.join(app.getAppPath(), 'data'); // Portable if run locally
         

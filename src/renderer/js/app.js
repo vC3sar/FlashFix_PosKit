@@ -4,9 +4,13 @@ const App = {
     currentCaptureUrl: null,
     currentQrDataUrl: null,
     evidencePoller: null,
+    isDev: false,
+    lastEvidenceInfo: null,
 
     init() {
+        this.isDev = !!window.api.runtime?.isDev;
         this.bindEvents();
+        this.setupDevPanel();
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
         this.loadOrders();
@@ -75,6 +79,39 @@ const App = {
         document.getElementById('btn-close-capture').addEventListener('click', () => this.closeEvidenceCapture());
         document.getElementById('btn-open-evidence-folder').addEventListener('click', () => this.openEvidenceFolder());
         document.getElementById('btn-refresh-evidence').addEventListener('click', () => this.refreshEvidenceInfo());
+
+        const devCopyUrl = document.getElementById('btn-dev-copy-url');
+        const devOpenUrl = document.getElementById('btn-dev-open-url');
+        const devRegenerate = document.getElementById('btn-dev-regenerate');
+        const devCloseSession = document.getElementById('btn-dev-close-session');
+
+        if (devCopyUrl) {
+            devCopyUrl.addEventListener('click', () => this.copyCurrentCaptureUrl());
+        }
+
+        if (devOpenUrl) {
+            devOpenUrl.addEventListener('click', () => this.openCurrentCaptureUrl());
+        }
+
+        if (devRegenerate) {
+            devRegenerate.addEventListener('click', () => this.startEvidenceCapture());
+        }
+
+        if (devCloseSession) {
+            devCloseSession.addEventListener('click', () => this.closeEvidenceCapture());
+        }
+    },
+
+    setupDevPanel() {
+        const panel = document.getElementById('dev-debug-card');
+        if (!panel) return;
+
+        panel.hidden = !this.isDev;
+        if (!this.isDev) {
+            return;
+        }
+
+        this.renderDevPanel(null);
     },
 
     updateClock() {
@@ -264,6 +301,7 @@ const App = {
             this.currentCaptureSessionId = info.session?.id || null;
             this.currentCaptureUrl = info.capture_url || null;
             this.currentQrDataUrl = info.qr_data_url || null;
+            this.lastEvidenceInfo = info;
             await this.refreshEvidenceInfo(true);
         } catch (e) {
             alert('No se pudo iniciar la captura: ' + e.message);
@@ -278,6 +316,7 @@ const App = {
             this.currentCaptureSessionId = null;
             this.currentCaptureUrl = null;
             this.currentQrDataUrl = null;
+            this.lastEvidenceInfo = null;
             await this.refreshEvidenceInfo(false);
         } catch (e) {
             alert('No se pudo cerrar la captura: ' + e.message);
@@ -310,6 +349,7 @@ const App = {
 
         const info = await window.api.evidenceCapture.getInfo(this.currentOrder.id);
         const session = info.session || null;
+        this.lastEvidenceInfo = info;
 
         if (!session || session.status !== 'activa') {
             this.currentQrDataUrl = null;
@@ -325,7 +365,28 @@ const App = {
         }
 
         this.renderEvidenceInfo(info);
+        this.renderDevPanel(info);
         return info;
+    },
+
+    async copyCurrentCaptureUrl() {
+        const url = this.currentCaptureUrl || this.lastEvidenceInfo?.capture_url || this.lastEvidenceInfo?.server?.base_url;
+        if (!url) {
+            alert('No hay URL de captura disponible.');
+            return;
+        }
+
+        await navigator.clipboard.writeText(url);
+    },
+
+    async openCurrentCaptureUrl() {
+        const url = this.currentCaptureUrl || this.lastEvidenceInfo?.capture_url;
+        if (!url) {
+            alert('No hay URL de captura disponible todavía. Genera el QR primero.');
+            return;
+        }
+
+        await window.api.system.openExternal(url);
     },
 
     renderEvidenceInfo(info) {
@@ -421,6 +482,40 @@ const App = {
         if (warningEl) warningEl.textContent = '';
         if (missingList) missingList.innerHTML = '<li class="is-missing">Genera una captura para ver las fotos faltantes.</li>';
         if (gallery) gallery.innerHTML = '<div class="empty-state">La evidencia aparecerá aquí cuando se suban fotos.</div>';
+    },
+
+    renderDevPanel(info) {
+        const panel = document.getElementById('dev-debug-card');
+        if (!panel) return;
+
+        panel.hidden = !this.isDev;
+        if (!this.isDev) return;
+
+        const serverUrlEl = document.getElementById('dev-server-url');
+        const localIpEl = document.getElementById('dev-local-ip');
+        const portEl = document.getElementById('dev-port');
+        const sessionStateEl = document.getElementById('dev-session-state');
+        const captureUrlEl = document.getElementById('dev-capture-url');
+        const networkWarningEl = document.getElementById('dev-network-warning');
+
+        const server = info?.server || this.lastEvidenceInfo?.server || {};
+        const order = this.currentOrder || info?.order || {};
+        const session = info?.session || this.lastEvidenceInfo?.session || null;
+
+        const serverUrl = server.base_url || '--';
+        const localIp = serverUrl !== '--' ? serverUrl.replace(/^https?:\/\//, '').split(':')[0] : '--';
+        const port = server.port || '--';
+        const sessionState = session ? `${session.status} (id: ${session.id})` : 'Sin sesión';
+        const captureUrl = this.currentCaptureUrl || info?.capture_url || this.lastEvidenceInfo?.capture_url || 'No generado todavía';
+
+        if (serverUrlEl) serverUrlEl.textContent = serverUrl;
+        if (localIpEl) localIpEl.textContent = localIp;
+        if (portEl) portEl.textContent = port;
+        if (sessionStateEl) sessionStateEl.textContent = sessionState;
+        if (captureUrlEl) captureUrlEl.textContent = captureUrl;
+        if (networkWarningEl) {
+            networkWarningEl.textContent = server.warning || '';
+        }
     }
 };
 

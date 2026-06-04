@@ -1,6 +1,9 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, shell } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
+    runtime: {
+        isDev: process.env.REPAIRCELL_DEV === '1' || !!process.defaultApp
+    },
     orders: {
         list: (filters) => ipcRenderer.invoke('orders:list', filters),
         get: (id) => ipcRenderer.invoke('orders:get', id),
@@ -28,5 +31,8 @@ contextBridge.exposeInMainWorld('api', {
     },
     whatsapp: {
         open: (order, type) => ipcRenderer.invoke('whatsapp:open', order, type)
+    },
+    system: {
+        openExternal: (url) => shell.openExternal(url)
     }
 });

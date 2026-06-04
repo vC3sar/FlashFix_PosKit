@@ -23,36 +23,25 @@ function getPhotoTypeDefinitions(deviceType) {
         celular: [
             { order: 1, photo_type: 'frente-del-equipo', label: 'Frente del equipo' },
             { order: 2, photo_type: 'parte-trasera', label: 'Parte trasera' },
-            { order: 3, photo_type: 'pantalla-encendida', label: 'Pantalla encendida' },
-            { order: 4, photo_type: 'danio-visible', label: 'Daño visible' },
-            { order: 5, photo_type: 'centro-de-carga', label: 'Centro de carga / parte inferior' },
-            { order: 6, photo_type: 'accesorios-recibidos', label: 'Accesorios recibidos' },
-            { order: 7, photo_type: 'despues-de-reparar', label: 'Después de reparar' }
+            { order: 3, photo_type: 'danio-visible', label: 'Daño visible' },
+            { order: 4, photo_type: 'despues-de-reparar', label: 'Después de reparar' }
         ],
         laptop: [
             { order: 1, photo_type: 'tapa-superior', label: 'Tapa superior' },
-            { order: 2, photo_type: 'pantalla-encendida', label: 'Pantalla encendida' },
-            { order: 3, photo_type: 'teclado', label: 'Teclado' },
-            { order: 4, photo_type: 'laterales-puertos', label: 'Laterales / puertos' },
-            { order: 5, photo_type: 'parte-inferior', label: 'Parte inferior' },
-            { order: 6, photo_type: 'cargador-recibido', label: 'Cargador recibido' },
-            { order: 7, photo_type: 'danio-visible', label: 'Daño visible' },
-            { order: 8, photo_type: 'despues-de-reparar', label: 'Después de reparar' }
+            { order: 2, photo_type: 'teclado', label: 'Teclado' },
+            { order: 3, photo_type: 'danio-visible', label: 'Daño visible' },
+            { order: 4, photo_type: 'despues-de-reparar', label: 'Después de reparar' }
         ],
         tablet: [
             { order: 1, photo_type: 'frente', label: 'Frente' },
             { order: 2, photo_type: 'parte-trasera', label: 'Parte trasera' },
-            { order: 3, photo_type: 'pantalla-encendida', label: 'Pantalla encendida' },
-            { order: 4, photo_type: 'danio-visible', label: 'Daño visible' },
-            { order: 5, photo_type: 'puerto-de-carga', label: 'Puerto de carga' },
-            { order: 6, photo_type: 'accesorios-recibidos', label: 'Accesorios recibidos' },
-            { order: 7, photo_type: 'despues-de-reparar', label: 'Después de reparar' }
+            { order: 3, photo_type: 'danio-visible', label: 'Daño visible' },
+            { order: 4, photo_type: 'despues-de-reparar', label: 'Después de reparar' }
         ],
         otro: [
             { order: 1, photo_type: 'foto-principal', label: 'Foto principal' },
             { order: 2, photo_type: 'danio-visible', label: 'Daño visible' },
-            { order: 3, photo_type: 'accesorios-recibidos', label: 'Accesorios recibidos' },
-            { order: 4, photo_type: 'despues-de-reparar', label: 'Después de reparar' }
+            { order: 3, photo_type: 'despues-de-reparar', label: 'Después de reparar' }
         ]
     };
 
