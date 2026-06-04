@@ -361,9 +361,7 @@ function getCaptureSnapshotForOrder(orderId) {
             port: serverPort,
             warning: buildNetworkWarning()
         },
-        capture_url: currentSession && currentSession.status === 'activa'
-            ? buildCaptureUrl(order.folio, 'session-unavailable', serverPort)
-            : null
+        capture_url: null
     };
 }
 
@@ -380,7 +378,7 @@ async function getCaptureInfoForOrder(orderId) {
         const activeSession = evidenceSessionService.getActiveSessionForOrder(order.id);
         if (activeSession) {
             snapshot.session = activeSession;
-            snapshot.capture_url = buildCaptureUrl(order.folio, 'pending', serverPort);
+            snapshot.capture_url = null;
         }
     }
 

@@ -227,7 +227,12 @@ const App = {
             }
 
             this.showView('order-detail');
-            await this.refreshEvidenceInfo(false);
+            try {
+                await this.refreshEvidenceInfo(false);
+            } catch (e) {
+                console.error(e);
+                this.renderEvidenceFallback();
+            }
             this.startEvidencePolling();
         } catch (e) {
             alert('Error cargando la orden.');
@@ -396,6 +401,26 @@ const App = {
 
             gallery.appendChild(div);
         });
+    },
+
+    renderEvidenceFallback(message = 'Sin sesión activa') {
+        this.setEvidenceBadge(document.getElementById('evidence-session-status'), 'cerrada');
+        const detailStatusEl = document.getElementById('evidence-session-detail-status');
+        const qrImg = document.getElementById('evidence-qr-image');
+        const urlEl = document.getElementById('evidence-capture-url');
+        const warningEl = document.getElementById('evidence-network-warning');
+        const missingList = document.getElementById('evidence-missing-list');
+        const gallery = document.getElementById('evidence-gallery');
+
+        if (detailStatusEl) detailStatusEl.textContent = 'Sin captura';
+        if (qrImg) {
+            qrImg.removeAttribute('src');
+            qrImg.style.display = 'none';
+        }
+        if (urlEl) urlEl.textContent = message;
+        if (warningEl) warningEl.textContent = '';
+        if (missingList) missingList.innerHTML = '<li class="is-missing">Genera una captura para ver las fotos faltantes.</li>';
+        if (gallery) gallery.innerHTML = '<div class="empty-state">La evidencia aparecerá aquí cuando se suban fotos.</div>';
     }
 };
 
