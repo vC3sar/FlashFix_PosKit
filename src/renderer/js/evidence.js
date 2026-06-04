@@ -26,6 +26,14 @@
         });
     }
 
+    function releasePreviewUrl(card) {
+        const url = card && card.dataset ? card.dataset.previewUrl : '';
+        if (url) {
+            URL.revokeObjectURL(url);
+            card.dataset.previewUrl = '';
+        }
+    }
+
     function setSessionPill(session) {
         if (!session) {
             els.sessionPill.textContent = 'Sesión cerrada';
@@ -68,42 +76,136 @@
 
     function updateCardState(card, uploaded, remotePhoto = null) {
         card.classList.toggle('uploaded', uploaded);
-        card.querySelector('.photo-status').textContent = uploaded ? 'Subida' : 'Pendiente';
+        card.dataset.uploaded = uploaded ? '1' : '';
+
+        const status = card.querySelector('.photo-status');
+        const input = card.querySelector('.photo-input');
+        const clearButton = card.querySelector('.clear-button');
+        const fileButtonText = card.querySelector('.file-button-text');
+        const placeholder = card.querySelector('.preview-placeholder');
+
+        if (status) {
+            status.textContent = uploaded ? 'Lista' : 'Pendiente';
+        }
+
+        if (input) {
+            input.disabled = uploaded;
+        }
+
+        if (clearButton) {
+            clearButton.disabled = uploaded;
+        }
+
+        if (fileButtonText) {
+            fileButtonText.textContent = uploaded ? 'Foto capturada' : 'Toca para tomar foto';
+        }
+
+        if (placeholder && uploaded) {
+            placeholder.textContent = 'Foto subida';
+        }
+
         if (uploaded && remotePhoto) {
             card.dataset.photoId = String(remotePhoto.id);
+        }
+    }
+
+    function setCardBusy(card, busy) {
+        card.classList.toggle('uploading', busy);
+        const input = card.querySelector('.photo-input');
+        const clearButton = card.querySelector('.clear-button');
+        const fileButtonText = card.querySelector('.file-button-text');
+
+        if (input) {
+            input.disabled = busy || card.dataset.uploaded === '1';
+        }
+
+        if (clearButton) {
+            clearButton.disabled = busy || card.dataset.uploaded === '1';
+        }
+
+        if (fileButtonText && !card.classList.contains('uploaded')) {
+            fileButtonText.textContent = busy ? 'Subiendo foto...' : 'Toca para tomar foto';
         }
     }
 
     function clearPreview(card) {
         const preview = card.querySelector('.preview-image');
         const placeholder = card.querySelector('.preview-placeholder');
+        const fileButtonText = card.querySelector('.file-button-text');
+        releasePreviewUrl(card);
         preview.removeAttribute('src');
         preview.style.display = 'none';
         placeholder.style.display = 'flex';
         card.querySelector('.photo-input').value = '';
         card.dataset.pending = '';
+        card._pendingFile = null;
+        card.dataset.uploaded = '';
+        card.dataset.photoId = '';
+        card.classList.remove('uploaded', 'uploading');
+        const input = card.querySelector('.photo-input');
+        const clearButton = card.querySelector('.clear-button');
+        if (input) {
+            input.disabled = false;
+        }
+        if (clearButton) {
+            clearButton.disabled = false;
+        }
+        if (fileButtonText) {
+            fileButtonText.textContent = 'Toca para tomar foto';
+        }
     }
 
     function setPreview(card, file) {
         const preview = card.querySelector('.preview-image');
         const placeholder = card.querySelector('.preview-placeholder');
-        const reader = new FileReader();
-        reader.onload = () => {
-            preview.src = reader.result;
-            preview.style.display = 'block';
-            placeholder.style.display = 'none';
-        };
-        reader.readAsDataURL(file);
+        releasePreviewUrl(card);
+        const previewUrl = URL.createObjectURL(file);
+        card.dataset.previewUrl = previewUrl;
+        preview.src = previewUrl;
+        preview.style.display = 'block';
+        placeholder.style.display = 'none';
         card.dataset.pending = '1';
+    }
+
+    function getNextPendingCard(photoType) {
+        const required = (state.meta && state.meta.required_photos) || [];
+        const currentIndex = required.findIndex(item => item.photo_type === photoType);
+
+        for (let index = currentIndex + 1; index < required.length; index += 1) {
+            const nextItem = required[index];
+            const nextCard = state.cards.get(nextItem.photo_type);
+            if (nextCard && nextCard.dataset.uploaded !== '1') {
+                return nextCard;
+            }
+        }
+
+        return null;
+    }
+
+    function focusNextPendingCard(photoType) {
+        const nextCard = getNextPendingCard(photoType);
+        if (!nextCard) {
+            setStatus('Todas las fotos mínimas ya están listas.');
+            return null;
+        }
+
+        nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        nextCard.classList.add('focus-next');
+        window.setTimeout(() => nextCard.classList.remove('focus-next'), 1400);
+
+        const nextLabel = nextCard.dataset.photoLabel || 'la siguiente foto';
+        setStatus(`Listo. Sigue con "${nextLabel}".`);
+
+        return nextCard;
     }
 
     async function uploadCard(card) {
         const photoType = card.dataset.photoType;
         const input = card.querySelector('.photo-input');
-        const file = input.files && input.files[0];
+        const file = card._pendingFile || (input.files && input.files[0]);
 
         if (!file) {
-            setStatus('Selecciona primero una imagen para subir.', 'error');
+            setStatus('Toca la tarjeta y toma una foto primero.', 'error');
             return;
         }
 
@@ -112,8 +214,9 @@
         formData.append('photo_type', photoType);
         formData.append('image', file);
 
-        card.querySelector('.upload-button').disabled = true;
-        card.querySelector('.upload-button').textContent = 'Subiendo...';
+        card._pendingFile = file;
+        setCardBusy(card, true);
+        setStatus(`Subiendo "${card.dataset.photoLabel}"...`);
 
         try {
             const response = await fetch(`/api/evidencia/${encodeURIComponent(state.folio)}/upload`, {
@@ -126,18 +229,25 @@
                 throw new Error(data.message || 'No se pudo subir la imagen.');
             }
 
-            setStatus(`Foto "${card.dataset.photoLabel}" subida correctamente.`);
+            card._pendingFile = null;
+            updateCardState(card, true, data.photo || null);
+            setStatus(`"${card.dataset.photoLabel}" lista.`);
             await loadMeta(true);
-            clearPreview(card);
+            focusNextPendingCard(photoType);
         } catch (error) {
             setStatus(error.message || 'No se pudo subir la foto.', 'error');
         } finally {
-            card.querySelector('.upload-button').disabled = false;
-            card.querySelector('.upload-button').textContent = 'Subir foto';
+            setCardBusy(card, false);
+            const fileButtonText = card.querySelector('.file-button-text');
+            if (fileButtonText && card.dataset.uploaded !== '1') {
+                fileButtonText.textContent = 'Toca para tomar foto';
+            }
+            input.value = '';
         }
     }
 
     function buildCards(requiredPhotos, uploadedTypes) {
+        state.cards.forEach(releasePreviewUrl);
         els.requiredList.innerHTML = '';
         state.cards.clear();
 
@@ -152,12 +262,16 @@
             const input = card.querySelector('.photo-input');
             input.addEventListener('change', () => {
                 if (input.files && input.files[0]) {
+                    card._pendingFile = input.files[0];
                     setPreview(card, input.files[0]);
+                    uploadCard(card);
                 }
             });
 
-            card.querySelector('.upload-button').addEventListener('click', () => uploadCard(card));
-            card.querySelector('.clear-button').addEventListener('click', () => clearPreview(card));
+            card.querySelector('.clear-button').addEventListener('click', () => {
+                clearPreview(card);
+                setStatus(`Listo. Toma "${item.label}" de nuevo cuando quieras.`);
+            });
 
             const uploaded = uploadedTypes.includes(item.photo_type);
             updateCardState(card, uploaded);

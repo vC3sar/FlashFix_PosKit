@@ -213,6 +213,15 @@ body {
     background: rgba(34, 197, 94, 0.1);
 }
 
+.photo-card.uploading {
+    border-color: rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.08);
+}
+
+.photo-card.focus-next {
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.28), var(--shadow);
+}
+
 .photo-card-top {
     display: flex;
     justify-content: space-between;
@@ -297,9 +306,22 @@ body {
     display: none;
 }
 
+.file-button-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 20px;
+}
+
+.photo-note {
+    margin: 8px 2px 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.35;
+}
+
 .photo-actions {
-    display: grid;
-    grid-template-columns: 1fr 110px;
+    display: flex;
     gap: 10px;
 }
 
@@ -314,6 +336,7 @@ body {
     background: rgba(255, 255, 255, 0.1);
     color: var(--text);
     border: 1px solid var(--border);
+    flex: 1;
 }
 
 .photo-card.uploaded .upload-button {
@@ -368,6 +391,6 @@ body {
     }
 
     .photo-actions {
-        grid-template-columns: 1fr;
+        flex-direction: column;
     }
 }

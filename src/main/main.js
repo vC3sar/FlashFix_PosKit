@@ -27,6 +27,7 @@ if (shouldQuitForSquirrel) {
 
 let mainWindow;
 let evidenceServerInfo = null;
+const isDevelopment = !app.isPackaged;
 
 const createWindow = () => {
     mainWindow = new BrowserWindow({
@@ -44,14 +45,37 @@ const createWindow = () => {
     // Remove menu bar for cleaner look
     mainWindow.setMenuBarVisibility(false);
 
+    mainWindow.webContents.on('before-input-event', (event, input) => {
+        if (!isDevelopment) {
+            return;
+        }
+
+        const isDevtoolsShortcut =
+            input.key === 'F12' ||
+            (input.control && input.shift && input.key.toLowerCase() === 'i');
+
+        if (isDevtoolsShortcut) {
+            event.preventDefault();
+            if (mainWindow.webContents.isDevToolsOpened()) {
+                mainWindow.webContents.closeDevTools();
+            } else {
+                mainWindow.webContents.openDevTools({ mode: 'right' });
+            }
+        }
+    });
+
     mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
 
-    // mainWindow.webContents.openDevTools(); // Debug
+    if (isDevelopment) {
+        mainWindow.webContents.once('did-finish-load', () => {
+            mainWindow.webContents.openDevTools({ mode: 'right' });
+        });
+    }
 };
 
 app.whenReady().then(() => {
     (async () => {
-        process.env.REPAIRCELL_DEV = app.isPackaged ? '0' : '1';
+        process.env.REPAIRCELL_DEV = isDevelopment ? '1' : '0';
 
         // Inicializar la base de datos y archivos en el directorio del ejecutable o userdata
         let dataPath = path.join(app.getAppPath(), 'data'); // Portable if run locally

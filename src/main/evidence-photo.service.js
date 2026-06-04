@@ -77,15 +77,12 @@ function ensureBufferIsImage(file) {
         throw new Error('Solo se permiten archivos de imagen.');
     }
 
-    let dimensions;
+    let dimensions = null;
     try {
         dimensions = imageSize(file.buffer);
     } catch (err) {
-        throw new Error('La imagen no tiene un formato compatible.');
-    }
-
-    if (!dimensions || !dimensions.width || !dimensions.height) {
-        throw new Error('No fue posible leer las dimensiones de la imagen.');
+        // Some phone formats (for example HEIC) may not be decoded by image-size
+        // even though the browser uploaded a valid image file.
     }
 
     return dimensions;
@@ -97,7 +94,9 @@ function mimeToExtension(mimeType, originalName) {
         'image/jpeg': '.jpg',
         'image/jpg': '.jpg',
         'image/png': '.png',
-        'image/webp': '.webp'
+        'image/webp': '.webp',
+        'image/heic': '.heic',
+        'image/heif': '.heif'
     };
 
     if (mapping[mime]) {
@@ -207,8 +206,8 @@ function saveEvidencePhoto({ order, session, photoType, file }) {
         original_name: file.originalname || file.filename || path.basename(fileName),
         mime_type: file.mimetype || 'image/jpeg',
         size_bytes: file.size || file.buffer.length,
-        width: dimensions.width,
-        height: dimensions.height,
+        width: dimensions?.width || null,
+        height: dimensions?.height || null,
         created_at: now
     });
 
