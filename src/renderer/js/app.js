@@ -66,6 +66,12 @@ const App = {
             }
         });
 
+        document.getElementById('btn-d-save-dates').addEventListener('click', async () => {
+            if (this.currentOrder) {
+                await this.saveOrderDates();
+            }
+        });
+
         document.getElementById('btn-d-deliver').addEventListener('click', async () => {
             if (this.currentOrder) {
                 if (confirm('¿Seguro que deseas marcar este equipo como ENTREGADO? Se iniciará la garantía.')) {
@@ -166,6 +172,29 @@ const App = {
         return `evidence-status--${String(status).toLowerCase()}`;
     },
 
+    toDatetimeLocalValue(value) {
+        if (!value) return '';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '';
+
+        const pad = (number) => String(number).padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    },
+
+    fromDatetimeLocalValue(value) {
+        if (!value) return null;
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return null;
+        return date.toISOString();
+    },
+
+    formatDateTimeShort(value) {
+        if (!value) return '--';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '--';
+        return date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    },
+
     setEvidenceBadge(el, status) {
         if (!el) return;
         el.className = `badge ${this.getEvidenceStatusClass(status)}`;
@@ -254,6 +283,8 @@ const App = {
             document.getElementById('d-issue').textContent = order.reported_issue;
             document.getElementById('d-total').textContent = order.total_cost;
             document.getElementById('d-balance').textContent = order.remaining_balance;
+            document.getElementById('d-delivered-at').value = this.toDatetimeLocalValue(order.delivered_at);
+            document.getElementById('d-warranty-until').value = this.toDatetimeLocalValue(order.warranty_until);
 
             document.getElementById('d-status-select').value = order.status;
 
@@ -291,6 +322,21 @@ const App = {
         document.getElementById('f-warranty_days').value = order.warranty_days;
 
         this.showView('order-form');
+    },
+
+    async saveOrderDates() {
+        const deliveredAt = document.getElementById('d-delivered-at').value;
+        const warrantyUntil = document.getElementById('d-warranty-until').value;
+
+        try {
+            await window.api.orders.update(this.currentOrder.id, {
+                delivered_at: this.fromDatetimeLocalValue(deliveredAt),
+                warranty_until: this.fromDatetimeLocalValue(warrantyUntil)
+            });
+            await this.loadOrderDetail(this.currentOrder.id);
+        } catch (e) {
+            alert('No se pudieron guardar las fechas: ' + e.message);
+        }
     },
 
     async startEvidenceCapture() {

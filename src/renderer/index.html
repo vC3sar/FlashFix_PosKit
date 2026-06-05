@@ -173,8 +173,8 @@
                         </div>
                         <div class="detail-actions">
                             <button class="btn btn-icon btn-pdf" id="btn-d-pdf" title="Generar PDF"><i class="fa-solid fa-file-pdf"></i></button>
-                            <button class="btn btn-icon btn-wa" id="btn-d-wa-received" title="WA: Registrado"><i class="fa-brands fa-whatsapp"></i> Ingreso</button>
-                            <button class="btn btn-icon btn-wa" id="btn-d-wa-ready" title="WA: Listo"><i class="fa-brands fa-whatsapp"></i> Listo</button>
+                            <button class="btn btn-wa detail-action-pill" id="btn-d-wa-received" title="WA: Registrado"><i class="fa-brands fa-whatsapp"></i> Ingreso</button>
+                            <button class="btn btn-wa detail-action-pill" id="btn-d-wa-ready" title="WA: Listo"><i class="fa-brands fa-whatsapp"></i> Listo</button>
                             <button class="btn btn-primary" id="btn-d-edit"><i class="fa-solid fa-pen"></i> Editar</button>
                         </div>
                     </div>
@@ -188,18 +188,36 @@
                             <p><strong>Falla:</strong> <span id="d-issue"></span></p>
                             <p><strong>Costo Total:</strong> $<span id="d-total"></span></p>
                             <p><strong>Saldo:</strong> $<span id="d-balance"></span></p>
+                            <div class="date-editor-card">
+                                <h4>Fechas</h4>
+                                <div class="date-editor-grid">
+                                    <div class="form-group">
+                                        <label>Fecha de entrega</label>
+                                        <input type="datetime-local" id="d-delivered-at" class="date-input">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Fin de garantía</label>
+                                        <input type="datetime-local" id="d-warranty-until" class="date-input">
+                                    </div>
+                                </div>
+                                <button class="btn btn-secondary btn-block" id="btn-d-save-dates" type="button">
+                                    <i class="fa-solid fa-floppy-disk"></i> Guardar fechas
+                                </button>
+                            </div>
                             <div class="status-updater">
                                 <label>Cambiar Estado:</label>
-                                <select id="d-status-select" class="select-input">
-                                    <option value="Recibido">Recibido</option>
-                                    <option value="En revisión">En revisión</option>
-                                    <option value="En reparación">En reparación</option>
-                                    <option value="Listo para entregar">Listo para entregar</option>
-                                    <option value="Entregado">Entregado</option>
-                                    <option value="En garantía">En garantía</option>
-                                    <option value="Cancelado">Cancelado</option>
-                                </select>
-                                <button class="btn btn-sm btn-success" id="btn-d-update-status">Actualizar</button>
+                                <div class="status-control-row">
+                                    <select id="d-status-select" class="select-input status-select">
+                                        <option value="Recibido">Recibido</option>
+                                        <option value="En revisión">En revisión</option>
+                                        <option value="En reparación">En reparación</option>
+                                        <option value="Listo para entregar">Listo para entregar</option>
+                                        <option value="Entregado">Entregado</option>
+                                        <option value="En garantía">En garantía</option>
+                                        <option value="Cancelado">Cancelado</option>
+                                    </select>
+                                    <button class="btn btn-sm btn-success" id="btn-d-update-status">Actualizar</button>
+                                </div>
                             </div>
                             <!-- Botón rápido para entregar -->
                             <button class="btn btn-block btn-primary" id="btn-d-deliver" style="margin-top: 15px;">

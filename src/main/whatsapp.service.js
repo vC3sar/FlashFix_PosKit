@@ -15,7 +15,7 @@ function generateWhatsAppLink(order, type = "received") {
   const device = `${order.device_brand} ${order.device_model}`;
 
   if (type === "received") {
-    text = `Hola, ${name}. Tu equipo ${device} ya fue registrado en ReparaCell Cabada.\n\nFolio: 🧾 ${order.folio}\nEstado: ${order.status}\n\nPuedes conservar este folio para cualquier aclaración.`;
+    text = `Hola, ${name}. Tu equipo ${device} ya fue registrado en ReparaCell Cabada.\n\nFolio: ${order.folio}\nEstado: ${order.status}\n\nPuedes conservar este folio para cualquier aclaración.`;
   } else if (type === "ready") {
     text = `Hola, ${name}. Tu equipo ${device} ya está listo para entrega.\n\nFolio: ${order.folio}\nTotal: $${order.total_cost || 0}\nSaldo pendiente: $${order.remaining_balance || 0}\n\nGracias por confiar en ReparaCell Cabada.`;
   } else {
