@@ -188,6 +188,7 @@
                             <p><strong>Falla:</strong> <span id="d-issue"></span></p>
                             <p><strong>Costo Total:</strong> $<span id="d-total"></span></p>
                             <p><strong>Saldo:</strong> $<span id="d-balance"></span></p>
+                            <p><strong>Creación:</strong> <span id="d-created-at"></span></p>
                             <div class="date-editor-card">
                                 <h4>Fechas</h4>
                                 <div class="date-editor-grid">
@@ -199,6 +200,14 @@
                                         <label>Fin de garantía</label>
                                         <input type="datetime-local" id="d-warranty-until" class="date-input">
                                     </div>
+                                </div>
+                                <p class="date-meta"><strong>Garantía activada:</strong> <span id="d-warranty-activated-at">--</span></p>
+                                <div class="warranty-refresh-banner" id="warranty-refresh-banner" hidden>
+                                    <strong>Garantía pendiente de actualización</strong>
+                                    <p>La orden volvió a estado Entregado. Actualiza la garantía para recalcular los días de cobertura.</p>
+                                    <button class="btn btn-warning btn-block" id="btn-refresh-warranty" type="button">
+                                        <i class="fa-solid fa-shield-halved"></i> Actualizar garantía
+                                    </button>
                                 </div>
                                 <button class="btn btn-secondary btn-block" id="btn-d-save-dates" type="button">
                                     <i class="fa-solid fa-floppy-disk"></i> Guardar fechas

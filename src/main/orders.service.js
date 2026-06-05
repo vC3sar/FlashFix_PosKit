@@ -71,7 +71,8 @@ function updateOrder(id, orderData) {
     const allowedFields = [
         'customer_name', 'customer_phone', 'device_brand', 'device_model', 'device_type', 'imei_serial',
         'reported_issue', 'diagnosis', 'work_done', 'parts_used', 'total_cost', 'advance_payment', 'remaining_balance',
-        'status', 'received_at', 'delivered_at', 'warranty_days', 'warranty_until', 'warranty_terms', 'internal_notes'
+        'status', 'received_at', 'delivered_at', 'warranty_days', 'warranty_until', 'warranty_terms',
+        'warranty_activated_at', 'warranty_needs_update', 'internal_notes'
     ];
 
     for (const field of allowedFields) {
@@ -88,19 +89,47 @@ function updateOrder(id, orderData) {
         }
     }
 
-    const statusWillBeDelivered = orderData.status === 'Entregado';
-    if (statusWillBeDelivered) {
-        const deliveredAt = params.delivered_at || currentOrder.delivered_at || now;
-        const warrantyDays = Number(orderData.warranty_days ?? currentOrder.warranty_days ?? 30) || 30;
+    if (orderData.status !== undefined) {
+        const nextStatus = orderData.status;
+        const wasDelivered = currentOrder.status === 'Entregado';
+        const hasPriorDelivery = Boolean(currentOrder.delivered_at || currentOrder.warranty_activated_at || currentOrder.warranty_until);
 
-        params.delivered_at = deliveredAt;
-        params.warranty_until = params.warranty_until || dayjs(deliveredAt).add(warrantyDays, 'day').toISOString();
+        if (nextStatus === 'Entregado' && currentOrder.status !== 'Entregado') {
+            const deliveredAt = orderData.delivered_at || now;
 
-        if (!updateFields.includes('delivered_at = @delivered_at')) {
-            updateFields.push('delivered_at = @delivered_at');
-        }
-        if (!updateFields.includes('warranty_until = @warranty_until')) {
-            updateFields.push('warranty_until = @warranty_until');
+            params.delivered_at = deliveredAt;
+            if (!updateFields.includes('delivered_at = @delivered_at')) {
+                updateFields.push('delivered_at = @delivered_at');
+            }
+
+            if (hasPriorDelivery) {
+                params.warranty_needs_update = 1;
+                if (!updateFields.includes('warranty_needs_update = @warranty_needs_update')) {
+                    updateFields.push('warranty_needs_update = @warranty_needs_update');
+                }
+            } else {
+                const warrantyDays = Number(orderData.warranty_days ?? currentOrder.warranty_days ?? 30) || 30;
+                const activatedAt = deliveredAt;
+
+                params.warranty_until = orderData.warranty_until || dayjs(deliveredAt).add(warrantyDays, 'day').toISOString();
+                params.warranty_activated_at = orderData.warranty_activated_at || activatedAt;
+                params.warranty_needs_update = 0;
+
+                if (!updateFields.includes('warranty_until = @warranty_until')) {
+                    updateFields.push('warranty_until = @warranty_until');
+                }
+                if (!updateFields.includes('warranty_activated_at = @warranty_activated_at')) {
+                    updateFields.push('warranty_activated_at = @warranty_activated_at');
+                }
+                if (!updateFields.includes('warranty_needs_update = @warranty_needs_update')) {
+                    updateFields.push('warranty_needs_update = @warranty_needs_update');
+                }
+            }
+        } else if (wasDelivered && nextStatus !== 'Entregado') {
+            params.warranty_needs_update = 1;
+            if (!updateFields.includes('warranty_needs_update = @warranty_needs_update')) {
+                updateFields.push('warranty_needs_update = @warranty_needs_update');
+            }
         }
     }
 
@@ -162,6 +191,7 @@ function listOrders(filters = {}) {
 // Helper para calcular estado de garantía dinámicamente
 function calculateWarrantyStatus(order) {
     if (order.status === 'Cancelado') return 'Cancelada';
+    if (Number(order.warranty_needs_update) === 1) return 'Actualizar garantía';
     if (!order.delivered_at || !order.warranty_until) return 'Sin garantía';
     
     const now = dayjs();
@@ -185,7 +215,26 @@ function deliverOrder(id) {
     return updateOrder(id, {
         status: 'Entregado',
         delivered_at: delivered_at,
-        warranty_until: warranty_until
+        warranty_until: warranty_until,
+        warranty_activated_at: delivered_at,
+        warranty_needs_update: 0
+    });
+}
+
+function refreshWarrantyForOrder(id) {
+    const currentOrder = getOrderById(id);
+    if (!currentOrder) throw new Error('Order not found');
+
+    const now = dayjs();
+    const deliveredAt = currentOrder.delivered_at || now.toISOString();
+    const warrantyUntil = dayjs(deliveredAt).add(currentOrder.warranty_days || 30, 'day').toISOString();
+
+    return updateOrder(id, {
+        status: 'Entregado',
+        delivered_at: deliveredAt,
+        warranty_until: warrantyUntil,
+        warranty_activated_at: now.toISOString(),
+        warranty_needs_update: 0
     });
 }
 
@@ -197,5 +246,6 @@ module.exports = {
     getOrderByFolio,
     listOrders,
     deliverOrder,
+    refreshWarrantyForOrder,
     calculateWarrantyStatus
 };

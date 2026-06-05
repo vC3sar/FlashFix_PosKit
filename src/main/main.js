@@ -144,6 +144,10 @@ ipcMain.handle('orders:deliver', (event, id) => {
     return ordersService.deliverOrder(id);
 });
 
+ipcMain.handle('orders:refreshWarranty', (event, id) => {
+    return ordersService.refreshWarrantyForOrder(id);
+});
+
 // Evidence capture
 ipcMain.handle('evidence:startCapture', async (event, orderId) => {
     return evidenceServerService.startCaptureForOrder(orderId);

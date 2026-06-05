@@ -9,7 +9,8 @@ contextBridge.exposeInMainWorld('api', {
         get: (id) => ipcRenderer.invoke('orders:get', id),
         create: (data) => ipcRenderer.invoke('orders:create', data),
         update: (id, data) => ipcRenderer.invoke('orders:update', id, data),
-        deliver: (id) => ipcRenderer.invoke('orders:deliver', id)
+        deliver: (id) => ipcRenderer.invoke('orders:deliver', id),
+        refreshWarranty: (id) => ipcRenderer.invoke('orders:refreshWarranty', id)
     },
     files: {
         uploadEvidence: (orderId, folio, type) => ipcRenderer.invoke('files:uploadEvidence', orderId, folio, type),

@@ -72,6 +72,12 @@ const App = {
             }
         });
 
+        document.getElementById('btn-refresh-warranty').addEventListener('click', async () => {
+            if (this.currentOrder) {
+                await this.refreshWarranty();
+            }
+        });
+
         document.getElementById('btn-d-deliver').addEventListener('click', async () => {
             if (this.currentOrder) {
                 if (confirm('¿Seguro que deseas marcar este equipo como ENTREGADO? Se iniciará la garantía.')) {
@@ -172,6 +178,15 @@ const App = {
         return `evidence-status--${String(status).toLowerCase()}`;
     },
 
+    getWarrantyBadgeClass(status) {
+        const normalized = String(status || '').toLowerCase();
+        if (normalized === 'vigente') return 'warranty-vigente';
+        if (normalized === 'vencida') return 'warranty-vencida';
+        if (normalized === 'actualizar garantía' || normalized === 'actualizar garantia') return 'warranty-pendiente';
+        if (normalized === 'cancelada') return 'warranty-sin';
+        return 'warranty-sin';
+    },
+
     toDatetimeLocalValue(value) {
         if (!value) return '';
         const date = new Date(value);
@@ -220,7 +235,7 @@ const App = {
                 <td>${order.customer_name}</td>
                 <td>${order.device_brand} ${order.device_model}</td>
                 <td><span class="badge ${this.getBadgeClass(order.status)}">${order.status}</span></td>
-                <td><span class="badge warranty-${order.warranty_status === 'Vigente' ? 'vigente' : (order.warranty_status === 'Vencida' ? 'vencida' : 'sin')}">${order.warranty_status}</span></td>
+                <td><span class="badge ${this.getWarrantyBadgeClass(order.warranty_status)}">${order.warranty_status}</span></td>
                 <td>${new Date(order.created_at).toLocaleDateString()}</td>
                 <td>
                     <button class="btn btn-sm btn-secondary" onclick="app.loadOrderDetail(${order.id})"><i class="fa-solid fa-eye"></i></button>
@@ -283,8 +298,10 @@ const App = {
             document.getElementById('d-issue').textContent = order.reported_issue;
             document.getElementById('d-total').textContent = order.total_cost;
             document.getElementById('d-balance').textContent = order.remaining_balance;
+            document.getElementById('d-created-at').textContent = this.formatDateTimeShort(order.created_at);
             document.getElementById('d-delivered-at').value = this.toDatetimeLocalValue(order.delivered_at);
             document.getElementById('d-warranty-until').value = this.toDatetimeLocalValue(order.warranty_until);
+            document.getElementById('d-warranty-activated-at').textContent = this.formatDateTimeShort(order.warranty_activated_at);
 
             document.getElementById('d-status-select').value = order.status;
 
@@ -295,6 +312,7 @@ const App = {
             }
 
             this.showView('order-detail');
+            this.renderWarrantyRefreshState(order);
             try {
                 await this.refreshEvidenceInfo(false);
             } catch (e) {
@@ -336,6 +354,23 @@ const App = {
             await this.loadOrderDetail(this.currentOrder.id);
         } catch (e) {
             alert('No se pudieron guardar las fechas: ' + e.message);
+        }
+    },
+
+    renderWarrantyRefreshState(order) {
+        const banner = document.getElementById('warranty-refresh-banner');
+        if (!banner) return;
+
+        const needsUpdate = Number(order?.warranty_needs_update) === 1;
+        banner.hidden = !needsUpdate;
+    },
+
+    async refreshWarranty() {
+        try {
+            await window.api.orders.refreshWarranty(this.currentOrder.id);
+            await this.loadOrderDetail(this.currentOrder.id);
+        } catch (e) {
+            alert('No se pudo actualizar la garantía: ' + e.message);
         }
     },
 

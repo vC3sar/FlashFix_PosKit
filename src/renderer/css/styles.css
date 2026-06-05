@@ -167,6 +167,7 @@ body {
 .btn-wa { background-color: var(--wa-color); color: white; }
 .btn-pdf { background-color: var(--danger); color: white; }
 .btn-danger { background-color: var(--danger); color: white; }
+.btn-warning { background-color: var(--warning); color: #111827; }
 
 .btn-icon { padding: 8px; border-radius: 50%; width: 36px; height: 36px; justify-content: center;}
 
@@ -340,6 +341,7 @@ body {
 .badge.warranty-vigente { background: #d1fae5; color: #065f46; }
 .badge.warranty-vencida { background: #fee2e2; color: #991b1b; }
 .badge.warranty-sin { background: #f1f5f9; color: #475569; }
+.badge.warranty-pendiente { background: #fef3c7; color: #92400e; }
 .badge.evidence-status--activa { background: #d1fae5; color: #065f46; }
 .badge.evidence-status--vencida { background: #fef3c7; color: #92400e; }
 .badge.evidence-status--cerrada { background: #e2e8f0; color: #334155; }
@@ -447,6 +449,32 @@ body {
     font-size: 0.92rem;
     margin: 0;
     color: var(--text-main);
+}
+
+.date-meta {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.warranty-refresh-banner {
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    background: linear-gradient(180deg, rgba(254, 243, 199, 0.55), rgba(255, 251, 235, 0.95));
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.warranty-refresh-banner strong {
+    color: #92400e;
+}
+
+.warranty-refresh-banner p {
+    margin: 0;
+    color: #92400e;
+    line-height: 1.45;
 }
 
 .date-editor-grid {
