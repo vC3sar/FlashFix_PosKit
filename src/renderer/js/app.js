@@ -8,12 +8,14 @@ const App = {
     evidenceViewerTouchStartX: 0,
     evidenceViewerTouchStartY: 0,
     evidencePoller: null,
+    sidebarCollapsed: false,
     isDev: false,
     lastEvidenceInfo: null,
 
     init() {
         this.isDev = !!window.api.runtime?.isDev;
         this.bindEvents();
+        this.setupSidebarCollapse();
         this.setupDevPanel();
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
@@ -34,6 +36,11 @@ const App = {
         document.getElementById('search-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') this.loadOrders();
         });
+
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', () => this.toggleSidebarCollapse());
+        }
 
         document.getElementById('order-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -225,6 +232,50 @@ const App = {
     updateClock() {
         const now = new Date();
         document.getElementById('clock').textContent = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    },
+
+    setupSidebarCollapse() {
+        let collapsed = false;
+        try {
+            collapsed = localStorage.getItem('flashfix.sidebarCollapsed') === '1';
+        } catch (error) {
+            collapsed = false;
+        }
+
+        this.setSidebarCollapsed(collapsed, false);
+    },
+
+    setSidebarCollapsed(collapsed, persist = true) {
+        this.sidebarCollapsed = !!collapsed;
+
+        const sidebar = document.querySelector('.sidebar');
+        const toggle = document.getElementById('sidebar-toggle');
+
+        if (!sidebar || !toggle) return;
+
+        sidebar.classList.toggle('is-collapsed', this.sidebarCollapsed);
+        toggle.setAttribute('aria-expanded', this.sidebarCollapsed ? 'false' : 'true');
+        toggle.setAttribute('aria-label', this.sidebarCollapsed ? 'Expandir menú' : 'Contraer menú');
+        toggle.title = this.sidebarCollapsed ? 'Expandir menú' : 'Contraer menú';
+
+        const icon = toggle.querySelector('i');
+        if (icon) {
+            icon.className = this.sidebarCollapsed
+                ? 'fa-solid fa-angles-right'
+                : 'fa-solid fa-angles-left';
+        }
+
+        if (persist) {
+            try {
+                localStorage.setItem('flashfix.sidebarCollapsed', this.sidebarCollapsed ? '1' : '0');
+            } catch (error) {
+                // Ignore storage failures in restricted environments.
+            }
+        }
+    },
+
+    toggleSidebarCollapse() {
+        this.setSidebarCollapsed(!this.sidebarCollapsed);
     },
 
     showView(viewId) {

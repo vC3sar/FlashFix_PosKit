@@ -15,15 +15,22 @@
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <i class="fa-solid fa-wrench"></i>
-                <h2>ReparaCell</h2>
+                <div class="sidebar-brand">
+                    <i class="fa-solid fa-wrench"></i>
+                    <h2>ReparaCell</h2>
+                </div>
+                <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-label="Contraer menú" title="Contraer menú">
+                    <i class="fa-solid fa-angles-left"></i>
+                </button>
             </div>
             <nav class="sidebar-nav">
                 <a href="#" class="nav-item active" data-view="dashboard">
-                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
                 </a>
                 <a href="#" class="nav-item" data-view="order-form">
-                    <i class="fa-solid fa-plus-circle"></i> Nueva Orden
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>Nueva Orden</span>
                 </a>
             </nav>
         </aside>
