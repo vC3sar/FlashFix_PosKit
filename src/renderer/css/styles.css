@@ -851,7 +851,6 @@ body {
 
 .evidence-layout {
     display: contents;
-    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
     gap: 18px;
     margin-bottom: 18px;
     min-width: 0;
