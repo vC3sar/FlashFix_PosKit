@@ -3,8 +3,29 @@ const fs = require('fs');
 const path = require('path');
 const dayjs = require('dayjs');
 const { getPdfsDir } = require('./files.service');
-const { generateOrderQR } = require('./qr.service');
 const { getDb } = require('./database');
+
+const LEGACY_DEFAULT_WARRANTY_TERMS = 'La garantía cubre únicamente el trabajo realizado y/o la refacción instalada, siempre que el equipo no presente golpes, humedad, manipulación externa, software modificado o daños ajenos a la reparación realizada.';
+const IMPROVED_DEFAULT_WARRANTY_TERMS = 'La garantía cubre únicamente el trabajo realizado y/o la refacción instalada por ReparaCell Cabada, siempre que la falla esté directamente relacionada con el servicio efectuado.\n\nNo cubre daños o fallas por golpes, caídas, presión, humedad, líquidos, sulfatación, sobrecalentamiento, uso de cargadores o accesorios genéricos/dañados, variaciones eléctricas, manipulación por terceros, apertura del equipo, reparaciones externas, software modificado, bloqueos de cuentas, virus, apps instaladas por el cliente, mal uso, desgaste, daños ocultos, fallas internas no detectables, fallas no reportadas o problemas ajenos a la reparación.\n\nEn equipos mojados, golpeados, previamente manipulados o reparados por terceros, no se garantiza el funcionamiento total, ya que pueden aparecer fallas posteriores aunque el servicio solicitado haya sido realizado correctamente.\n\nToda garantía queda sujeta a revisión técnica y se invalida si el equipo presenta señales de mal uso, daño físico, humedad, apertura, manipulación externa o alteraciones posteriores al servicio.';
+
+function getWarrantyTermsText(order) {
+    const currentTerms = String(order?.warranty_terms || '').trim();
+    if (!currentTerms || currentTerms === LEGACY_DEFAULT_WARRANTY_TERMS) {
+        return IMPROVED_DEFAULT_WARRANTY_TERMS;
+    }
+
+    return currentTerms;
+}
+
+function getWorkDoneText(order) {
+    const workDone = String(order?.work_done || '').trim();
+    if (workDone) return workDone;
+
+    const diagnosis = String(order?.diagnosis || '').trim();
+    if (diagnosis) return diagnosis;
+
+    return 'N/A';
+}
 
 async function generatePdf(order) {
     return new Promise(async (resolve, reject) => {
@@ -63,8 +84,8 @@ async function generatePdf(order) {
             doc.font('Helvetica').text(order.reported_issue || 'N/A');
             doc.moveDown();
 
-            doc.font('Helvetica-Bold').text('Trabajo Realizado:');
-            doc.font('Helvetica').text(order.work_done || 'N/A');
+            doc.font('Helvetica-Bold').text('Diagnóstico Técnico / Trabajo a Realizar:');
+            doc.font('Helvetica').text(getWorkDoneText(order));
             doc.moveDown();
 
             // Costos
@@ -76,7 +97,7 @@ async function generatePdf(order) {
 
             // Condiciones
             doc.font('Helvetica-Bold').text('Condiciones de Garantía:');
-            doc.fontSize(10).font('Helvetica').text(order.warranty_terms || 'Sin términos de garantía especificados.', { align: 'justify' });
+            doc.fontSize(10).font('Helvetica').text(getWarrantyTermsText(order), { align: 'justify' });
             doc.moveDown(2);
 
             // Firmas
@@ -87,19 +108,12 @@ async function generatePdf(order) {
             doc.text('Firma del Cliente', 100, signatureY + 5, { width: 150, align: 'center' });
             doc.text('Firma del Técnico', 350, signatureY + 5, { width: 150, align: 'center' });
 
-            // QR Code
-            try {
-                const qrDataUrl = await generateOrderQR(order.folio);
-                if (qrDataUrl) {
-                    // Extract base64 part
-                    const base64Data = qrDataUrl.replace(/^data:image\/png;base64,/, "");
-                    const imgBuffer = Buffer.from(base64Data, 'base64');
-                    // Place QR in bottom right corner
-                    doc.image(imgBuffer, 450, doc.page.height - 150, { width: 100 });
-                }
-            } catch (err) {
-                console.error("No se pudo agregar QR al PDF", err);
-            }
+            const footerText = 'Si necesitas revisar tu garantía, proporciona el folio de la parte superior a cualquiera de nuestras redes y te atenderemos. Gracias por confiar tus reparaciones a ReparaCell Cabada. :)';
+            const footerY = doc.page.height - doc.page.margins.bottom - 42;
+            doc.fontSize(9).font('Helvetica').text(footerText, 50, footerY, {
+                width: doc.page.width - 100,
+                align: 'center'
+            });
 
             doc.end();
 

@@ -49,6 +49,10 @@ function buildCaptureUrl(folio, token, port = serverPort) {
     return `${buildBaseUrl(port)}/evidencia/${encodeURIComponent(folio)}?token=${encodeURIComponent(token)}`;
 }
 
+function buildPhotoUrl(folio, photoId, token, port = serverPort) {
+    return `${buildBaseUrl(port)}/api/evidencia/${encodeURIComponent(folio)}/photo/${encodeURIComponent(photoId)}?token=${encodeURIComponent(token)}`;
+}
+
 async function renderQrDataUrl(url) {
     return QRCode.toDataURL(url, {
         errorCorrectionLevel: 'M',
@@ -69,16 +73,14 @@ function getOrderOrThrow(folio) {
 
 function buildCaptureSnapshot(order, session, options = {}) {
     const currentSession = session || evidenceSessionService.getLatestSessionForOrder(order.id);
-    const hasValidSession = currentSession && currentSession.status === 'activa';
-    const photos = hasValidSession
-        ? evidencePhotoService.getSessionEvidencePhotos(order.id, currentSession.id)
-        : currentSession
-            ? evidencePhotoService.getSessionEvidencePhotos(order.id, currentSession.id)
-            : [];
-    const uploadedTypes = currentSession
-        ? evidencePhotoService.getUploadedTypesForSession(order.id, currentSession.id)
-        : [];
+    const photos = evidencePhotoService.getOrderEvidencePhotos(order.id);
+    const uploadedTypes = evidencePhotoService.getUploadedTypesForOrder(order.id);
     const requiredPhotos = evidencePhotoService.getRequiredPhotosWithStatus(order.device_type, uploadedTypes);
+    const token = options.token || '';
+    const photosForClient = photos.map(photo => ({
+        ...photo,
+        image_url: token ? buildPhotoUrl(order.folio, photo.id, token, serverPort) : null
+    }));
 
     const payload = {
         order: {
@@ -90,7 +92,7 @@ function buildCaptureSnapshot(order, session, options = {}) {
             device_type: order.device_type || ''
         },
         session: currentSession,
-        photos,
+        photos: photosForClient,
         required_photos: requiredPhotos,
         uploaded_types: uploadedTypes,
         server: {
@@ -189,7 +191,7 @@ async function startEvidenceServer(options = {}) {
                 return res.status(410).json({ ok: false, message: validation.reason });
             }
 
-            const snapshot = buildCaptureSnapshot(order, validation.session, { includeQr: false });
+            const snapshot = buildCaptureSnapshot(order, validation.session, { includeQr: false, token });
             return res.json({
                 ok: true,
                 ...snapshot,
@@ -230,13 +232,14 @@ async function startEvidenceServer(options = {}) {
                 file: req.file
             });
 
-            const snapshot = buildCaptureSnapshot(order, validation.session, { includeQr: false });
+            const snapshot = buildCaptureSnapshot(order, validation.session, { includeQr: false, token });
 
             return res.json({
                 ok: true,
                 photo: {
                     ...photo,
-                    absolute_path: filesService.getEvidenceAbsolutePath(photo.file_path)
+                    absolute_path: filesService.getEvidenceAbsolutePath(photo.file_path),
+                    image_url: buildPhotoUrl(order.folio, photo.id, token, serverPort)
                 },
                 ...snapshot
             });
@@ -249,6 +252,7 @@ async function startEvidenceServer(options = {}) {
         try {
             const order = getOrderOrThrow(req.params.folio);
             const sessionId = req.body.session_id ? parseInt(req.body.session_id, 10) : null;
+            const token = req.body.token || req.query.token || '';
 
             if (sessionId) {
                 evidenceSessionService.closeSession(sessionId, order.id);
@@ -256,8 +260,61 @@ async function startEvidenceServer(options = {}) {
                 evidenceSessionService.closeLatestSession(order.id);
             }
 
-            const snapshot = buildCaptureSnapshot(order, evidenceSessionService.getLatestSessionForOrder(order.id), { includeQr: false });
+            const snapshot = buildCaptureSnapshot(order, evidenceSessionService.getLatestSessionForOrder(order.id), { includeQr: false, token });
             return res.json({ ok: true, ...snapshot });
+        } catch (error) {
+            return res.status(error.statusCode || 500).json({ ok: false, message: error.message });
+        }
+    });
+
+    appInstance.delete('/api/evidencia/:folio/photo/:photoId', (req, res) => {
+        try {
+            const order = getOrderOrThrow(req.params.folio);
+            const token = req.query.token || req.body.token;
+            const validation = evidenceSessionService.validateSessionToken(order.id, token);
+            if (!validation.valid) {
+                return res.status(410).json({ ok: false, message: validation.reason });
+            }
+
+            const photoId = parseInt(req.params.photoId, 10);
+            if (!photoId) {
+                return res.status(400).json({ ok: false, message: 'La foto solicitada no es válida.' });
+            }
+
+            const photo = evidencePhotoService.getEvidencePhotoById(photoId);
+            if (!photo || photo.order_id !== order.id) {
+                return res.status(404).json({ ok: false, message: 'La foto no existe.' });
+            }
+
+            evidencePhotoService.deleteEvidencePhoto(photoId);
+
+            const snapshot = buildCaptureSnapshot(order, validation.session, { includeQr: false, token });
+            return res.json({ ok: true, ...snapshot });
+        } catch (error) {
+            return res.status(error.statusCode || 500).json({ ok: false, message: error.message });
+        }
+    });
+
+    appInstance.get('/api/evidencia/:folio/photo/:photoId', (req, res) => {
+        try {
+            const order = getOrderOrThrow(req.params.folio);
+            const token = req.query.token;
+            const validation = evidenceSessionService.validateSessionToken(order.id, token);
+            if (!validation.valid) {
+                return res.status(410).json({ ok: false, message: validation.reason });
+            }
+
+            const photoId = parseInt(req.params.photoId, 10);
+            if (!photoId) {
+                return res.status(400).json({ ok: false, message: 'La foto solicitada no es válida.' });
+            }
+
+            const photo = evidencePhotoService.getEvidencePhotoById(photoId);
+            if (!photo || photo.order_id !== order.id) {
+                return res.status(404).json({ ok: false, message: 'La foto no existe.' });
+            }
+
+            return res.sendFile(photo.absolute_path);
         } catch (error) {
             return res.status(error.statusCode || 500).json({ ok: false, message: error.message });
         }
@@ -350,12 +407,8 @@ function getCaptureSnapshotForOrder(orderId) {
     const currentSession = latest && latest.status === 'activa'
         ? latest
         : latest;
-    const photos = currentSession
-        ? evidencePhotoService.getSessionEvidencePhotos(order.id, currentSession.id)
-        : [];
-    const uploadedTypes = currentSession
-        ? evidencePhotoService.getUploadedTypesForSession(order.id, currentSession.id)
-        : [];
+    const photos = evidencePhotoService.getOrderEvidencePhotos(order.id);
+    const uploadedTypes = evidencePhotoService.getUploadedTypesForOrder(order.id);
     const requiredPhotos = evidencePhotoService.getRequiredPhotosWithStatus(order.device_type, uploadedTypes);
 
     return {

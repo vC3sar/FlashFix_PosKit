@@ -93,7 +93,7 @@
         }
 
         if (clearButton) {
-            clearButton.disabled = uploaded;
+            clearButton.disabled = false;
         }
 
         if (fileButtonText) {
@@ -120,7 +120,7 @@
         }
 
         if (clearButton) {
-            clearButton.disabled = busy || card.dataset.uploaded === '1';
+            clearButton.disabled = busy;
         }
 
         if (fileButtonText && !card.classList.contains('uploaded')) {
@@ -153,6 +153,26 @@
         if (fileButtonText) {
             fileButtonText.textContent = 'Toca para tomar foto';
         }
+    }
+
+    async function deleteUploadedPhoto(card) {
+        const photoId = card.dataset.photoId;
+        if (!photoId) {
+            return true;
+        }
+
+        setStatus(`Quitando "${card.dataset.photoLabel}" para reemplazarla...`);
+
+        const response = await fetch(`/api/evidencia/${encodeURIComponent(state.folio)}/photo/${encodeURIComponent(photoId)}?token=${encodeURIComponent(state.token)}`, {
+            method: 'DELETE'
+        });
+
+        const data = await response.json();
+        if (!response.ok || !data.ok) {
+            throw new Error(data.message || 'No se pudo eliminar la foto.');
+        }
+
+        return true;
     }
 
     function setPreview(card, file) {
@@ -268,9 +288,18 @@
                 }
             });
 
-            card.querySelector('.clear-button').addEventListener('click', () => {
-                clearPreview(card);
-                setStatus(`Listo. Toma "${item.label}" de nuevo cuando quieras.`);
+            card.querySelector('.clear-button').addEventListener('click', async () => {
+                try {
+                    if (card.dataset.uploaded === '1') {
+                        await deleteUploadedPhoto(card);
+                    }
+
+                    clearPreview(card);
+                    await loadMeta(true);
+                    setStatus(`Listo. Toma "${item.label}" de nuevo cuando quieras.`);
+                } catch (error) {
+                    setStatus(error.message || 'No se pudo cambiar la foto.', 'error');
+                }
             });
 
             const uploaded = uploadedTypes.includes(item.photo_type);
@@ -297,7 +326,7 @@
 
             const preview = card.querySelector('.preview-image');
             const placeholder = card.querySelector('.preview-placeholder');
-            preview.src = encodeURI(`file:///${String(photo.absolute_path || '').replace(/\\/g, '/')}`);
+            preview.src = photo.image_url || encodeURI(`file:///${String(photo.absolute_path || '').replace(/\\/g, '/')}`);
             preview.style.display = 'block';
             placeholder.style.display = 'none';
             updateCardState(card, true, photo);

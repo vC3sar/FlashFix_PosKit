@@ -138,6 +138,20 @@ function getOrderEvidencePhotos(orderId) {
     }));
 }
 
+function getEvidencePhotoById(photoId) {
+    const db = getDb();
+    const photo = db.prepare('SELECT * FROM evidence_photos WHERE id = ?').get(photoId);
+
+    if (!photo) {
+        return null;
+    }
+
+    return {
+        ...photo,
+        absolute_path: filesService.getEvidenceAbsolutePath(photo.file_path)
+    };
+}
+
 function getSessionEvidencePhotos(orderId, sessionId) {
     const db = getDb();
     const photos = db.prepare(`
@@ -161,6 +175,18 @@ function getUploadedTypesForSession(orderId, sessionId) {
         WHERE order_id = ? AND session_id = ?
         GROUP BY photo_type
     `).all(orderId, sessionId);
+
+    return rows.map(row => row.photo_type);
+}
+
+function getUploadedTypesForOrder(orderId) {
+    const db = getDb();
+    const rows = db.prepare(`
+        SELECT photo_type
+        FROM evidence_photos
+        WHERE order_id = ?
+        GROUP BY photo_type
+    `).all(orderId);
 
     return rows.map(row => row.photo_type);
 }
@@ -247,8 +273,10 @@ module.exports = {
     getOrderEvidencePhotos,
     getSessionEvidencePhotos,
     getUploadedTypesForSession,
+    getUploadedTypesForOrder,
     saveEvidencePhoto,
     deleteEvidencePhoto,
+    getEvidencePhotoById,
     buildPhotoRowsWithAbsolutePath,
     slugify
 };

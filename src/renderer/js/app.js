@@ -3,6 +3,10 @@ const App = {
     currentCaptureSessionId: null,
     currentCaptureUrl: null,
     currentQrDataUrl: null,
+    currentEvidencePhotos: [],
+    evidenceViewerIndex: -1,
+    evidenceViewerTouchStartX: 0,
+    evidenceViewerTouchStartY: 0,
     evidencePoller: null,
     isDev: false,
     lastEvidenceInfo: null,
@@ -120,6 +124,70 @@ const App = {
         document.getElementById('btn-open-evidence-folder').addEventListener('click', () => this.openEvidenceFolder());
         document.getElementById('btn-refresh-evidence').addEventListener('click', () => this.refreshEvidenceInfo());
 
+        const evidenceViewer = document.getElementById('evidence-viewer');
+        const evidenceViewerStage = document.getElementById('evidence-viewer-stage');
+        const evidenceViewerClose = document.getElementById('btn-evidence-viewer-close');
+        const evidenceViewerPrev = document.getElementById('btn-evidence-viewer-prev');
+        const evidenceViewerNext = document.getElementById('btn-evidence-viewer-next');
+
+        if (evidenceViewer) {
+            evidenceViewer.addEventListener('click', (event) => {
+                if (event.target === evidenceViewer || event.target.hasAttribute('data-close-evidence-viewer')) {
+                    this.closeEvidenceViewer();
+                }
+            });
+        }
+
+        if (evidenceViewerClose) {
+            evidenceViewerClose.addEventListener('click', () => this.closeEvidenceViewer());
+        }
+
+        if (evidenceViewerPrev) {
+            evidenceViewerPrev.addEventListener('click', () => this.showPreviousEvidencePhoto());
+        }
+
+        if (evidenceViewerNext) {
+            evidenceViewerNext.addEventListener('click', () => this.showNextEvidencePhoto());
+        }
+
+        if (evidenceViewerStage) {
+            evidenceViewerStage.addEventListener('touchstart', (event) => {
+                const touch = event.changedTouches?.[0];
+                if (!touch) return;
+                this.evidenceViewerTouchStartX = touch.clientX;
+                this.evidenceViewerTouchStartY = touch.clientY;
+            }, { passive: true });
+
+            evidenceViewerStage.addEventListener('touchend', (event) => {
+                const touch = event.changedTouches?.[0];
+                if (!touch || this.evidenceViewerIndex < 0) return;
+
+                const deltaX = touch.clientX - this.evidenceViewerTouchStartX;
+                const deltaY = touch.clientY - this.evidenceViewerTouchStartY;
+                if (Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY)) return;
+
+                if (deltaX < 0) {
+                    this.showNextEvidencePhoto();
+                } else {
+                    this.showPreviousEvidencePhoto();
+                }
+            }, { passive: true });
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (!this.isEvidenceViewerOpen()) return;
+
+            if (event.key === 'Escape') {
+                this.closeEvidenceViewer();
+            } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                this.showPreviousEvidencePhoto();
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                this.showNextEvidencePhoto();
+            }
+        });
+
         const devCopyUrl = document.getElementById('btn-dev-copy-url');
         const devOpenUrl = document.getElementById('btn-dev-open-url');
         const devRegenerate = document.getElementById('btn-dev-regenerate');
@@ -208,6 +276,22 @@ const App = {
     getEvidenceStatusClass(status) {
         if (!status) return 'evidence-status--cerrada';
         return `evidence-status--${String(status).toLowerCase()}`;
+    },
+
+    getEvidencePhotoLabel(photo) {
+        const rawType = String(photo?.label || photo?.photo_type || photo?.type || 'foto');
+        const lookup = {
+            'frente-del-equipo': 'Frente del equipo',
+            'parte-trasera': 'Parte trasera',
+            'danio-visible': 'Daño visible',
+            'despues-de-reparar': 'Después de reparar',
+            'tapa-superior': 'Tapa superior',
+            'teclado': 'Teclado',
+            'frente': 'Frente',
+            'foto-principal': 'Foto principal'
+        };
+
+        return lookup[rawType] || rawType.replace(/-/g, ' ');
     },
 
     getWarrantyBadgeClass(status) {
@@ -352,6 +436,7 @@ const App = {
             document.getElementById('d-device').textContent = `${order.device_brand} ${order.device_model} (${order.device_type})`;
             document.getElementById('d-issue').textContent = order.reported_issue;
             document.getElementById('d-total').textContent = order.total_cost;
+            document.getElementById('d-advance').textContent = order.advance_payment ?? '--';
             document.getElementById('d-balance').textContent = order.remaining_balance;
             document.getElementById('d-created-at').textContent = this.formatDateTimeShort(order.created_at);
             document.getElementById('d-delivered-at').value = this.toDatetimeLocalValue(order.delivered_at);
@@ -420,6 +505,8 @@ const App = {
 
         const needsUpdate = order?.status === 'Entregado' && Number(order?.warranty_needs_update) === 1;
         banner.hidden = !needsUpdate;
+        banner.setAttribute('aria-hidden', String(!needsUpdate));
+        banner.style.setProperty('display', needsUpdate ? 'flex' : 'none', 'important');
 
         if (note) {
             note.className = 'warranty-status-note';
@@ -439,6 +526,87 @@ const App = {
             note.classList.add('is-ok');
             note.textContent = 'Garantía actualizada con la fecha de entrega actual. Solo volverá a pedir actualización si cambias esa fecha.';
         }
+    },
+
+    setQrPlaceholder(message, visible) {
+        const placeholder = document.getElementById('evidence-qr-placeholder');
+        if (!placeholder) return;
+
+        const text = placeholder.querySelector('p');
+        if (text && message) {
+            text.textContent = message;
+        }
+
+        placeholder.style.display = visible ? 'flex' : 'none';
+    },
+
+    isEvidenceViewerOpen() {
+        const viewer = document.getElementById('evidence-viewer');
+        return Boolean(viewer && !viewer.hidden);
+    },
+
+    openEvidenceViewer(index) {
+        if (!this.currentEvidencePhotos.length) return;
+
+        const viewer = document.getElementById('evidence-viewer');
+        if (!viewer) return;
+
+        const nextIndex = Math.max(0, Math.min(index, this.currentEvidencePhotos.length - 1));
+        this.evidenceViewerIndex = nextIndex;
+        this.renderEvidenceViewer();
+
+        viewer.hidden = false;
+        document.body.classList.add('evidence-viewer-open');
+    },
+
+    closeEvidenceViewer() {
+        const viewer = document.getElementById('evidence-viewer');
+        if (viewer) {
+            viewer.hidden = true;
+        }
+
+        this.evidenceViewerIndex = -1;
+        document.body.classList.remove('evidence-viewer-open');
+    },
+
+    showPreviousEvidencePhoto() {
+        if (!this.currentEvidencePhotos.length) return;
+        if (this.evidenceViewerIndex < 0) return;
+
+        const previousIndex = (this.evidenceViewerIndex - 1 + this.currentEvidencePhotos.length) % this.currentEvidencePhotos.length;
+        this.evidenceViewerIndex = previousIndex;
+        this.renderEvidenceViewer();
+    },
+
+    showNextEvidencePhoto() {
+        if (!this.currentEvidencePhotos.length) return;
+        if (this.evidenceViewerIndex < 0) return;
+
+        const nextIndex = (this.evidenceViewerIndex + 1) % this.currentEvidencePhotos.length;
+        this.evidenceViewerIndex = nextIndex;
+        this.renderEvidenceViewer();
+    },
+
+    renderEvidenceViewer() {
+        const viewer = document.getElementById('evidence-viewer');
+        const imageEl = document.getElementById('evidence-viewer-image');
+        const titleEl = document.getElementById('evidence-viewer-title');
+        const captionEl = document.getElementById('evidence-viewer-caption');
+        const counterEl = document.getElementById('evidence-viewer-counter');
+        const photo = this.currentEvidencePhotos[this.evidenceViewerIndex];
+
+        if (!viewer || !imageEl || !titleEl || !captionEl || !counterEl || !photo) return;
+
+        const label = this.getEvidencePhotoLabel(photo);
+        const safePath = photo.image_url || encodeURI(`file:///${String(photo.absolute_path || '').replace(/\\/g, '/')}`);
+
+        imageEl.src = safePath;
+        imageEl.alt = label;
+        titleEl.textContent = label;
+        captionEl.textContent = photo.created_at
+            ? this.formatDateTimeShort(photo.created_at)
+            : `${this.evidenceViewerIndex + 1} de ${this.currentEvidencePhotos.length}`;
+        counterEl.textContent = `${this.evidenceViewerIndex + 1} / ${this.currentEvidencePhotos.length}`;
     },
 
     async refreshWarranty() {
@@ -595,6 +763,7 @@ const App = {
         const warningEl = document.getElementById('evidence-network-warning');
         const missingList = document.getElementById('evidence-missing-list');
         const gallery = document.getElementById('evidence-gallery');
+        const hasActiveQr = Boolean(session && session.status === 'activa' && this.currentQrDataUrl);
 
         this.setEvidenceBadge(statusEl, status);
         if (detailStatusEl) detailStatusEl.textContent = status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Sin captura';
@@ -603,13 +772,15 @@ const App = {
             warningEl.textContent = info.server?.warning || '';
         }
 
-        if (session && session.status === 'activa' && this.currentQrDataUrl) {
+        if (hasActiveQr) {
             qrImg.src = this.currentQrDataUrl;
             qrImg.style.display = 'block';
+            this.setQrPlaceholder('Toca el botón de capturar evidencia para mostrar un QR.', false);
             urlEl.textContent = this.currentCaptureUrl || `${info.server?.base_url || ''}/evidencia/${info.order?.folio || ''}`;
         } else {
             qrImg.removeAttribute('src');
             qrImg.style.display = 'none';
+            this.setQrPlaceholder('Toca el botón de capturar evidencia para mostrar un QR.', true);
             urlEl.textContent = session && session.status === 'activa'
                 ? 'Sesión activa, pero el QR debe regenerarse con el botón principal.'
                 : 'Sin sesión activa';
@@ -625,18 +796,25 @@ const App = {
         });
 
         const photos = info.all_photos || info.photos || [];
+        this.currentEvidencePhotos = photos;
+        this.evidenceViewerIndex = photos.length ? Math.min(this.evidenceViewerIndex, photos.length - 1) : -1;
         gallery.innerHTML = '';
 
         if (photos.length === 0) {
+            this.closeEvidenceViewer();
             gallery.innerHTML = '<div class="empty-state">Aún no hay fotos subidas.</div>';
             return;
         }
 
-        photos.forEach(photo => {
+        if (this.isEvidenceViewerOpen() && this.evidenceViewerIndex >= 0) {
+            this.renderEvidenceViewer();
+        }
+
+        photos.forEach((photo, index) => {
             const div = document.createElement('div');
             div.className = 'evidence-item';
-            const safePath = encodeURI(`file:///${String(photo.absolute_path || '').replace(/\\/g, '/')}`);
-            const label = photo.photo_type || photo.type || 'foto';
+            const safePath = photo.image_url || encodeURI(`file:///${String(photo.absolute_path || '').replace(/\\/g, '/')}`);
+            const label = this.getEvidencePhotoLabel(photo);
             div.innerHTML = `
                 <img src="${safePath}" alt="${label}">
                 <div class="evidence-label">${label.toUpperCase()}</div>
@@ -645,6 +823,11 @@ const App = {
                     <button class="btn btn-sm btn-danger" data-action="delete">Eliminar</button>
                 </div>
             `;
+
+            const image = div.querySelector('img');
+            if (image) {
+                image.addEventListener('click', () => this.openEvidenceViewer(index));
+            }
 
             div.querySelector('[data-action="delete"]').addEventListener('click', (event) => {
                 event.stopPropagation();
@@ -674,6 +857,9 @@ const App = {
             qrImg.removeAttribute('src');
             qrImg.style.display = 'none';
         }
+        this.currentEvidencePhotos = [];
+        this.closeEvidenceViewer();
+        this.setQrPlaceholder('Toca el botón de capturar evidencia para mostrar un QR.', true);
         if (urlEl) urlEl.textContent = message;
         if (warningEl) warningEl.textContent = '';
         if (missingList) missingList.innerHTML = '<li class="is-missing">Genera una captura para ver las fotos faltantes.</li>';

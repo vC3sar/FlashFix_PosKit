@@ -308,6 +308,12 @@
                                     <div class="evidence-qr-panel">
                                         <div class="evidence-qr-frame">
                                             <img id="evidence-qr-image" alt="QR de captura de evidencia">
+                                            <div class="evidence-qr-placeholder" id="evidence-qr-placeholder">
+                                                <div class="evidence-qr-placeholder-card">
+                                                    <div class="evidence-qr-placeholder-mark">□□</div>
+                                                    <p>Toca el botón de capturar evidencia para mostrar un QR.</p>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div class="evidence-meta-lines">
                                             <p><strong>URL:</strong> <span id="evidence-capture-url">Sin sesión activa</span></p>
@@ -374,6 +380,37 @@
 
             </div>
         </main>
+    </div>
+
+    <div class="evidence-viewer" id="evidence-viewer" hidden>
+        <div class="evidence-viewer-backdrop" data-close-evidence-viewer></div>
+        <div class="evidence-viewer-dialog" role="dialog" aria-modal="true" aria-label="Visor de evidencia">
+            <div class="evidence-viewer-header">
+                <div class="evidence-viewer-title-wrap">
+                    <p class="evidence-viewer-eyebrow">Galería de evidencia</p>
+                    <h3 id="evidence-viewer-title">Foto</h3>
+                    <p class="evidence-viewer-caption" id="evidence-viewer-caption"></p>
+                </div>
+                <div class="evidence-viewer-header-actions">
+                    <span class="evidence-viewer-counter" id="evidence-viewer-counter">1 / 1</span>
+                    <button type="button" class="btn btn-icon btn-secondary evidence-viewer-close" id="btn-evidence-viewer-close" data-close-evidence-viewer aria-label="Cerrar visor">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="evidence-viewer-stage" id="evidence-viewer-stage">
+                <button type="button" class="btn btn-icon btn-secondary evidence-viewer-nav evidence-viewer-nav--prev" id="btn-evidence-viewer-prev" aria-label="Foto anterior">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="evidence-viewer-media">
+                    <img id="evidence-viewer-image" alt="Vista completa de la evidencia">
+                </div>
+                <button type="button" class="btn btn-icon btn-secondary evidence-viewer-nav evidence-viewer-nav--next" id="btn-evidence-viewer-next" aria-label="Foto siguiente">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
     </div>
     
     <script src="js/app.js"></script>

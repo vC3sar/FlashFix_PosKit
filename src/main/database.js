@@ -34,6 +34,9 @@ function initDatabase(userDataPath) {
 }
 
 function createTables() {
+    const legacyDefaultWarrantyTerms = 'La garantía cubre únicamente el trabajo realizado y/o la refacción instalada, siempre que el equipo no presente golpes, humedad, manipulación externa, software modificado o daños ajenos a la reparación realizada.';
+    const improvedDefaultWarrantyTerms = 'La garantía cubre únicamente el trabajo realizado y/o la refacción instalada por ReparaCell Cabada, siempre que la falla esté directamente relacionada con el servicio efectuado.\n\nNo cubre daños o fallas por golpes, caídas, presión, humedad, líquidos, sulfatación, sobrecalentamiento, uso de cargadores o accesorios genéricos/dañados, variaciones eléctricas, manipulación por terceros, apertura del equipo, reparaciones externas, software modificado, bloqueos de cuentas, virus, apps instaladas por el cliente, mal uso, desgaste, daños ocultos, fallas internas no detectables, fallas no reportadas o problemas ajenos a la reparación.\n\nEn equipos mojados, golpeados, previamente manipulados o reparados por terceros, no se garantiza el funcionamiento total, ya que pueden aparecer fallas posteriores aunque el servicio solicitado haya sido realizado correctamente.\n\nToda garantía queda sujeta a revisión técnica y se invalida si el equipo presenta señales de mal uso, daño físico, humedad, apertura, manipulación externa o alteraciones posteriores al servicio.';
+
     // Tabla settings
     db.exec(`
         CREATE TABLE IF NOT EXISTS settings (
@@ -49,10 +52,15 @@ function createTables() {
     setSetting.run('business_name', 'ReparaCell Cabada');
     setSetting.run('business_phone', '');
     setSetting.run('default_warranty_days', '30');
-    setSetting.run('default_warranty_terms', 'La garantía cubre únicamente el trabajo realizado y/o la refacción instalada, siempre que el equipo no presente golpes, humedad, manipulación externa, software modificado o daños ajenos a la reparación realizada.');
+    setSetting.run('default_warranty_terms', improvedDefaultWarrantyTerms);
     setSetting.run('public_url', 'reparacell://garantia/');
     setSetting.run('evidence_session_minutes', '30');
     setSetting.run('evidence_upload_max_mb', '10');
+
+    const warrantySetting = getSetting.get('default_warranty_terms');
+    if (!warrantySetting?.value || warrantySetting.value === legacyDefaultWarrantyTerms) {
+        db.prepare('UPDATE settings SET value = ? WHERE key = ?').run(improvedDefaultWarrantyTerms, 'default_warranty_terms');
+    }
 
     // Tabla orders
     db.exec(`
