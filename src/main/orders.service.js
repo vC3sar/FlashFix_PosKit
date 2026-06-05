@@ -135,6 +135,17 @@ function updateOrder(id, orderData) {
         }
     }
 
+    const deliveredAtWasUpdated = Object.prototype.hasOwnProperty.call(orderData, 'delivered_at');
+    const deliveredAtChanged = deliveredAtWasUpdated && String(orderData.delivered_at || '') !== String(currentOrder.delivered_at || '');
+    const shouldMarkWarrantyStale = deliveredAtChanged && currentOrder.status === 'Entregado';
+
+    if (shouldMarkWarrantyStale && orderData.warranty_needs_update === undefined) {
+        params.warranty_needs_update = 1;
+        if (!updateFields.includes('warranty_needs_update = @warranty_needs_update')) {
+            updateFields.push('warranty_needs_update = @warranty_needs_update');
+        }
+    }
+
     if (updateFields.length > 0) {
         const sql = `UPDATE orders SET ${updateFields.join(', ')}, updated_at = @updated_at WHERE id = @id`;
         db.prepare(sql).run(params);
@@ -283,7 +294,7 @@ function refreshWarrantyForOrder(id) {
         status: 'Entregado',
         delivered_at: deliveredAt,
         warranty_until: warrantyUntil,
-        warranty_activated_at: now.toISOString(),
+        warranty_activated_at: deliveredAt,
         warranty_needs_update: 0
     });
 }

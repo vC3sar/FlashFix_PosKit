@@ -186,64 +186,49 @@
                     </div>
 
                     <div class="detail-grid">
-                        <div class="detail-card info-card">
-                            <h3>Resumen</h3>
-                            <div class="detail-summary-grid">
-                                <div class="detail-summary-item">
-                                    <span class="detail-summary-label">Cliente</span>
-                                    <strong id="d-customer"></strong>
+                        <div class="detail-column detail-column-left">
+                            <div class="detail-card info-card">
+                                <h3>Resumen</h3>
+                                <div class="detail-summary-grid">
+                                    <div class="detail-summary-item">
+                                        <span class="detail-summary-label">Cliente</span>
+                                        <strong id="d-customer"></strong>
+                                    </div>
+                                    <div class="detail-summary-item">
+                                        <span class="detail-summary-label">Teléfono</span>
+                                        <strong id="d-phone"></strong>
+                                    </div>
+                                    <div class="detail-summary-item">
+                                        <span class="detail-summary-label">Equipo</span>
+                                        <strong id="d-device"></strong>
+                                    </div>
+                                    <div class="detail-summary-item">
+                                        <span class="detail-summary-label">Falla</span>
+                                        <strong id="d-issue"></strong>
+                                    </div>
                                 </div>
-                                <div class="detail-summary-item">
-                                    <span class="detail-summary-label">Teléfono</span>
-                                    <strong id="d-phone"></strong>
-                                </div>
-                                <div class="detail-summary-item">
-                                    <span class="detail-summary-label">Equipo</span>
-                                    <strong id="d-device"></strong>
-                                </div>
-                                <div class="detail-summary-item">
-                                    <span class="detail-summary-label">Falla</span>
-                                    <strong id="d-issue"></strong>
-                                </div>
-                                <div class="detail-summary-item">
-                                    <span class="detail-summary-label">Costo Total</span>
-                                    <strong>$<span id="d-total"></span></strong>
-                                </div>
-                                <div class="detail-summary-item">
-                                    <span class="detail-summary-label">Saldo</span>
-                                    <strong>$<span id="d-balance"></span></strong>
-                                </div>
-                                <div class="detail-summary-item">
+                                <div class="detail-summary-meta">
                                     <span class="detail-summary-label">Creación</span>
                                     <strong id="d-created-at"></strong>
                                 </div>
-                            </div>
-                            <div class="detail-controls-grid">
-                                <div class="date-editor-card">
-                                    <h4>Fechas</h4>
-                                    <div class="date-editor-grid">
-                                        <div class="form-group">
-                                            <label>Fecha de entrega</label>
-                                            <input type="datetime-local" id="d-delivered-at" class="date-input">
-                                        </div>
-                                        <div class="form-group">
-                                            <label>Fin de garantía</label>
-                                            <input type="datetime-local" id="d-warranty-until" class="date-input">
-                                        </div>
+                                <div class="detail-cost-strip">
+                                    <div class="detail-cost-item">
+                                        <span class="detail-summary-label">Costo Total</span>
+                                        <strong>$<span id="d-total"></span></strong>
                                     </div>
-                                    <p class="date-meta"><strong>Garantía activada:</strong> <span id="d-warranty-activated-at">--</span></p>
-                                    <div class="warranty-refresh-banner" id="warranty-refresh-banner" hidden>
-                                        <strong>Garantía pendiente de actualización</strong>
-                                        <p>La orden volvió a estado Entregado. Actualiza la garantía para recalcular los días de cobertura.</p>
-                                        <button class="btn btn-warning btn-block" id="btn-refresh-warranty" type="button">
-                                            <i class="fa-solid fa-shield-halved"></i> Actualizar garantía
-                                        </button>
+                                    <div class="detail-cost-item">
+                                        <span class="detail-summary-label">Anticipo</span>
+                                        <strong>$<span id="d-advance">--</span></strong>
                                     </div>
-                                    <button class="btn btn-secondary btn-block" id="btn-d-save-dates" type="button">
-                                        <i class="fa-solid fa-floppy-disk"></i> Guardar fechas
-                                    </button>
+                                    <div class="detail-cost-item">
+                                        <span class="detail-summary-label">Saldo</span>
+                                        <strong>$<span id="d-balance"></span></strong>
+                                    </div>
                                 </div>
+                            </div>
 
+                            <div class="detail-card status-card">
+                                <h3>Estado</h3>
                                 <div class="status-updater">
                                     <label>Cambiar Estado:</label>
                                     <div class="status-control-row">
@@ -259,58 +244,86 @@
                                         <button class="btn btn-sm btn-success" id="btn-d-update-status">Actualizar</button>
                                     </div>
                                 </div>
-
-                                <div class="order-lifecycle-card">
-                                    <h4>Archivo y papelera</h4>
-                                    <p class="order-lifecycle-help">Archivar la oculta del dashboard. Mandarla a la papelera la elimina automáticamente después de 30 días.</p>
-                                    <div class="order-lifecycle-actions">
-                                        <button class="btn btn-secondary" id="btn-archive-order" type="button"><i class="fa-solid fa-box-archive"></i> Archivar</button>
-                                        <button class="btn btn-danger" id="btn-trash-order" type="button"><i class="fa-solid fa-trash"></i> Papelera 30 días</button>
-                                        <button class="btn btn-secondary" id="btn-restore-order" type="button"><i class="fa-solid fa-rotate-left"></i> Restaurar</button>
-                                    </div>
-                                </div>
-
+                                <hr class="detail-separator">
                                 <button class="btn btn-block btn-primary detail-deliver-button" id="btn-d-deliver" type="button">
                                     <i class="fa-solid fa-check-double"></i> Marcar como Entregado
                                 </button>
                             </div>
+
+                            <div class="detail-card date-editor-card">
+                                <h4>Fechas</h4>
+                                <div class="date-editor-grid">
+                                    <div class="form-group">
+                                        <label>Fecha de entrega</label>
+                                        <input type="datetime-local" id="d-delivered-at" class="date-input">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Fin de garantía</label>
+                                        <input type="datetime-local" id="d-warranty-until" class="date-input">
+                                    </div>
+                                </div>
+                                <p class="date-meta"><strong>Garantía activada:</strong> <span id="d-warranty-activated-at">--</span></p>
+                                <p class="warranty-status-note" id="warranty-status-note">--</p>
+                                <div class="warranty-refresh-banner" id="warranty-refresh-banner" hidden>
+                                    <strong>Garantía pendiente de actualización</strong>
+                                    <p>La orden volvió a estado Entregado. Actualiza la garantía para recalcular los días de cobertura.</p>
+                                    <button class="btn btn-warning btn-block" id="btn-refresh-warranty" type="button">
+                                        <i class="fa-solid fa-shield-halved"></i> Actualizar garantía
+                                    </button>
+                                </div>
+                                <button class="btn btn-secondary btn-block" id="btn-d-save-dates" type="button">
+                                    <i class="fa-solid fa-floppy-disk"></i> Guardar fechas
+                                </button>
+                            </div>
+
+                            <div class="detail-card order-lifecycle-card">
+                                <h4>Archivo y papelera</h4>
+                                <p class="order-lifecycle-help">Archivar la oculta del dashboard. Mandarla a la papelera la elimina automáticamente después de 30 días.</p>
+                                <div class="order-lifecycle-actions">
+                                    <button class="btn btn-secondary" id="btn-archive-order" type="button"><i class="fa-solid fa-box-archive"></i> Archivar</button>
+                                    <button class="btn btn-danger" id="btn-trash-order" type="button"><i class="fa-solid fa-trash"></i> Papelera 30 días</button>
+                                    <button class="btn btn-secondary" id="btn-restore-order" type="button"><i class="fa-solid fa-rotate-left"></i> Restaurar</button>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="detail-card evidence-card">
-                            <div class="evidence-header">
-                                <div>
-                                    <h3>Evidencia fotográfica</h3>
-                                    <p class="evidence-help">Escanea este QR desde el celular del técnico para subir fotos directamente a la orden.</p>
-                                </div>
-                                <span id="evidence-session-status" class="badge">Sin captura</span>
-                            </div>
-
-                            <div class="evidence-toolbar">
-                                <button class="btn btn-primary" id="btn-start-capture"><i class="fa-solid fa-qrcode"></i> Capturar evidencia con celular</button>
-                                <button class="btn btn-secondary" id="btn-close-capture"><i class="fa-solid fa-lock"></i> Cerrar captura</button>
-                                <button class="btn btn-secondary" id="btn-open-evidence-folder"><i class="fa-solid fa-folder-open"></i> Abrir carpeta</button>
-                                <button class="btn btn-secondary" id="btn-refresh-evidence"><i class="fa-solid fa-rotate"></i> Actualizar</button>
-                            </div>
-
-                            <div class="evidence-layout">
-                                <div class="evidence-qr-panel">
-                                    <div class="evidence-qr-frame">
-                                        <img id="evidence-qr-image" alt="QR de captura de evidencia">
+                        <div class="detail-column detail-column-right">
+                            <div class="detail-card evidence-card">
+                                <div class="evidence-header">
+                                    <div>
+                                        <h3>Evidencia fotográfica</h3>
+                                        <p class="evidence-help">Escanea este QR desde el celular del técnico para subir fotos directamente a la orden.</p>
                                     </div>
-                                    <div class="evidence-meta-lines">
-                                        <p><strong>URL:</strong> <span id="evidence-capture-url">Sin sesión activa</span></p>
-                                        <p><strong>Estado:</strong> <span id="evidence-session-detail-status">Sin captura</span></p>
-                                        <p class="evidence-warning" id="evidence-network-warning"></p>
+                                    <span id="evidence-session-status" class="badge">Sin captura</span>
+                                </div>
+
+                                <div class="evidence-toolbar">
+                                    <button class="btn btn-primary" id="btn-start-capture"><i class="fa-solid fa-qrcode"></i> Capturar evidencia con celular</button>
+                                    <button class="btn btn-secondary" id="btn-close-capture"><i class="fa-solid fa-lock"></i> Cerrar captura</button>
+                                    <button class="btn btn-secondary" id="btn-open-evidence-folder"><i class="fa-solid fa-folder-open"></i> Abrir carpeta</button>
+                                    <button class="btn btn-secondary" id="btn-refresh-evidence"><i class="fa-solid fa-rotate"></i> Actualizar</button>
+                                </div>
+
+                                <div class="evidence-layout">
+                                    <div class="evidence-qr-panel">
+                                        <div class="evidence-qr-frame">
+                                            <img id="evidence-qr-image" alt="QR de captura de evidencia">
+                                        </div>
+                                        <div class="evidence-meta-lines">
+                                            <p><strong>URL:</strong> <span id="evidence-capture-url">Sin sesión activa</span></p>
+                                            <p><strong>Estado:</strong> <span id="evidence-session-detail-status">Sin captura</span></p>
+                                            <p class="evidence-warning" id="evidence-network-warning"></p>
+                                        </div>
+                                    </div>
+
+                                    <div class="evidence-missing-panel">
+                                        <h4>Fotos faltantes</h4>
+                                        <ul id="evidence-missing-list" class="evidence-missing-list"></ul>
                                     </div>
                                 </div>
 
-                                <div class="evidence-missing-panel">
-                                    <h4>Fotos faltantes</h4>
-                                    <ul id="evidence-missing-list" class="evidence-missing-list"></ul>
-                                </div>
+                                <div class="evidence-gallery" id="evidence-gallery"></div>
                             </div>
-
-                            <div class="evidence-gallery" id="evidence-gallery"></div>
                         </div>
 
                         <div class="detail-card dev-debug-card" id="dev-debug-card" hidden>

@@ -415,10 +415,30 @@ const App = {
 
     renderWarrantyRefreshState(order) {
         const banner = document.getElementById('warranty-refresh-banner');
+        const note = document.getElementById('warranty-status-note');
         if (!banner) return;
 
         const needsUpdate = order?.status === 'Entregado' && Number(order?.warranty_needs_update) === 1;
         banner.hidden = !needsUpdate;
+
+        if (note) {
+            note.className = 'warranty-status-note';
+
+            if (order?.status !== 'Entregado') {
+                note.classList.add('is-idle');
+                note.textContent = 'La garantía se activará cuando la orden se marque como Entregado.';
+                return;
+            }
+
+            if (needsUpdate) {
+                note.classList.add('is-pending');
+                note.textContent = 'La fecha de entrega cambió. Actualiza la garantía para recalcular los días de cobertura.';
+                return;
+            }
+
+            note.classList.add('is-ok');
+            note.textContent = 'Garantía actualizada con la fecha de entrega actual. Solo volverá a pedir actualización si cambias esa fecha.';
+        }
     },
 
     async refreshWarranty() {
