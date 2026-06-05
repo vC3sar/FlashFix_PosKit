@@ -188,65 +188,92 @@
                     <div class="detail-grid">
                         <div class="detail-card info-card">
                             <h3>Resumen</h3>
-                            <p><strong>Cliente:</strong> <span id="d-customer"></span></p>
-                            <p><strong>Teléfono:</strong> <span id="d-phone"></span></p>
-                            <p><strong>Equipo:</strong> <span id="d-device"></span></p>
-                            <p><strong>Falla:</strong> <span id="d-issue"></span></p>
-                            <p><strong>Costo Total:</strong> $<span id="d-total"></span></p>
-                            <p><strong>Saldo:</strong> $<span id="d-balance"></span></p>
-                            <p><strong>Creación:</strong> <span id="d-created-at"></span></p>
-                            <div class="date-editor-card">
-                                <h4>Fechas</h4>
-                                <div class="date-editor-grid">
-                                    <div class="form-group">
-                                        <label>Fecha de entrega</label>
-                                        <input type="datetime-local" id="d-delivered-at" class="date-input">
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Fin de garantía</label>
-                                        <input type="datetime-local" id="d-warranty-until" class="date-input">
-                                    </div>
+                            <div class="detail-summary-grid">
+                                <div class="detail-summary-item detail-summary-item--wide">
+                                    <span class="detail-summary-label">Cliente</span>
+                                    <strong id="d-customer"></strong>
                                 </div>
-                                <p class="date-meta"><strong>Garantía activada:</strong> <span id="d-warranty-activated-at">--</span></p>
-                                <div class="warranty-refresh-banner" id="warranty-refresh-banner" hidden>
-                                    <strong>Garantía pendiente de actualización</strong>
-                                    <p>La orden volvió a estado Entregado. Actualiza la garantía para recalcular los días de cobertura.</p>
-                                    <button class="btn btn-warning btn-block" id="btn-refresh-warranty" type="button">
-                                        <i class="fa-solid fa-shield-halved"></i> Actualizar garantía
+                                <div class="detail-summary-item">
+                                    <span class="detail-summary-label">Teléfono</span>
+                                    <strong id="d-phone"></strong>
+                                </div>
+                                <div class="detail-summary-item detail-summary-item--wide">
+                                    <span class="detail-summary-label">Equipo</span>
+                                    <strong id="d-device"></strong>
+                                </div>
+                                <div class="detail-summary-item detail-summary-item--wide">
+                                    <span class="detail-summary-label">Falla</span>
+                                    <strong id="d-issue"></strong>
+                                </div>
+                                <div class="detail-summary-item">
+                                    <span class="detail-summary-label">Costo Total</span>
+                                    <strong>$<span id="d-total"></span></strong>
+                                </div>
+                                <div class="detail-summary-item">
+                                    <span class="detail-summary-label">Saldo</span>
+                                    <strong>$<span id="d-balance"></span></strong>
+                                </div>
+                                <div class="detail-summary-item detail-summary-item--wide">
+                                    <span class="detail-summary-label">Creación</span>
+                                    <strong id="d-created-at"></strong>
+                                </div>
+                            </div>
+                            <div class="detail-controls-grid">
+                                <div class="date-editor-card">
+                                    <h4>Fechas</h4>
+                                    <div class="date-editor-grid">
+                                        <div class="form-group">
+                                            <label>Fecha de entrega</label>
+                                            <input type="datetime-local" id="d-delivered-at" class="date-input">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Fin de garantía</label>
+                                            <input type="datetime-local" id="d-warranty-until" class="date-input">
+                                        </div>
+                                    </div>
+                                    <p class="date-meta"><strong>Garantía activada:</strong> <span id="d-warranty-activated-at">--</span></p>
+                                    <div class="warranty-refresh-banner" id="warranty-refresh-banner" hidden>
+                                        <strong>Garantía pendiente de actualización</strong>
+                                        <p>La orden volvió a estado Entregado. Actualiza la garantía para recalcular los días de cobertura.</p>
+                                        <button class="btn btn-warning btn-block" id="btn-refresh-warranty" type="button">
+                                            <i class="fa-solid fa-shield-halved"></i> Actualizar garantía
+                                        </button>
+                                    </div>
+                                    <button class="btn btn-secondary btn-block" id="btn-d-save-dates" type="button">
+                                        <i class="fa-solid fa-floppy-disk"></i> Guardar fechas
                                     </button>
                                 </div>
-                                <button class="btn btn-secondary btn-block" id="btn-d-save-dates" type="button">
-                                    <i class="fa-solid fa-floppy-disk"></i> Guardar fechas
+
+                                <div class="status-updater">
+                                    <label>Cambiar Estado:</label>
+                                    <div class="status-control-row">
+                                        <select id="d-status-select" class="select-input status-select">
+                                            <option value="Recibido">Recibido</option>
+                                            <option value="En revisión">En revisión</option>
+                                            <option value="En reparación">En reparación</option>
+                                            <option value="Listo para entregar">Listo para entregar</option>
+                                            <option value="Entregado">Entregado</option>
+                                            <option value="En garantía">En garantía</option>
+                                            <option value="Cancelado">Cancelado</option>
+                                        </select>
+                                        <button class="btn btn-sm btn-success" id="btn-d-update-status">Actualizar</button>
+                                    </div>
+                                </div>
+
+                                <div class="order-lifecycle-card">
+                                    <h4>Archivo y papelera</h4>
+                                    <p class="order-lifecycle-help">Archivar la oculta del dashboard. Mandarla a la papelera la elimina automáticamente después de 30 días.</p>
+                                    <div class="order-lifecycle-actions">
+                                        <button class="btn btn-secondary" id="btn-archive-order" type="button"><i class="fa-solid fa-box-archive"></i> Archivar</button>
+                                        <button class="btn btn-danger" id="btn-trash-order" type="button"><i class="fa-solid fa-trash"></i> Papelera 30 días</button>
+                                        <button class="btn btn-secondary" id="btn-restore-order" type="button"><i class="fa-solid fa-rotate-left"></i> Restaurar</button>
+                                    </div>
+                                </div>
+
+                                <button class="btn btn-block btn-primary detail-deliver-button" id="btn-d-deliver" type="button">
+                                    <i class="fa-solid fa-check-double"></i> Marcar como Entregado
                                 </button>
                             </div>
-                            <div class="status-updater">
-                                <label>Cambiar Estado:</label>
-                                <div class="status-control-row">
-                                    <select id="d-status-select" class="select-input status-select">
-                                        <option value="Recibido">Recibido</option>
-                                        <option value="En revisión">En revisión</option>
-                                        <option value="En reparación">En reparación</option>
-                                        <option value="Listo para entregar">Listo para entregar</option>
-                                        <option value="Entregado">Entregado</option>
-                                        <option value="En garantía">En garantía</option>
-                                        <option value="Cancelado">Cancelado</option>
-                                    </select>
-                                    <button class="btn btn-sm btn-success" id="btn-d-update-status">Actualizar</button>
-                                </div>
-                            </div>
-                            <div class="order-lifecycle-card">
-                                <h4>Archivo y papelera</h4>
-                                <p class="order-lifecycle-help">Archivar la oculta del dashboard. Mandarla a la papelera la elimina automáticamente después de 30 días.</p>
-                                <div class="order-lifecycle-actions">
-                                    <button class="btn btn-secondary" id="btn-archive-order" type="button"><i class="fa-solid fa-box-archive"></i> Archivar</button>
-                                    <button class="btn btn-danger" id="btn-trash-order" type="button"><i class="fa-solid fa-trash"></i> Papelera 30 días</button>
-                                    <button class="btn btn-secondary" id="btn-restore-order" type="button"><i class="fa-solid fa-rotate-left"></i> Restaurar</button>
-                                </div>
-                            </div>
-                            <!-- Botón rápido para entregar -->
-                            <button class="btn btn-block btn-primary" id="btn-d-deliver" style="margin-top: 15px;">
-                                <i class="fa-solid fa-check-double"></i> Marcar como Entregado
-                            </button>
                         </div>
 
                         <div class="detail-card evidence-card">
