@@ -42,6 +42,12 @@
                 <div id="view-dashboard" class="view active">
                     <div class="search-bar-container">
                         <input type="text" id="search-input" placeholder="Buscar por Folio, Nombre, Teléfono o IMEI..." class="search-input">
+                        <select id="lifecycle-filter" class="select-input">
+                            <option value="active">Activas</option>
+                            <option value="archived">Archivadas</option>
+                            <option value="trash">Papelera</option>
+                            <option value="all">Todas</option>
+                        </select>
                         <select id="status-filter" class="select-input">
                             <option value="">Todos los Estados</option>
                             <option value="Recibido">Recibido</option>
@@ -226,6 +232,15 @@
                                         <option value="Cancelado">Cancelado</option>
                                     </select>
                                     <button class="btn btn-sm btn-success" id="btn-d-update-status">Actualizar</button>
+                                </div>
+                            </div>
+                            <div class="order-lifecycle-card">
+                                <h4>Archivo y papelera</h4>
+                                <p class="order-lifecycle-help">Archivar la oculta del dashboard. Mandarla a la papelera la elimina automáticamente después de 30 días.</p>
+                                <div class="order-lifecycle-actions">
+                                    <button class="btn btn-secondary" id="btn-archive-order" type="button"><i class="fa-solid fa-box-archive"></i> Archivar</button>
+                                    <button class="btn btn-danger" id="btn-trash-order" type="button"><i class="fa-solid fa-trash"></i> Papelera 30 días</button>
+                                    <button class="btn btn-secondary" id="btn-restore-order" type="button"><i class="fa-solid fa-rotate-left"></i> Restaurar</button>
                                 </div>
                             </div>
                             <!-- Botón rápido para entregar -->

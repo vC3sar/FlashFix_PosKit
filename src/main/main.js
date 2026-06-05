@@ -27,6 +27,7 @@ if (shouldQuitForSquirrel) {
 
 let mainWindow;
 let evidenceServerInfo = null;
+let trashPurgeTimer = null;
 const isDevelopment = !app.isPackaged;
 
 const createWindow = () => {
@@ -91,6 +92,10 @@ app.whenReady().then(() => {
         filesService.setFilesDataPath(dataPath);
 
         evidenceServerInfo = await evidenceServerService.startEvidenceServer();
+        ordersService.purgeExpiredTrash();
+        trashPurgeTimer = setInterval(() => {
+            ordersService.purgeExpiredTrash();
+        }, 24 * 60 * 60 * 1000);
 
         createWindow();
 
@@ -112,6 +117,10 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
+    if (trashPurgeTimer) {
+        clearInterval(trashPurgeTimer);
+        trashPurgeTimer = null;
+    }
     evidenceServerService.stopEvidenceServer();
 });
 
@@ -146,6 +155,18 @@ ipcMain.handle('orders:deliver', (event, id) => {
 
 ipcMain.handle('orders:refreshWarranty', (event, id) => {
     return ordersService.refreshWarrantyForOrder(id);
+});
+
+ipcMain.handle('orders:archive', (event, id) => {
+    return ordersService.archiveOrder(id);
+});
+
+ipcMain.handle('orders:trash', (event, id) => {
+    return ordersService.trashOrder(id);
+});
+
+ipcMain.handle('orders:restore', (event, id) => {
+    return ordersService.restoreOrder(id);
 });
 
 // Evidence capture

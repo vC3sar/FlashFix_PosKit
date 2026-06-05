@@ -58,6 +58,34 @@ const App = {
             if (this.currentOrder) this.editOrder(this.currentOrder);
         });
 
+        const btnArchiveOrder = document.getElementById('btn-archive-order');
+        const btnTrashOrder = document.getElementById('btn-trash-order');
+        const btnRestoreOrder = document.getElementById('btn-restore-order');
+
+        if (btnArchiveOrder) {
+            btnArchiveOrder.addEventListener('click', async () => {
+                if (this.currentOrder) {
+                    await this.archiveCurrentOrder();
+                }
+            });
+        }
+
+        if (btnTrashOrder) {
+            btnTrashOrder.addEventListener('click', async () => {
+                if (this.currentOrder) {
+                    await this.trashCurrentOrder();
+                }
+            });
+        }
+
+        if (btnRestoreOrder) {
+            btnRestoreOrder.addEventListener('click', async () => {
+                if (this.currentOrder) {
+                    await this.restoreCurrentOrder();
+                }
+            });
+        }
+
         document.getElementById('btn-d-update-status').addEventListener('click', async () => {
             if (this.currentOrder) {
                 const newStatus = document.getElementById('d-status-select').value;
@@ -187,6 +215,8 @@ const App = {
         if (normalized === 'vigente') return 'warranty-vigente';
         if (normalized === 'vencida') return 'warranty-vencida';
         if (normalized === 'actualizar garantía' || normalized === 'actualizar garantia') return 'warranty-pendiente';
+        if (normalized === 'archivada') return 'warranty-archivada';
+        if (normalized === 'papelera') return 'warranty-papelera';
         if (normalized === 'cancelada') return 'warranty-sin';
         return 'warranty-sin';
     },
@@ -218,6 +248,21 @@ const App = {
         return order?.delivered_at || order?.received_at || order?.created_at || null;
     },
 
+    renderOrderLifecycleActions(order) {
+        const archiveButton = document.getElementById('btn-archive-order');
+        const trashButton = document.getElementById('btn-trash-order');
+        const restoreButton = document.getElementById('btn-restore-order');
+
+        if (!archiveButton || !trashButton || !restoreButton) return;
+
+        const isTrashed = Boolean(order?.trashed_at);
+        const isArchived = Boolean(order?.archived_at);
+
+        archiveButton.hidden = isTrashed || isArchived;
+        trashButton.hidden = isTrashed;
+        restoreButton.hidden = !(isTrashed || isArchived);
+    },
+
     setEvidenceBadge(el, status) {
         if (!el) return;
         el.className = `badge ${this.getEvidenceStatusClass(status)}`;
@@ -226,10 +271,12 @@ const App = {
 
     async loadOrders() {
         const search = document.getElementById('search-input').value;
+        const lifecycle = document.getElementById('lifecycle-filter')?.value || 'active';
         const status = document.getElementById('status-filter').value;
 
         const filters = {};
         if (search) filters.search = search;
+        if (lifecycle) filters.lifecycle = lifecycle;
         if (status) filters.status = status;
 
         const orders = await window.api.orders.list(filters);
@@ -312,8 +359,9 @@ const App = {
             document.getElementById('d-warranty-activated-at').textContent = this.formatDateTimeShort(order.warranty_activated_at);
 
             document.getElementById('d-status-select').value = order.status;
+            this.renderOrderLifecycleActions(order);
 
-            if (order.status === 'Entregado') {
+            if (order.status === 'Entregado' || order.archived_at || order.trashed_at) {
                 document.getElementById('btn-d-deliver').style.display = 'none';
             } else {
                 document.getElementById('btn-d-deliver').style.display = 'block';
@@ -379,6 +427,45 @@ const App = {
             await this.loadOrderDetail(this.currentOrder.id);
         } catch (e) {
             alert('No se pudo actualizar la garantía: ' + e.message);
+        }
+    },
+
+    async archiveCurrentOrder() {
+        if (!this.currentOrder) return;
+        if (!confirm('¿Archivar esta orden? Seguirá disponible en la vista de archivadas.')) return;
+
+        try {
+            await window.api.orders.archive(this.currentOrder.id);
+            await this.loadOrderDetail(this.currentOrder.id);
+            await this.loadOrders().catch(() => {});
+        } catch (e) {
+            alert('No se pudo archivar la orden: ' + e.message);
+        }
+    },
+
+    async trashCurrentOrder() {
+        if (!this.currentOrder) return;
+        if (!confirm('¿Enviar esta orden a la papelera? Se eliminará automáticamente después de 30 días.')) return;
+
+        try {
+            await window.api.orders.trash(this.currentOrder.id);
+            await this.loadOrderDetail(this.currentOrder.id);
+            await this.loadOrders().catch(() => {});
+        } catch (e) {
+            alert('No se pudo enviar la orden a la papelera: ' + e.message);
+        }
+    },
+
+    async restoreCurrentOrder() {
+        if (!this.currentOrder) return;
+        if (!confirm('¿Restaurar esta orden a activa?')) return;
+
+        try {
+            await window.api.orders.restore(this.currentOrder.id);
+            await this.loadOrderDetail(this.currentOrder.id);
+            await this.loadOrders().catch(() => {});
+        } catch (e) {
+            alert('No se pudo restaurar la orden: ' + e.message);
         }
     },
 

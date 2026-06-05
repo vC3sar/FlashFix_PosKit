@@ -342,6 +342,8 @@ body {
 .badge.warranty-vencida { background: #fee2e2; color: #991b1b; }
 .badge.warranty-sin { background: #f1f5f9; color: #475569; }
 .badge.warranty-pendiente { background: #fef3c7; color: #92400e; }
+.badge.warranty-archivada { background: #e2e8f0; color: #334155; }
+.badge.warranty-papelera { background: #fee2e2; color: #991b1b; }
 .badge.evidence-status--activa { background: #d1fae5; color: #065f46; }
 .badge.evidence-status--vencida { background: #fef3c7; color: #92400e; }
 .badge.evidence-status--cerrada { background: #e2e8f0; color: #334155; }
@@ -475,6 +477,41 @@ body {
     margin: 0;
     color: #92400e;
     line-height: 1.45;
+}
+
+.order-lifecycle-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    box-shadow: var(--shadow-sm);
+}
+
+.order-lifecycle-card h4 {
+    margin: 0;
+    font-size: 0.92rem;
+}
+
+.order-lifecycle-help {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.45;
+    font-size: 0.9rem;
+}
+
+.order-lifecycle-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.order-lifecycle-actions .btn {
+    flex: 1 1 170px;
+    justify-content: center;
 }
 
 .date-editor-grid {

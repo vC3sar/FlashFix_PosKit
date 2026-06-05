@@ -110,6 +110,22 @@ function deleteEvidencePhoto(photoId) {
     }
 }
 
+function deleteOrderArtifacts(folio) {
+    if (!dataPath || !folio) {
+        return;
+    }
+
+    const evidenceDir = path.join(getEvidenceBaseDir(), String(folio));
+    if (fs.existsSync(evidenceDir)) {
+        fs.rmSync(evidenceDir, { recursive: true, force: true });
+    }
+
+    const pdfFile = path.join(getPdfsDir(), `Nota_Entrega_${folio}.pdf`);
+    if (fs.existsSync(pdfFile)) {
+        fs.unlinkSync(pdfFile);
+    }
+}
+
 module.exports = {
     setFilesDataPath,
     getDataPath,
@@ -120,5 +136,6 @@ module.exports = {
     saveEvidencePhoto,
     getEvidencePhotos,
     deleteEvidencePhoto,
+    deleteOrderArtifacts,
     getPdfsDir
 };

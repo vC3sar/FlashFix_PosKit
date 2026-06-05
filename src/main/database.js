@@ -124,6 +124,9 @@ function createTables() {
     ensureColumn('evidence_photos', 'height', 'INTEGER');
     ensureColumn('orders', 'warranty_activated_at', 'TEXT');
     ensureColumn('orders', 'warranty_needs_update', 'INTEGER NOT NULL DEFAULT 0');
+    ensureColumn('orders', 'archived_at', 'TEXT');
+    ensureColumn('orders', 'trashed_at', 'TEXT');
+    ensureColumn('orders', 'trash_until', 'TEXT');
 
     db.exec(`CREATE INDEX IF NOT EXISTS idx_evidence_sessions_order_active ON evidence_sessions(order_id, is_active)`);
     db.exec(`CREATE INDEX IF NOT EXISTS idx_evidence_sessions_token_hash ON evidence_sessions(token_hash)`);

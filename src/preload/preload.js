@@ -10,7 +10,10 @@ contextBridge.exposeInMainWorld('api', {
         create: (data) => ipcRenderer.invoke('orders:create', data),
         update: (id, data) => ipcRenderer.invoke('orders:update', id, data),
         deliver: (id) => ipcRenderer.invoke('orders:deliver', id),
-        refreshWarranty: (id) => ipcRenderer.invoke('orders:refreshWarranty', id)
+        refreshWarranty: (id) => ipcRenderer.invoke('orders:refreshWarranty', id),
+        archive: (id) => ipcRenderer.invoke('orders:archive', id),
+        trash: (id) => ipcRenderer.invoke('orders:trash', id),
+        restore: (id) => ipcRenderer.invoke('orders:restore', id)
     },
     files: {
         uploadEvidence: (orderId, folio, type) => ipcRenderer.invoke('files:uploadEvidence', orderId, folio, type),

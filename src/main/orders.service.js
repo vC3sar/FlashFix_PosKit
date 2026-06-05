@@ -1,6 +1,7 @@
 const { getDb } = require('./database');
 const { nanoid } = require('nanoid');
 const dayjs = require('dayjs');
+const filesService = require('./files.service');
 
 function normalizePhone(value) {
     return String(value || '').replace(/\D/g, '');
@@ -72,7 +73,8 @@ function updateOrder(id, orderData) {
         'customer_name', 'customer_phone', 'device_brand', 'device_model', 'device_type', 'imei_serial',
         'reported_issue', 'diagnosis', 'work_done', 'parts_used', 'total_cost', 'advance_payment', 'remaining_balance',
         'status', 'received_at', 'delivered_at', 'warranty_days', 'warranty_until', 'warranty_terms',
-        'warranty_activated_at', 'warranty_needs_update', 'internal_notes'
+        'warranty_activated_at', 'warranty_needs_update', 'archived_at', 'trashed_at', 'trash_until',
+        'internal_notes'
     ];
 
     for (const field of allowedFields) {
@@ -153,6 +155,8 @@ function getOrderByFolio(folio) {
 
 function listOrders(filters = {}) {
     const db = getDb();
+    purgeExpiredTrash();
+
     let query = 'SELECT * FROM orders WHERE 1=1';
     const params = {};
 
@@ -181,6 +185,15 @@ function listOrders(filters = {}) {
         params.status = filters.status;
     }
 
+    const lifecycle = String(filters.lifecycle || 'active').toLowerCase();
+    if (lifecycle === 'active') {
+        query += ' AND archived_at IS NULL AND trashed_at IS NULL';
+    } else if (lifecycle === 'archived') {
+        query += ' AND archived_at IS NOT NULL AND trashed_at IS NULL';
+    } else if (lifecycle === 'trash') {
+        query += ' AND trashed_at IS NOT NULL';
+    }
+
     query += ' ORDER BY datetime(updated_at) DESC, datetime(created_at) DESC LIMIT @limit OFFSET @offset';
     params.limit = filters.limit || 50;
     params.offset = filters.offset || 0;
@@ -191,6 +204,8 @@ function listOrders(filters = {}) {
 // Helper para calcular estado de garantía dinámicamente
 function calculateWarrantyStatus(order) {
     if (order.status === 'Cancelado') return 'Cancelada';
+    if (order.trashed_at) return 'Papelera';
+    if (order.archived_at) return 'Archivada';
     if (order.status !== 'Entregado') return 'Sin garantía';
     if (Number(order.warranty_needs_update) === 1) return 'Actualizar garantía';
     if (!order.delivered_at || !order.warranty_until) return 'Sin garantía';
@@ -222,6 +237,40 @@ function deliverOrder(id) {
     });
 }
 
+function archiveOrder(id) {
+    const currentOrder = getOrderById(id);
+    if (!currentOrder) throw new Error('Order not found');
+
+    return updateOrder(id, {
+        archived_at: dayjs().toISOString(),
+        trashed_at: null,
+        trash_until: null
+    });
+}
+
+function trashOrder(id) {
+    const currentOrder = getOrderById(id);
+    if (!currentOrder) throw new Error('Order not found');
+
+    const now = dayjs();
+    return updateOrder(id, {
+        trashed_at: now.toISOString(),
+        trash_until: now.add(30, 'day').toISOString(),
+        archived_at: null
+    });
+}
+
+function restoreOrder(id) {
+    const currentOrder = getOrderById(id);
+    if (!currentOrder) throw new Error('Order not found');
+
+    return updateOrder(id, {
+        archived_at: null,
+        trashed_at: null,
+        trash_until: null
+    });
+}
+
 function refreshWarrantyForOrder(id) {
     const currentOrder = getOrderById(id);
     if (!currentOrder) throw new Error('Order not found');
@@ -239,6 +288,24 @@ function refreshWarrantyForOrder(id) {
     });
 }
 
+function purgeExpiredTrash() {
+    const db = getDb();
+    const expiredOrders = db.prepare(`
+        SELECT id, folio
+        FROM orders
+        WHERE trashed_at IS NOT NULL
+          AND trash_until IS NOT NULL
+          AND datetime(trash_until) <= datetime('now')
+    `).all();
+
+    for (const order of expiredOrders) {
+        filesService.deleteOrderArtifacts(order.folio);
+        db.prepare('DELETE FROM orders WHERE id = ?').run(order.id);
+    }
+
+    return expiredOrders.length;
+}
+
 
 module.exports = {
     createOrder,
@@ -247,6 +314,10 @@ module.exports = {
     getOrderByFolio,
     listOrders,
     deliverOrder,
+    archiveOrder,
+    trashOrder,
+    restoreOrder,
     refreshWarrantyForOrder,
+    purgeExpiredTrash,
     calculateWarrantyStatus
 };
