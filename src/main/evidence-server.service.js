@@ -280,10 +280,25 @@ async function startEvidenceServer(options = {}) {
     await new Promise((resolve, reject) => {
         const attemptListen = (portToUse) => {
             const listener = appInstance.listen(portToUse, '0.0.0.0', () => {
-                server = listener;
-                serverPort = listener.address().port;
-                serverBaseUrl = buildBaseUrl(serverPort);
-                resolve();
+                setImmediate(() => {
+                    server = listener;
+                    const address = listener.address();
+                    if (!address || typeof address === 'string' || !address.port) {
+                        if (portToUse && portToUse !== 0) {
+                            serverPort = portToUse;
+                            serverBaseUrl = buildBaseUrl(serverPort);
+                            resolve();
+                            return;
+                        }
+
+                        reject(new Error('No se pudo obtener el puerto del servidor de evidencia.'));
+                        return;
+                    }
+
+                    serverPort = address.port;
+                    serverBaseUrl = buildBaseUrl(serverPort);
+                    resolve();
+                });
             });
 
             listener.on('error', (error) => {

@@ -88,6 +88,22 @@ function updateOrder(id, orderData) {
         }
     }
 
+    const statusWillBeDelivered = orderData.status === 'Entregado';
+    if (statusWillBeDelivered) {
+        const deliveredAt = params.delivered_at || currentOrder.delivered_at || now;
+        const warrantyDays = Number(orderData.warranty_days ?? currentOrder.warranty_days ?? 30) || 30;
+
+        params.delivered_at = deliveredAt;
+        params.warranty_until = params.warranty_until || dayjs(deliveredAt).add(warrantyDays, 'day').toISOString();
+
+        if (!updateFields.includes('delivered_at = @delivered_at')) {
+            updateFields.push('delivered_at = @delivered_at');
+        }
+        if (!updateFields.includes('warranty_until = @warranty_until')) {
+            updateFields.push('warranty_until = @warranty_until');
+        }
+    }
+
     if (updateFields.length > 0) {
         const sql = `UPDATE orders SET ${updateFields.join(', ')}, updated_at = @updated_at WHERE id = @id`;
         db.prepare(sql).run(params);
