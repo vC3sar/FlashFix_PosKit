@@ -150,6 +150,10 @@ const App = {
         if (viewId === 'order-form' && !document.getElementById('form-order-id').value) {
             document.getElementById('order-form').reset();
         }
+
+        if (viewId === 'dashboard') {
+            this.loadOrders().catch(() => {});
+        }
     },
 
     clearEvidencePolling() {
@@ -210,6 +214,10 @@ const App = {
         return date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
     },
 
+    getDashboardDate(order) {
+        return order?.delivered_at || order?.received_at || order?.created_at || null;
+    },
+
     setEvidenceBadge(el, status) {
         if (!el) return;
         el.className = `badge ${this.getEvidenceStatusClass(status)}`;
@@ -230,13 +238,14 @@ const App = {
 
         orders.forEach(order => {
             const tr = document.createElement('tr');
+            const dashboardDate = this.getDashboardDate(order);
             tr.innerHTML = `
                 <td><strong>${order.folio}</strong></td>
                 <td>${order.customer_name}</td>
                 <td>${order.device_brand} ${order.device_model}</td>
                 <td><span class="badge ${this.getBadgeClass(order.status)}">${order.status}</span></td>
                 <td><span class="badge ${this.getWarrantyBadgeClass(order.warranty_status)}">${order.warranty_status}</span></td>
-                <td>${new Date(order.created_at).toLocaleDateString()}</td>
+                <td>${dashboardDate ? new Date(dashboardDate).toLocaleDateString() : '--'}</td>
                 <td>
                     <button class="btn btn-sm btn-secondary" onclick="app.loadOrderDetail(${order.id})"><i class="fa-solid fa-eye"></i></button>
                 </td>
@@ -267,7 +276,6 @@ const App = {
             } else {
                 await window.api.orders.create(data);
             }
-            await this.loadOrders();
             this.showView('dashboard');
 
             document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
@@ -361,7 +369,7 @@ const App = {
         const banner = document.getElementById('warranty-refresh-banner');
         if (!banner) return;
 
-        const needsUpdate = Number(order?.warranty_needs_update) === 1;
+        const needsUpdate = order?.status === 'Entregado' && Number(order?.warranty_needs_update) === 1;
         banner.hidden = !needsUpdate;
     },
 

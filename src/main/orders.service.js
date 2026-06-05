@@ -181,7 +181,7 @@ function listOrders(filters = {}) {
         params.status = filters.status;
     }
 
-    query += ' ORDER BY created_at DESC LIMIT @limit OFFSET @offset';
+    query += ' ORDER BY datetime(updated_at) DESC, datetime(created_at) DESC LIMIT @limit OFFSET @offset';
     params.limit = filters.limit || 50;
     params.offset = filters.offset || 0;
 
@@ -191,6 +191,7 @@ function listOrders(filters = {}) {
 // Helper para calcular estado de garantía dinámicamente
 function calculateWarrantyStatus(order) {
     if (order.status === 'Cancelado') return 'Cancelada';
+    if (order.status !== 'Entregado') return 'Sin garantía';
     if (Number(order.warranty_needs_update) === 1) return 'Actualizar garantía';
     if (!order.delivered_at || !order.warranty_until) return 'Sin garantía';
     
