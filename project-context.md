@@ -579,6 +579,12 @@ button,
 
 ## File: src/main/main.js
 ```javascript
+const toggleDevTools = (window) =>
+⋮----
+const buildDevelopmentMenu = (window) =>
+⋮----
+click: ()
+⋮----
 const createWindow = () =>
 ```
 
@@ -629,15 +635,22 @@ function purgeExpiredTrash()
     <div class="app-container">
         <aside class="sidebar">
             <div class="sidebar-header">
-                <i class="fa-solid fa-wrench"></i>
-                <h2>ReparaCell</h2>
+                <div class="sidebar-brand">
+                    <i class="fa-solid fa-wrench"></i>
+                    <h2>ReparaCell</h2>
+                </div>
+                <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-label="Contraer menú" title="Contraer menú">
+                    <i class="fa-solid fa-angles-left"></i>
+                </button>
             </div>
             <nav class="sidebar-nav">
                 <a href="#" class="nav-item active" data-view="dashboard">
-                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
                 </a>
                 <a href="#" class="nav-item" data-view="order-form">
-                    <i class="fa-solid fa-plus-circle"></i> Nueva Orden
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>Nueva Orden</span>
                 </a>
             </nav>
         </aside>
@@ -1007,6 +1020,12 @@ setupDevPanel()
 ⋮----
 updateClock()
 ⋮----
+setupSidebarCollapse()
+⋮----
+setSidebarCollapsed(collapsed, persist = true)
+⋮----
+toggleSidebarCollapse()
+⋮----
 showView(viewId)
 ⋮----
 clearEvidencePolling()
@@ -1106,13 +1125,35 @@ body {
 ⋮----
 .sidebar-header {
 ⋮----
+.sidebar-brand {
+⋮----
+.sidebar-brand h2 {
+⋮----
+.sidebar-toggle {
+⋮----
+.sidebar-toggle:hover {
+⋮----
 .sidebar-nav {
 ⋮----
 .nav-item {
 ⋮----
+.nav-item span {
+⋮----
 .nav-item:hover {
 ⋮----
 .nav-item.active {
+⋮----
+.sidebar.is-collapsed {
+⋮----
+.sidebar.is-collapsed .sidebar-header {
+⋮----
+.sidebar.is-collapsed .sidebar-brand h2 {
+⋮----
+.sidebar.is-collapsed .sidebar-nav {
+⋮----
+.sidebar.is-collapsed .nav-item {
+⋮----
+.sidebar.is-collapsed .nav-item span {
 ⋮----
 .main-content {
 ⋮----
@@ -1157,7 +1198,17 @@ body {
 ⋮----
 .form-grid {
 ⋮----
+.form-grid > .form-section:nth-child(1) {
+⋮----
+.form-grid > .form-section:nth-child(2) {
+⋮----
+.form-grid > .form-section:nth-child(4) {
+⋮----
+.form-grid > .form-section:nth-child(3) {
+⋮----
 .form-section {
+⋮----
+.form-section::before {
 ⋮----
 .form-section h3 {
 ⋮----
@@ -1177,6 +1228,7 @@ body {
 ⋮----
 .form-actions {
 ⋮----
+/* Table */
 .table-container {
 ⋮----
 .data-table {
@@ -1187,6 +1239,7 @@ body {
 ⋮----
 .data-table tbody tr:hover {
 ⋮----
+/* Badges */
 .badge {
 .badge.status-recibido { background: #e0e7ff; color: #3730a3; }
 .badge.status-en-revisión { background: #fef3c7; color: #92400e; }
@@ -1206,6 +1259,7 @@ body {
 .badge.evidence-status--vencida { background: #fef3c7; color: #92400e; }
 .badge.evidence-status--cerrada { background: #e2e8f0; color: #334155; }
 ⋮----
+/* Detail View */
 .detail-header {
 ⋮----
 .detail-actions {
@@ -1415,6 +1469,16 @@ body {
 .dev-debug-actions .btn {
 ⋮----
 .detail-summary-grid,
+⋮----
+.search-bar-container,
+⋮----
+.form-grid > .form-section:nth-child(1),
+⋮----
+.form-grid > .form-section.full-width {
+⋮----
+.search-bar-container .btn {
+⋮----
+.sidebar.is-collapsed .sidebar-brand h2,
 ⋮----
 .evidence-toolbar .btn {
 ⋮----

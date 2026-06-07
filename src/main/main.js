@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, Menu } = require('electron');
 const path = require('path');
 const dbService = require('./database');
 const ordersService = require('./orders.service');
@@ -30,6 +30,75 @@ let evidenceServerInfo = null;
 let trashPurgeTimer = null;
 const isDevelopment = !app.isPackaged;
 
+const toggleDevTools = (window) => {
+    if (!window || window.isDestroyed()) {
+        return;
+    }
+
+    if (window.webContents.isDevToolsOpened()) {
+        window.webContents.closeDevTools();
+    } else {
+        window.webContents.openDevTools({ mode: 'right' });
+    }
+};
+
+const buildDevelopmentMenu = (window) => {
+    return Menu.buildFromTemplate([
+        ...(process.platform === 'darwin' ? [{
+            label: app.name,
+            submenu: [
+                { role: 'about' },
+                { type: 'separator' },
+                { role: 'services' },
+                { type: 'separator' },
+                { role: 'hide' },
+                { role: 'hideOthers' },
+                { role: 'unhide' },
+                { type: 'separator' },
+                { role: 'quit' }
+            ]
+        }] : []),
+        {
+            label: 'Desarrollo',
+            submenu: [
+                {
+                    label: 'Recargar',
+                    accelerator: 'CmdOrCtrl+R',
+                    click: () => window.webContents.reload()
+                },
+                {
+                    label: 'Forzar recarga',
+                    accelerator: 'CmdOrCtrl+Shift+R',
+                    click: () => window.webContents.reloadIgnoringCache()
+                },
+                { type: 'separator' },
+                {
+                    label: 'Alternar DevTools',
+                    click: () => toggleDevTools(window)
+                },
+                { type: 'separator' },
+                {
+                    label: 'Zoom normal',
+                    role: 'resetZoom'
+                },
+                {
+                    label: 'Aumentar zoom',
+                    role: 'zoomIn'
+                },
+                {
+                    label: 'Disminuir zoom',
+                    role: 'zoomOut'
+                },
+                { type: 'separator' },
+                {
+                    label: 'Pantalla completa',
+                    role: 'togglefullscreen'
+                }
+            ]
+        }
+    ]);
+};
+
 const createWindow = () => {
     mainWindow = new BrowserWindow({
         width: 1200,
@@ -43,8 +112,9 @@ const createWindow = () => {
         title: 'ReparaCell Cabada',
     });
 
-    // Remove menu bar for cleaner look
-    mainWindow.setMenuBarVisibility(false);
+    mainWindow.setAutoHideMenuBar(!isDevelopment);
+    mainWindow.setMenuBarVisibility(isDevelopment);
+    Menu.setApplicationMenu(isDevelopment ? buildDevelopmentMenu(mainWindow) : null);
 
     mainWindow.webContents.on('before-input-event', (event, input) => {
         if (!isDevelopment) {
@@ -57,21 +127,11 @@ const createWindow = () => {
 
         if (isDevtoolsShortcut) {
             event.preventDefault();
-            if (mainWindow.webContents.isDevToolsOpened()) {
-                mainWindow.webContents.closeDevTools();
-            } else {
-                mainWindow.webContents.openDevTools({ mode: 'right' });
-            }
+            toggleDevTools(mainWindow);
         }
     });
 
     mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
-
-    if (isDevelopment) {
-        mainWindow.webContents.once('did-finish-load', () => {
-            mainWindow.webContents.openDevTools({ mode: 'right' });
-        });
-    }
 };
 
 app.whenReady().then(() => {
