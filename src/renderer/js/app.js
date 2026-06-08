@@ -8,6 +8,9 @@ const App = {
     currentSale: null,
     saleCart: [],
     currentSettingsCounts: null,
+    currentAppSettings: {
+        business_name: 'ReparaCell Cabada'
+    },
     evidenceViewerIndex: -1,
     evidenceViewerTouchStartX: 0,
     evidenceViewerTouchStartY: 0,
@@ -21,6 +24,7 @@ const App = {
         this.bindEvents();
         this.setupSidebarCollapse();
         this.setupDevPanel();
+        this.loadAppSettings().catch(() => {});
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
         this.loadOrders();
@@ -46,6 +50,7 @@ const App = {
             if (e.key === 'Enter') this.loadSales();
         });
         document.getElementById('sales-status-filter').addEventListener('change', () => this.loadSales());
+        document.getElementById('btn-save-business-name').addEventListener('click', () => this.saveBusinessName());
         document.getElementById('settings-clear-confirm').addEventListener('input', () => this.updateSettingsClearButtonState());
         document.getElementById('btn-clear-sales-orders').addEventListener('click', () => this.clearSalesAndOrdersData());
         document.getElementById('btn-refresh-settings-status').addEventListener('click', () => this.loadSettings());
@@ -425,20 +430,100 @@ const App = {
         return 'warranty-sin';
     },
 
+    async loadAppSettings() {
+        try {
+            const settings = await window.api.settings.getAppSettings();
+            this.applyBusinessName(settings?.business_name);
+            return settings;
+        } catch (e) {
+            this.applyBusinessName(this.currentAppSettings?.business_name || 'ReparaCell Cabada');
+            return this.currentAppSettings;
+        }
+    },
+
+    applyBusinessName(name) {
+        const nextName = String(name || 'ReparaCell Cabada').trim() || 'ReparaCell Cabada';
+        this.currentAppSettings = {
+            ...(this.currentAppSettings || {}),
+            business_name: nextName
+        };
+
+        const brand = document.getElementById('sidebar-business-name');
+        if (brand) {
+            brand.textContent = nextName;
+        }
+
+        const input = document.getElementById('settings-business-name');
+        if (input && input.value !== nextName) {
+            input.value = nextName;
+        }
+
+        document.title = nextName;
+    },
+
     async loadSettings() {
         try {
-            const counts = await window.api.maintenance.getCounts();
+            const [counts, settings] = await Promise.all([
+                window.api.maintenance.getCounts(),
+                window.api.settings.getAppSettings()
+            ]);
             this.currentSettingsCounts = counts;
+            this.currentAppSettings = {
+                ...(this.currentAppSettings || {}),
+                ...(settings || {})
+            };
+            this.applyBusinessName(this.currentAppSettings.business_name);
+
+            const businessInput = document.getElementById('settings-business-name');
+            if (businessInput && businessInput.value !== this.currentAppSettings.business_name) {
+                businessInput.value = this.currentAppSettings.business_name;
+            }
+
             const orders = Number(counts.orders || 0);
             const sales = Number(counts.sales || 0);
             const meta = document.getElementById('settings-meta');
             if (meta) {
                 meta.textContent = `Hay ${orders} órdenes y ${sales} ventas registradas.`;
             }
+            this.renderSettingsBusinessStatus('El nombre del negocio controla el sidebar, PDFs y mensajes.', 'info');
             this.renderSettingsStatus('Escribe BORRAR TODO para habilitar la limpieza.', 'info');
             this.updateSettingsClearButtonState();
         } catch (e) {
+            this.renderSettingsBusinessStatus('No se pudo cargar la configuración del negocio: ' + e.message, 'error');
             this.renderSettingsStatus('No se pudo cargar el estado de mantenimiento: ' + e.message, 'error');
+        }
+    },
+
+    renderSettingsBusinessStatus(message, variant = 'default') {
+        const status = document.getElementById('settings-business-status');
+        if (!status) return;
+
+        status.textContent = message;
+        status.className = `settings-status is-${variant}`;
+    },
+
+    async saveBusinessName() {
+        const input = document.getElementById('settings-business-name');
+        if (!input) return;
+
+        const nextName = String(input.value || '').trim();
+        if (!nextName) {
+            this.renderSettingsBusinessStatus('Escribe un nombre válido.', 'warning');
+            return;
+        }
+
+        this.renderSettingsBusinessStatus('Guardando nombre del negocio...', 'info');
+
+        try {
+            const settings = await window.api.settings.update({ business_name: nextName });
+            this.currentAppSettings = {
+                ...(this.currentAppSettings || {}),
+                ...(settings || {})
+            };
+            this.applyBusinessName(this.currentAppSettings.business_name);
+            this.renderSettingsBusinessStatus('Nombre actualizado correctamente.', 'success');
+        } catch (e) {
+            this.renderSettingsBusinessStatus('No se pudo guardar el nombre: ' + e.message, 'error');
         }
     },
 

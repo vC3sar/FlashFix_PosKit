@@ -3,6 +3,7 @@ const path = require('path');
 const dbService = require('./database');
 const ordersService = require('./orders.service');
 const filesService = require('./files.service');
+const settingsService = require('./settings.service');
 const pdfService = require('./pdf.service');
 const qrService = require('./qr.service');
 const whatsappService = require('./whatsapp.service');
@@ -102,6 +103,7 @@ const buildDevelopmentMenu = (window) => {
 };
 
 const createWindow = () => {
+    const appSettings = settingsService.getAppSettings();
     mainWindow = new BrowserWindow({
         width: 1200,
         height: 800,
@@ -111,12 +113,13 @@ const createWindow = () => {
             contextIsolation: true,
             webSecurity: false // Permitir cargar imágenes locales desde el file system con absolute paths
         },
-        title: 'ReparaCell Cabada',
+        title: appSettings.business_name,
     });
 
     mainWindow.setAutoHideMenuBar(!isDevelopment);
     mainWindow.setMenuBarVisibility(isDevelopment);
     Menu.setApplicationMenu(isDevelopment ? buildDevelopmentMenu(mainWindow) : null);
+    mainWindow.setTitle(appSettings.business_name);
 
     mainWindow.webContents.on('before-input-event', (event, input) => {
         if (!isDevelopment) {
@@ -286,6 +289,14 @@ ipcMain.handle('maintenance:getCounts', () => {
 
 ipcMain.handle('maintenance:clearOrdersAndSales', () => {
     return maintenanceService.clearOrdersAndSalesData();
+});
+
+ipcMain.handle('settings:getAppSettings', () => {
+    return settingsService.getAppSettings();
+});
+
+ipcMain.handle('settings:update', (event, updates) => {
+    return settingsService.updateAppSettings(updates);
 });
 
 // Evidence capture

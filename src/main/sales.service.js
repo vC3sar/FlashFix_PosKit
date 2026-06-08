@@ -4,6 +4,7 @@ const path = require('path');
 const dayjs = require('dayjs');
 const { getDb } = require('./database');
 const { getPdfsDir } = require('./files.service');
+const { getAppSettings } = require('./settings.service');
 
 const PAYMENT_METHODS = ['Efectivo', 'Transferencia', 'Tarjeta', 'Mixto'];
 const SALE_STATUSES = ['Completada', 'Cancelada'];
@@ -232,8 +233,7 @@ async function generateSaleTicket(sale) {
 
     return new Promise((resolve, reject) => {
         try {
-            const db = getDb();
-            const businessName = db.prepare("SELECT value FROM settings WHERE key = 'business_name'").get()?.value || 'ReparaCell Cabada';
+            const businessName = getAppSettings().business_name;
             const pdfsDir = getPdfsDir();
             const filePath = path.join(pdfsDir, `Ticket_${saleWithItems.folio}.pdf`);
             const doc = new PDFDocument({ margin: 36, size: 'A4' });

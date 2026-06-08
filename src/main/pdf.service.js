@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const dayjs = require('dayjs');
 const { getPdfsDir } = require('./files.service');
-const { getDb } = require('./database');
+const { getAppSettings } = require('./settings.service');
 
 const LEGACY_DEFAULT_WARRANTY_TERMS = 'La garantía cubre únicamente el trabajo realizado y/o la refacción instalada, siempre que el equipo no presente golpes, humedad, manipulación externa, software modificado o daños ajenos a la reparación realizada.';
 const IMPROVED_DEFAULT_WARRANTY_TERMS = 'La garantía cubre únicamente el trabajo realizado y/o la refacción instalada por ReparaCell Cabada, siempre que la falla esté directamente relacionada con el servicio efectuado.\n\nNo cubre daños o fallas por golpes, caídas, presión, humedad, líquidos, sulfatación, sobrecalentamiento, uso de cargadores o accesorios genéricos/dañados, variaciones eléctricas, manipulación por terceros, apertura del equipo, reparaciones externas, software modificado, bloqueos de cuentas, virus, apps instaladas por el cliente, mal uso, desgaste, daños ocultos, fallas internas no detectables, fallas no reportadas o problemas ajenos a la reparación.\n\nEn equipos mojados, golpeados, previamente manipulados o reparados por terceros, no se garantiza el funcionamiento total, ya que pueden aparecer fallas posteriores aunque el servicio solicitado haya sido realizado correctamente.\n\nToda garantía queda sujeta a revisión técnica y se invalida si el equipo presenta señales de mal uso, daño físico, humedad, apertura, manipulación externa o alteraciones posteriores al servicio.';
@@ -30,9 +30,7 @@ function getWorkDoneText(order) {
 async function generatePdf(order) {
     return new Promise(async (resolve, reject) => {
         try {
-            const db = getDb();
-            const getBusinessName = db.prepare("SELECT value FROM settings WHERE key = 'business_name'");
-            const businessName = getBusinessName.get()?.value || 'ReparaCell Cabada';
+            const businessName = getAppSettings().business_name;
 
             const pdfsDir = getPdfsDir();
             const fileName = `Nota_Entrega_${order.folio}.pdf`;

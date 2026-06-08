@@ -19,7 +19,7 @@
             <div class="sidebar-header">
                 <div class="sidebar-brand">
                     <i class="fa-solid fa-wrench"></i>
-                    <h2>ReparaCell</h2>
+                    <h2 id="sidebar-business-name">ReparaCell Cabada</h2>
                 </div>
                 <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-label="Contraer menú"
                     title="Contraer menú">
@@ -149,6 +149,28 @@
                         <div>
                             <h2 class="sale-register-title"><i class="fa-solid fa-gear"></i> Configuraciones</h2>
                             <span class="badge sale-register-badge"><i class="fa-solid fa-triangle-exclamation"></i> Producción</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-card settings-card">
+                        <div class="settings-header">
+                            <div>
+                                <h3>Identidad del negocio</h3>
+                                <p>Cambia el nombre que aparece en la barra lateral, tickets, PDFs y mensajes.</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="form-group settings-business-field">
+                                <label>Nombre del negocio</label>
+                                <input type="text" id="settings-business-name" class="date-input" placeholder="ReparaCell Cabada">
+                            </div>
+
+                            <div class="sale-cancel-actions settings-actions">
+                                <button type="button" class="btn btn-primary" id="btn-save-business-name"><i class="fa-solid fa-floppy-disk"></i> Guardar nombre</button>
+                            </div>
+
+                            <div class="settings-status" id="settings-business-status" aria-live="polite"></div>
                         </div>
                     </div>
 

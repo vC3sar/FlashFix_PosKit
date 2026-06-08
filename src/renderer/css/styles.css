@@ -1112,6 +1112,16 @@ body {
     gap: 16px;
 }
 
+.settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.settings-business-field {
+    max-width: 520px;
+}
+
 .settings-header h3 {
     margin: 0 0 6px;
     font-size: 1.1rem;

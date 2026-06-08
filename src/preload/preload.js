@@ -31,6 +31,10 @@ contextBridge.exposeInMainWorld('api', {
         getCounts: () => ipcRenderer.invoke('maintenance:getCounts'),
         clearOrdersAndSales: () => ipcRenderer.invoke('maintenance:clearOrdersAndSales')
     },
+    settings: {
+        getAppSettings: () => ipcRenderer.invoke('settings:getAppSettings'),
+        update: (updates) => ipcRenderer.invoke('settings:update', updates)
+    },
     files: {
         uploadEvidence: (orderId, folio, type) => ipcRenderer.invoke('files:uploadEvidence', orderId, folio, type),
         getEvidence: (orderId) => ipcRenderer.invoke('files:getEvidence', orderId),
