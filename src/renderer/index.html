@@ -29,15 +29,23 @@
             <nav class="sidebar-nav">
                 <a href="#" class="nav-item active" data-view="dashboard">
                     <i class="fa-solid fa-chart-pie"></i>
-                    <span>Dashboard</span>
+                    <span>Ordenes</span>
                 </a>
                 <a href="#" class="nav-item" data-view="sales">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    <span>Ventas</span>
+                    <span>Panel de ventas</span>
                 </a>
                 <a href="#" class="nav-item" data-view="order-form">
                     <i class="fa-solid fa-plus-circle"></i>
                     <span>Nueva Orden</span>
+                </a>
+                <a href="#" class="nav-item" data-view="sale-form">
+                    <i class="fa-solid fa-circle-plus"></i>
+                    <span>Nueva Venta</span>
+                </a>
+                <a href="#" class="nav-item" data-view="settings">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Configuraciones</span>
                 </a>
             </nav>
         </aside>
@@ -45,14 +53,14 @@
         <!-- Main Content Area -->
         <main class="main-content">
             <header class="topbar">
-                <h1 id="page-title">Dashboard</h1>
+                <h1 id="page-title">Ordenes</h1>
                 <div class="topbar-actions">
                     <span id="clock">--:--</span>
                 </div>
             </header>
 
             <div class="view-container">
-                <!-- VISTA: Dashboard (Lista) -->
+                <!-- VISTA: Ordenes (Lista) -->
                 <div id="view-dashboard" class="view active">
                     <div class="search-bar-container">
                         <input type="text" id="search-input" placeholder="Buscar por Folio, Nombre, Teléfono o IMEI..."
@@ -132,6 +140,47 @@
                             </thead>
                             <tbody id="sales-tbody"></tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- VISTA: Configuraciones -->
+                <div id="view-settings" class="view">
+                    <div class="detail-header">
+                        <div>
+                            <h2 class="sale-register-title"><i class="fa-solid fa-gear"></i> Configuraciones</h2>
+                            <span class="badge sale-register-badge"><i class="fa-solid fa-triangle-exclamation"></i> Producción</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-card settings-card">
+                        <div class="settings-header">
+                            <div>
+                                <h3>Limpieza total de datos</h3>
+                                <p>Elimina toda la información de ventas y órdenes. Esta acción no se puede deshacer.</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-warning">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <div>
+                                <strong>Acción destructiva</strong>
+                                <p>Borra ventas, conceptos, órdenes, abonos, evidencia y archivos generados relacionados.</p>
+                            </div>
+                        </div>
+
+                        <p class="settings-meta" id="settings-meta">Cargando estado actual...</p>
+
+                        <div class="form-group settings-confirm-group">
+                            <label>Escribe <code>BORRAR TODO</code> para habilitar la limpieza</label>
+                            <input type="text" id="settings-clear-confirm" class="date-input" placeholder="BORRAR TODO">
+                        </div>
+
+                        <div class="sale-cancel-actions">
+                            <button type="button" class="btn btn-danger" id="btn-clear-sales-orders" disabled><i class="fa-solid fa-broom"></i> Limpiar ventas y órdenes</button>
+                            <button type="button" class="btn btn-secondary" id="btn-refresh-settings-status"><i class="fa-solid fa-rotate"></i> Actualizar estado</button>
+                        </div>
+
+                        <div class="settings-status" id="settings-status" aria-live="polite"></div>
                     </div>
                 </div>
 

@@ -7,6 +7,7 @@ const pdfService = require('./pdf.service');
 const qrService = require('./qr.service');
 const whatsappService = require('./whatsapp.service');
 const salesService = require('./sales.service');
+const maintenanceService = require('./maintenance.service');
 const evidenceServerService = require('./evidence-server.service');
 const evidenceSessionService = require('./evidence-session.service');
 const evidencePhotoService = require('./evidence-photo.service');
@@ -276,6 +277,15 @@ ipcMain.handle('sales:openWhatsApp', (event, sale) => {
         return true;
     }
     throw new Error('No hay número de teléfono válido.');
+});
+
+// Maintenance
+ipcMain.handle('maintenance:getCounts', () => {
+    return maintenanceService.getMaintenanceCounts();
+});
+
+ipcMain.handle('maintenance:clearOrdersAndSales', () => {
+    return maintenanceService.clearOrdersAndSalesData();
 });
 
 // Evidence capture

@@ -7,6 +7,7 @@ const App = {
     currentPayments: [],
     currentSale: null,
     saleCart: [],
+    currentSettingsCounts: null,
     evidenceViewerIndex: -1,
     evidenceViewerTouchStartX: 0,
     evidenceViewerTouchStartY: 0,
@@ -45,6 +46,9 @@ const App = {
             if (e.key === 'Enter') this.loadSales();
         });
         document.getElementById('sales-status-filter').addEventListener('change', () => this.loadSales());
+        document.getElementById('settings-clear-confirm').addEventListener('input', () => this.updateSettingsClearButtonState());
+        document.getElementById('btn-clear-sales-orders').addEventListener('click', () => this.clearSalesAndOrdersData());
+        document.getElementById('btn-refresh-settings-status').addEventListener('click', () => this.loadSettings());
         document.getElementById('btn-new-sale').addEventListener('click', () => {
             this.resetSaleForm();
             this.showView('sale-form');
@@ -337,28 +341,34 @@ const App = {
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
         document.getElementById(`view-${viewId}`).classList.add('active');
 
-        let title = 'Dashboard';
+        let title = 'Ordenes';
         if (viewId === 'order-form') {
             title = document.getElementById('form-order-id').value ? 'Editar Orden' : 'Nueva Orden';
         } else if (viewId === 'order-detail') {
             title = 'Detalle de Orden';
         } else if (viewId === 'sales') {
-            title = 'Ventas';
+            title = 'Panel de ventas';
         } else if (viewId === 'sale-form') {
-            title = 'Nueva venta';
+            title = 'Nueva Venta';
         } else if (viewId === 'sale-detail') {
             title = 'Detalle de venta';
+        } else if (viewId === 'settings') {
+            title = 'Configuraciones';
         }
         document.getElementById('page-title').textContent = title;
 
         if (viewId === 'order-form' && !document.getElementById('form-order-id').value) {
             document.getElementById('order-form').reset();
+        } else if (viewId === 'sale-form') {
+            this.resetSaleForm();
         }
 
         if (viewId === 'dashboard') {
             this.loadOrders().catch(() => {});
         } else if (viewId === 'sales') {
             this.loadSales().catch(() => {});
+        } else if (viewId === 'settings') {
+            this.loadSettings().catch(() => {});
         }
     },
 
@@ -413,6 +423,67 @@ const App = {
         if (normalized === 'papelera') return 'warranty-papelera';
         if (normalized === 'cancelada') return 'warranty-sin';
         return 'warranty-sin';
+    },
+
+    async loadSettings() {
+        try {
+            const counts = await window.api.maintenance.getCounts();
+            this.currentSettingsCounts = counts;
+            const orders = Number(counts.orders || 0);
+            const sales = Number(counts.sales || 0);
+            const meta = document.getElementById('settings-meta');
+            if (meta) {
+                meta.textContent = `Hay ${orders} órdenes y ${sales} ventas registradas.`;
+            }
+            this.renderSettingsStatus('Escribe BORRAR TODO para habilitar la limpieza.', 'info');
+            this.updateSettingsClearButtonState();
+        } catch (e) {
+            this.renderSettingsStatus('No se pudo cargar el estado de mantenimiento: ' + e.message, 'error');
+        }
+    },
+
+    updateSettingsClearButtonState() {
+        const input = document.getElementById('settings-clear-confirm');
+        const button = document.getElementById('btn-clear-sales-orders');
+        if (!input || !button) return;
+
+        const enabled = input.value.trim().toUpperCase() === 'BORRAR TODO';
+        button.disabled = !enabled;
+    },
+
+    renderSettingsStatus(message, variant = 'default') {
+        const status = document.getElementById('settings-status');
+        if (!status) return;
+
+        status.textContent = message;
+        status.className = `settings-status is-${variant}`;
+    },
+
+    async clearSalesAndOrdersData() {
+        const input = document.getElementById('settings-clear-confirm');
+        const value = input?.value?.trim().toUpperCase();
+        if (value !== 'BORRAR TODO') {
+            this.renderSettingsStatus('Escribe BORRAR TODO para habilitar la limpieza.', 'warning');
+            return;
+        }
+
+        this.renderSettingsStatus('Limpiando datos... espera un momento.', 'warning');
+
+        try {
+            const counts = await window.api.maintenance.clearOrdersAndSales();
+            this.currentSettingsCounts = counts;
+            if (input) input.value = '';
+            const meta = document.getElementById('settings-meta');
+            if (meta) {
+                meta.textContent = `Hay ${Number(counts.orders || 0)} órdenes y ${Number(counts.sales || 0)} ventas registradas.`;
+            }
+            this.updateSettingsClearButtonState();
+            await this.loadOrders().catch(() => {});
+            await this.loadSales().catch(() => {});
+            this.renderSettingsStatus('Limpieza completa. Ventas y órdenes eliminadas.', 'success');
+        } catch (e) {
+            this.renderSettingsStatus('No se pudo completar la limpieza: ' + e.message, 'error');
+        }
     },
 
     toDatetimeLocalValue(value) {

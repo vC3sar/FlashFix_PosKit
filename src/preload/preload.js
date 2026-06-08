@@ -27,6 +27,10 @@ contextBridge.exposeInMainWorld('api', {
         generateTicket: (sale) => ipcRenderer.invoke('sales:generateTicket', sale),
         openWhatsApp: (sale) => ipcRenderer.invoke('sales:openWhatsApp', sale)
     },
+    maintenance: {
+        getCounts: () => ipcRenderer.invoke('maintenance:getCounts'),
+        clearOrdersAndSales: () => ipcRenderer.invoke('maintenance:clearOrdersAndSales')
+    },
     files: {
         uploadEvidence: (orderId, folio, type) => ipcRenderer.invoke('files:uploadEvidence', orderId, folio, type),
         getEvidence: (orderId) => ipcRenderer.invoke('files:getEvidence', orderId),
