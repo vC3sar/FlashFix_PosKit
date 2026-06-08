@@ -7,9 +7,48 @@
     };
 
     const els = {};
+    const themeMode = normalizeThemeMode(getQueryParam('theme'));
+    applyTheme(themeMode);
+
+    if (themeMode === 'system' && window.matchMedia) {
+        const themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        const onThemeChange = () => applyTheme('system');
+        if (themeQuery.addEventListener) {
+            themeQuery.addEventListener('change', onThemeChange);
+        } else if (themeQuery.addListener) {
+            themeQuery.addListener(onThemeChange);
+        }
+    }
 
     function getQueryParam(name) {
         return new URLSearchParams(window.location.search).get(name) || '';
+    }
+
+    function normalizeThemeMode(value) {
+        const normalized = String(value || '').trim().toLowerCase();
+        if (normalized === 'light' || normalized === 'dark' || normalized === 'system') {
+            return normalized;
+        }
+        return 'system';
+    }
+
+    function getEffectiveTheme(mode) {
+        const normalized = normalizeThemeMode(mode);
+        if (normalized === 'system') {
+            return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        return normalized;
+    }
+
+    function applyTheme(mode) {
+        const effectiveTheme = getEffectiveTheme(mode);
+        const themeLink = document.getElementById('theme-stylesheet');
+        if (themeLink) {
+            themeLink.disabled = effectiveTheme !== 'dark';
+        }
+        document.documentElement.dataset.themeMode = normalizeThemeMode(mode);
+        document.documentElement.style.colorScheme = effectiveTheme;
+        return effectiveTheme;
     }
 
     function setStatus(message, variant = 'default') {

@@ -4,6 +4,20 @@ const path = require('path');
 const dayjs = require('dayjs');
 const { getPdfsDir } = require('./files.service');
 const { getAppSettings } = require('./settings.service');
+const {
+    PDF_THEME,
+    safeText,
+    formatDate,
+    formatMoney,
+    ensureSpace,
+    drawHeader,
+    drawSectionHeading,
+    drawInfoCard,
+    drawCallout,
+    drawSummaryBox,
+    drawFlowTextSection,
+    drawFooter
+} = require('./pdf-layout');
 
 const LEGACY_DEFAULT_WARRANTY_TERMS = 'La garantía cubre únicamente el trabajo realizado y/o la refacción instalada, siempre que el equipo no presente golpes, humedad, manipulación externa, software modificado o daños ajenos a la reparación realizada.';
 const IMPROVED_DEFAULT_WARRANTY_TERMS = 'La garantía cubre únicamente el trabajo realizado y/o la refacción instalada por ReparaCell Cabada, siempre que la falla esté directamente relacionada con el servicio efectuado.\n\nNo cubre daños o fallas por golpes, caídas, presión, humedad, líquidos, sulfatación, sobrecalentamiento, uso de cargadores o accesorios genéricos/dañados, variaciones eléctricas, manipulación por terceros, apertura del equipo, reparaciones externas, software modificado, bloqueos de cuentas, virus, apps instaladas por el cliente, mal uso, desgaste, daños ocultos, fallas internas no detectables, fallas no reportadas o problemas ajenos a la reparación.\n\nEn equipos mojados, golpeados, previamente manipulados o reparados por terceros, no se garantiza el funcionamiento total, ya que pueden aparecer fallas posteriores aunque el servicio solicitado haya sido realizado correctamente.\n\nToda garantía queda sujeta a revisión técnica y se invalida si el equipo presenta señales de mal uso, daño físico, humedad, apertura, manipulación externa o alteraciones posteriores al servicio.';
@@ -36,82 +50,129 @@ async function generatePdf(order) {
             const fileName = `Nota_Entrega_${order.folio}.pdf`;
             const filePath = path.join(pdfsDir, fileName);
 
-            const doc = new PDFDocument({ margin: 50, size: 'A4' });
+            const doc = new PDFDocument({ margin: 42, size: 'A4' });
             const stream = fs.createWriteStream(filePath);
             
             doc.pipe(stream);
 
-            // Cabecera
-            doc.fontSize(24).font('Helvetica-Bold').text(businessName, { align: 'center' });
-            doc.moveDown(0.5);
-            doc.fontSize(12).font('Helvetica').text('Nota de Entrega / Garantía', { align: 'center' });
-            doc.moveDown(1);
-
-            // Datos de la orden
-            doc.fontSize(12).font('Helvetica-Bold').text(`Folio: ${order.folio}`, { align: 'right' });
-            doc.moveDown(1);
-
-            const yPos = doc.y;
-
-            // Columna 1: Cliente
-            doc.font('Helvetica-Bold').text('Datos del Cliente:', 50, yPos);
-            doc.font('Helvetica').text(`Nombre: ${order.customer_name || 'N/A'}`);
-            doc.text(`Teléfono: ${order.customer_phone || 'N/A'}`);
-            
-            // Columna 2: Equipo
-            doc.font('Helvetica-Bold').text('Datos del Equipo:', 300, yPos);
-            doc.font('Helvetica').text(`Marca/Modelo: ${order.device_brand} ${order.device_model}`);
-            doc.text(`IMEI/Serie: ${order.imei_serial || 'N/A'}`);
-
-            doc.moveDown(2);
-            doc.x = 50;
-
-            // Fechas
-            const receivedAt = dayjs(order.received_at).format('DD/MM/YYYY HH:mm');
-            const deliveredAt = order.delivered_at ? dayjs(order.delivered_at).format('DD/MM/YYYY HH:mm') : 'Pendiente';
-            const warrantyUntil = order.warranty_until ? dayjs(order.warranty_until).format('DD/MM/YYYY') : 'N/A';
-
-            doc.font('Helvetica-Bold').text('Fechas:');
-            doc.font('Helvetica').text(`Recepción: ${receivedAt}`);
-            doc.text(`Entrega: ${deliveredAt}`);
-            doc.text(`Garantía válida hasta: ${warrantyUntil}`);
-            doc.moveDown(1);
-
-            // Trabajo
-            doc.font('Helvetica-Bold').text('Falla Reportada:');
-            doc.font('Helvetica').text(order.reported_issue || 'N/A');
-            doc.moveDown();
-
-            doc.font('Helvetica-Bold').text('Diagnóstico Técnico / Trabajo a Realizar:');
-            doc.font('Helvetica').text(getWorkDoneText(order));
-            doc.moveDown();
-
-            // Costos
-            doc.font('Helvetica-Bold').text('Resumen de Costos:');
-            doc.font('Helvetica').text(`Costo Total: $${order.total_cost || 0}`);
-            doc.text(`Anticipo: $${order.advance_payment || 0}`);
-            doc.text(`Saldo Pendiente: $${order.remaining_balance || 0}`);
-            doc.moveDown(2);
-
-            // Condiciones
-            doc.font('Helvetica-Bold').text('Condiciones de Garantía:');
-            doc.fontSize(10).font('Helvetica').text(getWarrantyTermsText(order), { align: 'justify' });
-            doc.moveDown(2);
-
-            // Firmas
-            const signatureY = doc.y + 50;
-            doc.moveTo(100, signatureY).lineTo(250, signatureY).stroke();
-            doc.moveTo(350, signatureY).lineTo(500, signatureY).stroke();
-
-            doc.text('Firma del Cliente', 100, signatureY + 5, { width: 150, align: 'center' });
-            doc.text('Firma del Técnico', 350, signatureY + 5, { width: 150, align: 'center' });
-
-            const footerText = 'Si necesitas revisar tu garantía, proporciona el folio de la parte superior a cualquiera de nuestras redes y te atenderemos. Gracias por confiar tus reparaciones a ReparaCell Cabada. :)';
-            const footerY = doc.page.height - doc.page.margins.bottom - 42;
-            doc.fontSize(9).font('Helvetica').text(footerText, 50, footerY, {
-                width: doc.page.width - 100,
-                align: 'center'
+            drawHeader(doc, {
+                businessName,
+                title: 'Nota de entrega / garantía',
+                subtitle: 'Documento comercial y de respaldo técnico',
+                badge: `Folio ${order.folio}`
             });
+
+            const contentWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+            const cardGap = 12;
+            const cardHeight = 136;
+            const leftCardWidth = Math.round((contentWidth * 0.54) - (cardGap / 2));
+            const rightCardWidth = contentWidth - leftCardWidth - cardGap;
+            const cardsY = doc.y;
+
+            drawInfoCard(doc, {
+                x: doc.page.margins.left,
+                y: cardsY,
+                w: leftCardWidth,
+                h: cardHeight,
+                title: 'Datos del cliente',
+                accentColor: PDF_THEME.primary,
+                items: [
+                    { label: 'Nombre', value: safeText(order.customer_name, 'N/A') },
+                    { label: 'Teléfono', value: safeText(order.customer_phone, 'N/A') },
+                    { label: 'Recepción', value: formatDate(order.received_at) }
+                ]
+            });
+
+            drawInfoCard(doc, {
+                x: doc.page.margins.left + leftCardWidth + cardGap,
+                y: cardsY,
+                w: rightCardWidth,
+                h: cardHeight,
+                title: 'Datos del equipo',
+                accentColor: PDF_THEME.accent,
+                items: [
+                    { label: 'Marca / modelo', value: safeText(`${order.device_brand || ''} ${order.device_model || ''}`, 'N/A') },
+                    { label: 'IMEI / serie', value: safeText(order.imei_serial, 'N/A') },
+                    { label: 'Entrega', value: order.delivered_at ? formatDate(order.delivered_at) : 'Pendiente' },
+                    { label: 'Garantía hasta', value: order.warranty_until ? formatDate(order.warranty_until, 'DD/MM/YYYY') : 'N/A' }
+                ]
+            });
+
+            doc.y = cardsY + cardHeight + 18;
+
+            drawSectionHeading(doc, 'Servicio', 'Resumen técnico y económico');
+
+            const issueHeight = drawCallout(doc, {
+                x: doc.page.margins.left,
+                y: doc.y,
+                w: contentWidth,
+                title: 'Falla reportada',
+                body: safeText(order.reported_issue, 'N/A'),
+                accentColor: PDF_THEME.warning
+            });
+            doc.y += issueHeight + 10;
+
+            const workHeight = drawCallout(doc, {
+                x: doc.page.margins.left,
+                y: doc.y,
+                w: contentWidth,
+                title: 'Diagnóstico / trabajo a realizar',
+                body: getWorkDoneText(order),
+                accentColor: PDF_THEME.primary
+            });
+            doc.y += workHeight + 12;
+
+            const summaryWidth = 240;
+            const summaryX = doc.page.margins.left + contentWidth - summaryWidth;
+            const summaryHeight = drawSummaryBox(doc, {
+                x: summaryX,
+                y: doc.y,
+                w: summaryWidth,
+                title: 'Resumen de costos',
+                lines: [
+                    { label: 'Costo total', value: `$${formatMoney(order.total_cost || 0)}` },
+                    { label: 'Anticipo', value: `$${formatMoney(order.advance_payment || 0)}` },
+                    { label: 'Saldo pendiente', value: `$${formatMoney(order.remaining_balance || 0)}`, valueColor: PDF_THEME.primary }
+                ],
+                highlightIndex: 2
+            });
+            doc.y += summaryHeight + 14;
+
+            const warrantyText = getWarrantyTermsText(order);
+            ensureSpace(doc, 170);
+            drawFlowTextSection(doc, {
+                title: 'Condiciones de garantía',
+                body: warrantyText,
+                accentColor: PDF_THEME.danger
+            });
+
+            ensureSpace(doc, 150);
+            doc.y += 22;
+
+            const lineWidth = 180;
+            const signatureY = doc.y + 24;
+            const leftSignatureX = doc.page.margins.left + 30;
+            const rightSignatureX = doc.page.width - doc.page.margins.right - lineWidth - 30;
+
+            doc.save();
+            doc.strokeColor(PDF_THEME.border).lineWidth(1)
+                .moveTo(leftSignatureX, signatureY)
+                .lineTo(leftSignatureX + lineWidth, signatureY)
+                .stroke();
+            doc.moveTo(rightSignatureX, signatureY)
+                .lineTo(rightSignatureX + lineWidth, signatureY)
+                .stroke();
+            doc.restore();
+
+            doc.fillColor(PDF_THEME.muted).font('Helvetica').fontSize(9)
+                .text('Firma del cliente', leftSignatureX, signatureY + 10, { width: lineWidth, align: 'center' });
+            doc.text('Firma del técnico', rightSignatureX, signatureY + 10, { width: lineWidth, align: 'center' });
+
+            drawFooter(
+                doc,
+                `Comprobante emitido por ${businessName}. Presenta este documento para revisión o garantía.`,
+                `Generado ${dayjs().format('DD/MM/YYYY HH:mm')}`
+            );
 
             doc.end();
 

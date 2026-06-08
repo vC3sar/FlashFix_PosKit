@@ -5,6 +5,20 @@ const dayjs = require('dayjs');
 const { getDb } = require('./database');
 const { getPdfsDir } = require('./files.service');
 const { getAppSettings } = require('./settings.service');
+const {
+    PDF_THEME,
+    safeText,
+    formatDate,
+    ensureSpace,
+    drawHeader,
+    drawSectionHeading,
+    drawInfoCard,
+    drawTableHeader,
+    drawTableRow,
+    drawSummaryBox,
+    drawCallout,
+    drawFooter
+} = require('./pdf-layout');
 
 const PAYMENT_METHODS = ['Efectivo', 'Transferencia', 'Tarjeta', 'Mixto'];
 const SALE_STATUSES = ['Completada', 'Cancelada'];
@@ -236,58 +250,184 @@ async function generateSaleTicket(sale) {
             const businessName = getAppSettings().business_name;
             const pdfsDir = getPdfsDir();
             const filePath = path.join(pdfsDir, `Ticket_${saleWithItems.folio}.pdf`);
-            const doc = new PDFDocument({ margin: 36, size: 'A4' });
+            const doc = new PDFDocument({ margin: 42, size: 'A4' });
             const stream = fs.createWriteStream(filePath);
 
             doc.pipe(stream);
 
-            doc.fontSize(22).font('Helvetica-Bold').text(businessName, { align: 'center' });
-            doc.moveDown(0.35);
-            doc.fontSize(12).font('Helvetica').text('Ticket de venta', { align: 'center' });
-            doc.moveDown();
-
-            doc.font('Helvetica-Bold').text(`Folio: ${saleWithItems.folio}`);
-            doc.font('Helvetica').text(`Fecha: ${dayjs(saleWithItems.created_at).format('DD/MM/YYYY HH:mm')}`);
-            doc.text(`Cliente: ${saleWithItems.customer_name || 'Público general'}`);
-            if (saleWithItems.customer_phone) {
-                doc.text(`Teléfono: ${saleWithItems.customer_phone}`);
-            }
-            doc.text(`Método de pago: ${saleWithItems.payment_method}`);
-            doc.text(`Estado: ${saleWithItems.status}`);
-            doc.moveDown();
-
-            doc.font('Helvetica-Bold').text('Conceptos');
-            doc.moveDown(0.3);
-            saleWithItems.items.forEach((item) => {
-                doc.font('Helvetica-Bold').text(item.description);
-                doc.font('Helvetica').text(`${item.quantity} x $${formatMoney(item.unit_price)} = $${formatMoney(item.line_total)}`);
-                doc.moveDown(0.25);
+            drawHeader(doc, {
+                businessName,
+                title: 'Ticket de venta',
+                subtitle: 'Comprobante comercial listo para imprimir o compartir por WhatsApp',
+                badge: `Folio ${saleWithItems.folio}`
             });
 
-            doc.moveDown();
-            doc.font('Helvetica-Bold').text(`Subtotal: $${formatMoney(saleWithItems.subtotal)}`, { align: 'right' });
-            doc.text(`Descuento: $${formatMoney(saleWithItems.discount)}`, { align: 'right' });
-            doc.fontSize(16).text(`Total: $${formatMoney(saleWithItems.total)}`, { align: 'right' });
-            doc.fontSize(12).font('Helvetica');
+            const contentWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+            const cardGap = 12;
+            const cardHeight = 126;
+            const leftCardWidth = Math.round((contentWidth * 0.58) - (cardGap / 2));
+            const rightCardWidth = contentWidth - leftCardWidth - cardGap;
+            const cardsY = doc.y;
+            const customerPhone = safeText(saleWithItems.customer_phone, 'Sin teléfono');
+
+            drawInfoCard(doc, {
+                x: doc.page.margins.left,
+                y: cardsY,
+                w: leftCardWidth,
+                h: cardHeight,
+                title: 'Datos de la venta',
+                accentColor: PDF_THEME.primary,
+                items: [
+                    { label: 'Folio', value: saleWithItems.folio, valueColor: PDF_THEME.primary },
+                    { label: 'Fecha', value: formatDate(saleWithItems.created_at), valueColor: PDF_THEME.text },
+                    { label: 'Método de pago', value: saleWithItems.payment_method, valueColor: PDF_THEME.text },
+                    {
+                        label: 'Estado',
+                        value: saleWithItems.status,
+                        valueColor: saleWithItems.status === 'Cancelada' ? PDF_THEME.danger : PDF_THEME.success
+                    }
+                ]
+            });
+
+            drawInfoCard(doc, {
+                x: doc.page.margins.left + leftCardWidth + cardGap,
+                y: cardsY,
+                w: rightCardWidth,
+                h: cardHeight,
+                title: 'Cliente',
+                accentColor: PDF_THEME.accent,
+                items: [
+                    { label: 'Nombre', value: saleWithItems.customer_name || 'Público general', valueColor: PDF_THEME.text },
+                    { label: 'Teléfono', value: customerPhone, valueColor: PDF_THEME.text },
+                    {
+                        label: 'Nota',
+                        value: saleWithItems.note ? 'Incluida en el comprobante' : 'Sin nota',
+                        valueColor: saleWithItems.note ? PDF_THEME.primary : PDF_THEME.muted
+                    }
+                ]
+            });
+
+            doc.y = cardsY + cardHeight + 18;
+
+            drawSectionHeading(doc, 'Conceptos', 'Productos y servicios facturados');
+
+            const tableX = doc.page.margins.left;
+            const tableWidths = [
+                Math.round(contentWidth * 0.52),
+                Math.round(contentWidth * 0.12),
+                Math.round(contentWidth * 0.18),
+                contentWidth - Math.round(contentWidth * 0.52) - Math.round(contentWidth * 0.12) - Math.round(contentWidth * 0.18)
+            ];
+
+            drawTableHeader(doc, {
+                x: tableX,
+                y: doc.y,
+                widths: tableWidths,
+                labels: ['Descripción', 'Cant.', 'P. unitario', 'Importe']
+            });
+            doc.y += 32;
+
+            saleWithItems.items.forEach((item, index) => {
+                const description = safeText(item.description, 'Concepto');
+                const rowHeight = Math.max(30, doc.heightOfString(description, { width: tableWidths[0] - 20 }) + 16);
+                if (doc.y + rowHeight > doc.page.height - doc.page.margins.bottom - 140) {
+                    doc.addPage();
+                    drawSectionHeading(doc, 'Conceptos', 'Continuación');
+                    drawTableHeader(doc, {
+                        x: tableX,
+                        y: doc.y,
+                        widths: tableWidths,
+                        labels: ['Descripción', 'Cant.', 'P. unitario', 'Importe']
+                    });
+                    doc.y += 32;
+                }
+
+                drawTableRow(doc, {
+                    x: tableX,
+                    y: doc.y,
+                    widths: tableWidths,
+                    values: [
+                        description,
+                        String(item.quantity),
+                        `$${formatMoney(item.unit_price)}`,
+                        `$${formatMoney(item.line_total)}`
+                    ],
+                    fill: index % 2 === 0 ? PDF_THEME.soft : '#ffffff',
+                    textColors: [
+                        PDF_THEME.text,
+                        PDF_THEME.text,
+                        PDF_THEME.text,
+                        PDF_THEME.primary
+                    ]
+                });
+                doc.y += rowHeight + 8;
+            });
+
+            doc.y += 6;
+
+            const summaryWidth = 238;
+            const summaryX = doc.page.margins.left + contentWidth - summaryWidth;
+            const summaryLines = [
+                { label: 'Subtotal', value: `$${formatMoney(saleWithItems.subtotal)}` },
+                { label: 'Descuento', value: `$${formatMoney(saleWithItems.discount)}` },
+                { label: 'Total', value: `$${formatMoney(saleWithItems.total)}`, valueColor: PDF_THEME.primary }
+            ];
+
             if (saleWithItems.payment_method === 'Efectivo') {
-                doc.text(`Recibido: $${formatMoney(saleWithItems.cash_received)}`, { align: 'right' });
-                doc.text(`Cambio: $${formatMoney(saleWithItems.change_amount)}`, { align: 'right' });
+                summaryLines.push(
+                    { label: 'Recibido', value: `$${formatMoney(saleWithItems.cash_received)}` },
+                    { label: 'Cambio', value: `$${formatMoney(saleWithItems.change_amount)}`, valueColor: PDF_THEME.success }
+                );
             }
 
+            if (doc.y + (summaryLines.length * 26 + 36) > doc.page.height - doc.page.margins.bottom - 70) {
+                doc.addPage();
+                doc.y = doc.page.margins.top;
+            }
+
+            const summaryHeight = drawSummaryBox(doc, {
+                x: summaryX,
+                y: doc.y,
+                w: summaryWidth,
+                lines: summaryLines,
+                highlightIndex: 2,
+                title: 'Resumen de cobro'
+            });
+            doc.y += summaryHeight + 12;
+
             if (saleWithItems.note) {
-                doc.moveDown();
-                doc.font('Helvetica-Bold').text('Nota:');
-                doc.font('Helvetica').text(saleWithItems.note);
+                ensureSpace(doc, 92);
+                doc.y = Math.max(doc.y, doc.page.margins.top + 8);
+                const noteHeight = drawCallout(doc, {
+                    x: doc.page.margins.left,
+                    y: doc.y,
+                    w: contentWidth,
+                    title: 'Nota',
+                    body: saleWithItems.note,
+                    accentColor: PDF_THEME.accent
+                });
+                doc.y += noteHeight + 12;
             }
 
             if (saleWithItems.status === 'Cancelada') {
-                doc.moveDown();
-                doc.font('Helvetica-Bold').text('Cancelación:');
-                doc.font('Helvetica').text(saleWithItems.cancellation_reason || 'N/A');
+                ensureSpace(doc, 92);
+                const cancelHeight = drawCallout(doc, {
+                    x: doc.page.margins.left,
+                    y: doc.y,
+                    w: contentWidth,
+                    title: 'Cancelación',
+                    body: saleWithItems.cancellation_reason || 'N/A',
+                    accentColor: PDF_THEME.danger
+                });
+                doc.y += cancelHeight + 12;
             }
 
-            doc.moveDown(2);
-            doc.fontSize(10).text('Gracias por tu compra.', { align: 'center' });
+            drawFooter(
+                doc,
+                `Comprobante emitido por ${businessName}. Conserva este documento para aclaraciones o devoluciones.`,
+                `Generado ${dayjs().format('DD/MM/YYYY HH:mm')}`
+            );
+
             doc.end();
 
             stream.on('finish', () => resolve(filePath));

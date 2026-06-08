@@ -5,6 +5,7 @@ const multer = require('multer');
 const QRCode = require('qrcode');
 const ordersService = require('./orders.service');
 const filesService = require('./files.service');
+const settingsService = require('./settings.service');
 const evidenceSessionService = require('./evidence-session.service');
 const evidencePhotoService = require('./evidence-photo.service');
 
@@ -46,7 +47,14 @@ function buildBaseUrl(port) {
 }
 
 function buildCaptureUrl(folio, token, port = serverPort) {
-    return `${buildBaseUrl(port)}/evidencia/${encodeURIComponent(folio)}?token=${encodeURIComponent(token)}`;
+    const appSettings = settingsService.getAppSettings();
+    const themeMode = settingsService.normalizeThemeMode(appSettings.theme_mode);
+    const url = new URL(`${buildBaseUrl(port)}/evidencia/${encodeURIComponent(folio)}`);
+    url.searchParams.set('token', token);
+    if (themeMode === 'light' || themeMode === 'dark') {
+        url.searchParams.set('theme', themeMode);
+    }
+    return url.toString();
 }
 
 function buildPhotoUrl(folio, photoId, token, port = serverPort) {

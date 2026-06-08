@@ -10,6 +10,7 @@
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.dark.css" id="theme-stylesheet" disabled>
 </head>
 
 <body>
@@ -33,7 +34,7 @@
                 </a>
                 <a href="#" class="nav-item" data-view="sales">
                     <i class="fa-solid fa-cart-shopping"></i>
-                    <span>Panel de ventas</span>
+                    <span>Ventas</span>
                 </a>
                 <a href="#" class="nav-item" data-view="order-form">
                     <i class="fa-solid fa-plus-circle"></i>
@@ -120,9 +121,11 @@
                                 <option value="Completada">Completadas</option>
                                 <option value="Cancelada">Canceladas</option>
                             </select>
-                            <button id="btn-sales-search" class="btn btn-secondary"><i class="fa-solid fa-search"></i> Buscar</button>
+                            <button id="btn-sales-search" class="btn btn-secondary"><i class="fa-solid fa-search"></i>
+                                Buscar</button>
                         </div>
-                        <button id="btn-new-sale" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Nueva venta</button>
+                        <button id="btn-new-sale" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Nueva
+                            venta</button>
                     </div>
 
                     <div class="table-container">
@@ -148,7 +151,34 @@
                     <div class="detail-header">
                         <div>
                             <h2 class="sale-register-title"><i class="fa-solid fa-gear"></i> Configuraciones</h2>
-                            <span class="badge sale-register-badge"><i class="fa-solid fa-triangle-exclamation"></i> Producción</span>
+                            <span class="badge sale-register-badge"><i class="fa-solid fa-triangle-exclamation"></i>
+                                Producción</span>
+                        </div>
+                    </div>
+                    <div class="detail-card settings-card">
+                        <div class="settings-header">
+                            <div>
+                                <h3>Apariencia</h3>
+                                <p>Elige entre tema claro, oscuro o sigue la preferencia del sistema.</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="form-group settings-theme-field">
+                                <label for="settings-theme-mode">Tema visual</label>
+                                <select id="settings-theme-mode" class="select-input">
+                                    <option value="system">Sistema</option>
+                                    <option value="light">Claro</option>
+                                    <option value="dark">Oscuro</option>
+                                </select>
+                            </div>
+
+                            <div class="sale-cancel-actions settings-actions">
+                                <button type="button" class="btn btn-primary" id="btn-save-theme-mode"><i
+                                        class="fa-solid fa-palette"></i> Guardar tema</button>
+                            </div>
+
+                            <div class="settings-status" id="settings-theme-status" aria-live="polite"></div>
                         </div>
                     </div>
 
@@ -163,11 +193,13 @@
                         <div class="settings-section">
                             <div class="form-group settings-business-field">
                                 <label>Nombre del negocio</label>
-                                <input type="text" id="settings-business-name" class="date-input" placeholder="ReparaCell Cabada">
+                                <input type="text" id="settings-business-name" class="date-input"
+                                    placeholder="ReparaCell Cabada">
                             </div>
 
                             <div class="sale-cancel-actions settings-actions">
-                                <button type="button" class="btn btn-primary" id="btn-save-business-name"><i class="fa-solid fa-floppy-disk"></i> Guardar nombre</button>
+                                <button type="button" class="btn btn-primary" id="btn-save-business-name"><i
+                                        class="fa-solid fa-floppy-disk"></i> Guardar nombre</button>
                             </div>
 
                             <div class="settings-status" id="settings-business-status" aria-live="polite"></div>
@@ -178,7 +210,8 @@
                         <div class="settings-header">
                             <div>
                                 <h3>Limpieza total de datos</h3>
-                                <p>Elimina toda la información de ventas y órdenes. Esta acción no se puede deshacer.</p>
+                                <p>Elimina toda la información de ventas y órdenes. Esta acción no se puede deshacer.
+                                </p>
                             </div>
                         </div>
 
@@ -186,7 +219,8 @@
                             <i class="fa-solid fa-circle-exclamation"></i>
                             <div>
                                 <strong>Acción destructiva</strong>
-                                <p>Borra ventas, conceptos, órdenes, abonos, evidencia y archivos generados relacionados.</p>
+                                <p>Borra ventas, conceptos, órdenes, abonos, evidencia y archivos generados
+                                    relacionados.</p>
                             </div>
                         </div>
 
@@ -198,8 +232,10 @@
                         </div>
 
                         <div class="sale-cancel-actions">
-                            <button type="button" class="btn btn-danger" id="btn-clear-sales-orders" disabled><i class="fa-solid fa-broom"></i> Limpiar ventas y órdenes</button>
-                            <button type="button" class="btn btn-secondary" id="btn-refresh-settings-status"><i class="fa-solid fa-rotate"></i> Actualizar estado</button>
+                            <button type="button" class="btn btn-danger" id="btn-clear-sales-orders" disabled><i
+                                    class="fa-solid fa-broom"></i> Limpiar ventas y órdenes</button>
+                            <button type="button" class="btn btn-secondary" id="btn-refresh-settings-status"><i
+                                    class="fa-solid fa-rotate"></i> Actualizar estado</button>
                         </div>
 
                         <div class="settings-status" id="settings-status" aria-live="polite"></div>
@@ -211,7 +247,8 @@
                     <div class="detail-header">
                         <div>
                             <h2 class="sale-register-title"><i class="fa-solid fa-cash-register"></i> Caja</h2>
-                            <span class="badge sale-register-badge"><i class="fa-solid fa-arrow-trend-up"></i> Entradas</span>
+                            <span class="badge sale-register-badge"><i class="fa-solid fa-arrow-trend-up"></i>
+                                Entradas</span>
                         </div>
                         <div class="detail-actions">
                             <button type="button" class="btn btn-secondary" id="btn-cancel-sale-form"><i
@@ -784,9 +821,11 @@
                 <div>
                     <p class="sale-cancel-eyebrow">Cancelar venta</p>
                     <h3 id="sale-cancel-title">Motivo de cancelación</h3>
-                    <p class="sale-cancel-help">La venta no se borrará del historial. Escribe un motivo antes de confirmar.</p>
+                    <p class="sale-cancel-help">La venta no se borrará del historial. Escribe un motivo antes de
+                        confirmar.</p>
                 </div>
-                <button type="button" class="btn btn-icon btn-secondary sale-cancel-close" id="btn-dismiss-cancel-sale" aria-label="Cerrar cancelación">
+                <button type="button" class="btn btn-icon btn-secondary sale-cancel-close" id="btn-dismiss-cancel-sale"
+                    aria-label="Cerrar cancelación">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -797,8 +836,10 @@
                 </div>
             </div>
             <div class="sale-cancel-actions">
-                <button type="button" class="btn btn-danger" id="btn-confirm-cancel-sale"><i class="fa-solid fa-ban"></i> Confirmar cancelación</button>
-                <button type="button" class="btn btn-secondary" id="btn-dismiss-cancel-sale-bottom"><i class="fa-solid fa-xmark"></i> Volver</button>
+                <button type="button" class="btn btn-danger" id="btn-confirm-cancel-sale"><i
+                        class="fa-solid fa-ban"></i> Confirmar cancelación</button>
+                <button type="button" class="btn btn-secondary" id="btn-dismiss-cancel-sale-bottom"><i
+                        class="fa-solid fa-xmark"></i> Volver</button>
             </div>
         </div>
     </div>

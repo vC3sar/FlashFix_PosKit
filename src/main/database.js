@@ -51,6 +51,7 @@ function createTables() {
     
     setSetting.run('business_name', 'ReparaCell Cabada');
     setSetting.run('business_phone', '');
+    setSetting.run('theme_mode', 'system');
     setSetting.run('default_warranty_days', '30');
     setSetting.run('default_warranty_terms', improvedDefaultWarrantyTerms);
     setSetting.run('public_url', 'reparacell://garantia/');

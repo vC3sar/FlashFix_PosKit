@@ -1,6 +1,15 @@
 const { getDb } = require('./database');
 
 const DEFAULT_BUSINESS_NAME = 'ReparaCell Cabada';
+const DEFAULT_THEME_MODE = 'system';
+
+function normalizeThemeMode(value) {
+    const normalized = String(value ?? '').trim().toLowerCase();
+    if (normalized === 'light' || normalized === 'dark' || normalized === 'system') {
+        return normalized;
+    }
+    return DEFAULT_THEME_MODE;
+}
 
 function getSettingValue(key, fallback = '') {
     const db = getDb();
@@ -23,7 +32,8 @@ function setSettingValue(key, value) {
 
 function getAppSettings() {
     return {
-        business_name: getSettingValue('business_name', DEFAULT_BUSINESS_NAME) || DEFAULT_BUSINESS_NAME
+        business_name: getSettingValue('business_name', DEFAULT_BUSINESS_NAME) || DEFAULT_BUSINESS_NAME,
+        theme_mode: normalizeThemeMode(getSettingValue('theme_mode', DEFAULT_THEME_MODE))
     };
 }
 
@@ -33,11 +43,18 @@ function updateAppSettings(updates = {}) {
         setSettingValue('business_name', nextBusinessName);
     }
 
+    if (Object.prototype.hasOwnProperty.call(updates, 'theme_mode')) {
+        const nextThemeMode = normalizeThemeMode(updates.theme_mode);
+        setSettingValue('theme_mode', nextThemeMode);
+    }
+
     return getAppSettings();
 }
 
 module.exports = {
     DEFAULT_BUSINESS_NAME,
+    DEFAULT_THEME_MODE,
+    normalizeThemeMode,
     getSettingValue,
     setSettingValue,
     getAppSettings,

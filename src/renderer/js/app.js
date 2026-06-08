@@ -9,7 +9,8 @@ const App = {
     saleCart: [],
     currentSettingsCounts: null,
     currentAppSettings: {
-        business_name: 'ReparaCell Cabada'
+        business_name: 'ReparaCell Cabada',
+        theme_mode: 'system'
     },
     evidenceViewerIndex: -1,
     evidenceViewerTouchStartX: 0,
@@ -21,9 +22,11 @@ const App = {
 
     init() {
         this.isDev = !!window.api.runtime?.isDev;
+        this.applyThemeMode(this.getStoredThemeMode());
         this.bindEvents();
         this.setupSidebarCollapse();
         this.setupDevPanel();
+        this.setupSystemThemeListener();
         this.loadAppSettings().catch(() => {});
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
@@ -51,6 +54,7 @@ const App = {
         });
         document.getElementById('sales-status-filter').addEventListener('change', () => this.loadSales());
         document.getElementById('btn-save-business-name').addEventListener('click', () => this.saveBusinessName());
+        document.getElementById('btn-save-theme-mode').addEventListener('click', () => this.saveThemeMode());
         document.getElementById('settings-clear-confirm').addEventListener('input', () => this.updateSettingsClearButtonState());
         document.getElementById('btn-clear-sales-orders').addEventListener('click', () => this.clearSalesAndOrdersData());
         document.getElementById('btn-refresh-settings-status').addEventListener('click', () => this.loadSettings());
@@ -430,13 +434,88 @@ const App = {
         return 'warranty-sin';
     },
 
+    normalizeThemeMode(mode) {
+        const normalized = String(mode || '').trim().toLowerCase();
+        if (normalized === 'light' || normalized === 'dark' || normalized === 'system') {
+            return normalized;
+        }
+        return 'system';
+    },
+
+    getStoredThemeMode() {
+        try {
+            return this.normalizeThemeMode(localStorage.getItem('flashfix.themeMode'));
+        } catch (_error) {
+            return 'system';
+        }
+    },
+
+    getEffectiveThemeMode(mode) {
+        const normalized = this.normalizeThemeMode(mode);
+        if (normalized === 'system') {
+            return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        return normalized;
+    },
+
+    setupSystemThemeListener() {
+        if (this.systemThemeQuery || !window.matchMedia) return;
+
+        this.systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        const handleChange = () => {
+            if (this.normalizeThemeMode(this.currentAppSettings?.theme_mode) === 'system') {
+                this.applyThemeMode('system', { saveCache: true, updateSelect: false });
+            }
+        };
+
+        this.systemThemeHandler = handleChange;
+        if (this.systemThemeQuery.addEventListener) {
+            this.systemThemeQuery.addEventListener('change', handleChange);
+        } else if (this.systemThemeQuery.addListener) {
+            this.systemThemeQuery.addListener(handleChange);
+        }
+    },
+
+    applyThemeMode(mode, options = {}) {
+        const nextMode = this.normalizeThemeMode(mode);
+        const effectiveMode = this.getEffectiveThemeMode(nextMode);
+        const themeLink = document.getElementById('theme-stylesheet');
+        const themeSelect = document.getElementById('settings-theme-mode');
+
+        this.currentAppSettings = {
+            ...(this.currentAppSettings || {}),
+            theme_mode: nextMode
+        };
+
+        if (themeLink) {
+            themeLink.disabled = effectiveMode !== 'dark';
+        }
+
+        document.documentElement.dataset.themeMode = nextMode;
+        document.documentElement.style.colorScheme = effectiveMode;
+
+        if (options.updateSelect !== false && themeSelect && themeSelect.value !== nextMode) {
+            themeSelect.value = nextMode;
+        }
+
+        if (options.saveCache !== false) {
+            try {
+                localStorage.setItem('flashfix.themeMode', nextMode);
+            } catch (_error) {}
+        }
+
+        return effectiveMode;
+    },
+
     async loadAppSettings() {
         try {
             const settings = await window.api.settings.getAppSettings();
             this.applyBusinessName(settings?.business_name);
+            this.applyThemeMode(settings?.theme_mode, { updateSelect: true, saveCache: true });
             return settings;
         } catch (e) {
             this.applyBusinessName(this.currentAppSettings?.business_name || 'ReparaCell Cabada');
+            this.applyThemeMode(this.currentAppSettings?.theme_mode || this.getStoredThemeMode(), { updateSelect: true, saveCache: true });
             return this.currentAppSettings;
         }
     },
@@ -473,10 +552,16 @@ const App = {
                 ...(settings || {})
             };
             this.applyBusinessName(this.currentAppSettings.business_name);
+            this.applyThemeMode(this.currentAppSettings.theme_mode, { updateSelect: true, saveCache: true });
 
             const businessInput = document.getElementById('settings-business-name');
             if (businessInput && businessInput.value !== this.currentAppSettings.business_name) {
                 businessInput.value = this.currentAppSettings.business_name;
+            }
+
+            const themeModeInput = document.getElementById('settings-theme-mode');
+            if (themeModeInput && themeModeInput.value !== this.normalizeThemeMode(this.currentAppSettings.theme_mode)) {
+                themeModeInput.value = this.normalizeThemeMode(this.currentAppSettings.theme_mode);
             }
 
             const orders = Number(counts.orders || 0);
@@ -486,16 +571,26 @@ const App = {
                 meta.textContent = `Hay ${orders} órdenes y ${sales} ventas registradas.`;
             }
             this.renderSettingsBusinessStatus('El nombre del negocio controla el sidebar, PDFs y mensajes.', 'info');
+            this.renderSettingsThemeStatus('El tema visual se guarda y se aplica a la interfaz.', 'info');
             this.renderSettingsStatus('Escribe BORRAR TODO para habilitar la limpieza.', 'info');
             this.updateSettingsClearButtonState();
         } catch (e) {
             this.renderSettingsBusinessStatus('No se pudo cargar la configuración del negocio: ' + e.message, 'error');
+            this.renderSettingsThemeStatus('No se pudo cargar la configuración del tema: ' + e.message, 'error');
             this.renderSettingsStatus('No se pudo cargar el estado de mantenimiento: ' + e.message, 'error');
         }
     },
 
     renderSettingsBusinessStatus(message, variant = 'default') {
         const status = document.getElementById('settings-business-status');
+        if (!status) return;
+
+        status.textContent = message;
+        status.className = `settings-status is-${variant}`;
+    },
+
+    renderSettingsThemeStatus(message, variant = 'default') {
+        const status = document.getElementById('settings-theme-status');
         if (!status) return;
 
         status.textContent = message;
@@ -524,6 +619,26 @@ const App = {
             this.renderSettingsBusinessStatus('Nombre actualizado correctamente.', 'success');
         } catch (e) {
             this.renderSettingsBusinessStatus('No se pudo guardar el nombre: ' + e.message, 'error');
+        }
+    },
+
+    async saveThemeMode() {
+        const select = document.getElementById('settings-theme-mode');
+        if (!select) return;
+
+        const nextMode = this.normalizeThemeMode(select.value);
+        this.renderSettingsThemeStatus('Guardando tema visual...', 'info');
+
+        try {
+            const settings = await window.api.settings.update({ theme_mode: nextMode });
+            this.currentAppSettings = {
+                ...(this.currentAppSettings || {}),
+                ...(settings || {})
+            };
+            this.applyThemeMode(this.currentAppSettings.theme_mode, { updateSelect: true, saveCache: true });
+            this.renderSettingsThemeStatus('Tema actualizado correctamente.', 'success');
+        } catch (e) {
+            this.renderSettingsThemeStatus('No se pudo guardar el tema: ' + e.message, 'error');
         }
     },
 
