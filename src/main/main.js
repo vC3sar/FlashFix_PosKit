@@ -6,6 +6,7 @@ const filesService = require('./files.service');
 const pdfService = require('./pdf.service');
 const qrService = require('./qr.service');
 const whatsappService = require('./whatsapp.service');
+const salesService = require('./sales.service');
 const evidenceServerService = require('./evidence-server.service');
 const evidenceSessionService = require('./evidence-session.service');
 const evidencePhotoService = require('./evidence-photo.service');
@@ -209,6 +210,22 @@ ipcMain.handle('orders:update', (event, id, data) => {
     return ordersService.updateOrder(id, data);
 });
 
+ipcMain.handle('orders:listPayments', (event, id) => {
+    return ordersService.listPaymentsForOrder(id);
+});
+
+ipcMain.handle('orders:addPayment', (event, id, data) => {
+    return ordersService.addPayment(id, data);
+});
+
+ipcMain.handle('orders:updatePayment', (event, id, paymentId, data) => {
+    return ordersService.updatePayment(id, paymentId, data);
+});
+
+ipcMain.handle('orders:payOff', (event, id) => {
+    return ordersService.payOffOrder(id);
+});
+
 ipcMain.handle('orders:deliver', (event, id) => {
     return ordersService.deliverOrder(id);
 });
@@ -227,6 +244,38 @@ ipcMain.handle('orders:trash', (event, id) => {
 
 ipcMain.handle('orders:restore', (event, id) => {
     return ordersService.restoreOrder(id);
+});
+
+// Sales
+ipcMain.handle('sales:list', (event, filters) => {
+    return salesService.listSales(filters);
+});
+
+ipcMain.handle('sales:get', (event, id) => {
+    return salesService.getSaleById(id);
+});
+
+ipcMain.handle('sales:create', (event, data) => {
+    return salesService.createSale(data);
+});
+
+ipcMain.handle('sales:cancel', (event, id, reason) => {
+    return salesService.cancelSale(id, reason);
+});
+
+ipcMain.handle('sales:generateTicket', async (event, sale) => {
+    const filePath = await salesService.generateSaleTicket(sale);
+    shell.openPath(filePath);
+    return filePath;
+});
+
+ipcMain.handle('sales:openWhatsApp', (event, sale) => {
+    const link = whatsappService.generateSaleWhatsAppLink(sale);
+    if (link) {
+        shell.openExternal(link);
+        return true;
+    }
+    throw new Error('No hay número de teléfono válido.');
 });
 
 // Evidence capture

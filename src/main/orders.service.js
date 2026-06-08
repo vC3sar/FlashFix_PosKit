@@ -10,6 +10,18 @@ function normalizePhone(value) {
     return String(value || '').replace(/\D/g, '');
 }
 
+function normalizeMoney(value) {
+    const amount = Number(value);
+    if (!Number.isFinite(amount)) {
+        return 0;
+    }
+    return Math.round(amount * 100) / 100;
+}
+
+function calculateRemainingBalance(totalCost, paidAmount) {
+    return Math.max(normalizeMoney(totalCost) - normalizeMoney(paidAmount), 0);
+}
+
 function createOrder(orderData) {
     const db = getDb();
     
@@ -38,7 +50,23 @@ function createOrder(orderData) {
         }
     }
 
-    const info = insert.run({
+    const totalCost = normalizeMoney(orderData.total_cost || 0);
+    const advancePayment = normalizeMoney(orderData.advance_payment || 0);
+
+    const createOrderTransaction = db.transaction((data) => {
+        const info = insert.run(data);
+
+        if (data.advance_payment > 0) {
+            db.prepare(`
+                INSERT INTO order_payments (order_id, amount, note, created_at)
+                VALUES (?, ?, ?, ?)
+            `).run(info.lastInsertRowid, data.advance_payment, 'Anticipo inicial', now);
+        }
+
+        return info.lastInsertRowid;
+    });
+
+    const orderId = createOrderTransaction({
         folio: folio,
         customer_name: orderData.customer_name || '',
         customer_phone: (orderData.customer_phone || '').trim(),
@@ -50,9 +78,9 @@ function createOrder(orderData) {
         diagnosis: orderData.diagnosis || '',
         work_done: orderData.work_done || '',
         parts_used: orderData.parts_used || '',
-        total_cost: orderData.total_cost || 0,
-        advance_payment: orderData.advance_payment || 0,
-        remaining_balance: (orderData.total_cost || 0) - (orderData.advance_payment || 0),
+        total_cost: totalCost,
+        advance_payment: advancePayment,
+        remaining_balance: calculateRemainingBalance(totalCost, advancePayment),
         status: orderData.status || 'Recibido',
         received_at: orderData.received_at || now,
         warranty_days: orderData.warranty_days || 30,
@@ -62,7 +90,7 @@ function createOrder(orderData) {
         updated_at: now
     });
 
-    return getOrderById(info.lastInsertRowid);
+    return getOrderById(orderId);
 }
 
 function updateOrder(id, orderData) {
@@ -90,8 +118,10 @@ function updateOrder(id, orderData) {
         }
     }
 
-    if (orderData.total_cost !== undefined && orderData.advance_payment !== undefined) {
-        params.remaining_balance = orderData.total_cost - orderData.advance_payment;
+    if (orderData.total_cost !== undefined || orderData.advance_payment !== undefined) {
+        const totalCost = orderData.total_cost !== undefined ? orderData.total_cost : currentOrder.total_cost;
+        const advancePayment = orderData.advance_payment !== undefined ? orderData.advance_payment : currentOrder.advance_payment;
+        params.remaining_balance = calculateRemainingBalance(totalCost, advancePayment);
         if (!updateFields.includes('remaining_balance = @remaining_balance')) {
             updateFields.push('remaining_balance = @remaining_balance');
         }
@@ -168,6 +198,141 @@ function getOrderById(id) {
 function getOrderByFolio(folio) {
     const db = getDb();
     return db.prepare('SELECT * FROM orders WHERE folio = ?').get(folio);
+}
+
+function listPaymentsForOrder(orderId) {
+    const db = getDb();
+    return db.prepare(`
+        SELECT *
+        FROM order_payments
+        WHERE order_id = ?
+        ORDER BY datetime(created_at) DESC, id DESC
+    `).all(orderId);
+}
+
+function recalculateOrderPaymentTotals(orderId, now = dayjs().toISOString()) {
+    const db = getDb();
+    const currentOrder = getOrderById(orderId);
+    if (!currentOrder) throw new Error('Order not found');
+
+    const totalPaid = normalizeMoney(db.prepare(`
+        SELECT COALESCE(SUM(amount), 0) AS total_paid
+        FROM order_payments
+        WHERE order_id = ?
+    `).get(orderId)?.total_paid || 0);
+
+    const nextBalance = calculateRemainingBalance(currentOrder.total_cost, totalPaid);
+    db.prepare(`
+        UPDATE orders
+        SET advance_payment = ?, remaining_balance = ?, updated_at = ?
+        WHERE id = ?
+    `).run(totalPaid, nextBalance, now, orderId);
+
+    return getOrderById(orderId);
+}
+
+function addPayment(orderId, paymentData = {}) {
+    const db = getDb();
+    const currentOrder = getOrderById(orderId);
+    if (!currentOrder) throw new Error('Order not found');
+
+    const amount = normalizeMoney(paymentData.amount);
+    if (amount <= 0) {
+        throw new Error('El abono debe ser mayor a cero.');
+    }
+
+    const currentBalance = calculateRemainingBalance(currentOrder.total_cost, currentOrder.advance_payment);
+    if (currentBalance <= 0) {
+        throw new Error('Esta orden ya está pagada.');
+    }
+
+    if (amount > currentBalance) {
+        throw new Error(`El abono no puede ser mayor al saldo pendiente ($${currentBalance}).`);
+    }
+
+    const now = dayjs().toISOString();
+    const note = String(paymentData.note || '').trim();
+
+    const transaction = db.transaction(() => {
+        db.prepare(`
+            INSERT INTO order_payments (order_id, amount, note, created_at)
+            VALUES (?, ?, ?, ?)
+        `).run(orderId, amount, note, now);
+
+        const nextAdvance = normalizeMoney((currentOrder.advance_payment || 0) + amount);
+        const nextBalance = calculateRemainingBalance(currentOrder.total_cost, nextAdvance);
+
+        db.prepare(`
+            UPDATE orders
+            SET advance_payment = ?, remaining_balance = ?, updated_at = ?
+            WHERE id = ?
+        `).run(nextAdvance, nextBalance, now, orderId);
+    });
+
+    transaction();
+    return getOrderById(orderId);
+}
+
+function updatePayment(orderId, paymentId, paymentData = {}) {
+    const db = getDb();
+    const currentOrder = getOrderById(orderId);
+    if (!currentOrder) throw new Error('Order not found');
+
+    const currentPayment = db.prepare(`
+        SELECT *
+        FROM order_payments
+        WHERE id = ? AND order_id = ?
+    `).get(paymentId, orderId);
+    if (!currentPayment) throw new Error('Payment not found');
+
+    const amount = normalizeMoney(paymentData.amount);
+    if (amount <= 0) {
+        throw new Error('El abono debe ser mayor a cero.');
+    }
+
+    const paidByOtherPayments = normalizeMoney(db.prepare(`
+        SELECT COALESCE(SUM(amount), 0) AS total_paid
+        FROM order_payments
+        WHERE order_id = ? AND id <> ?
+    `).get(orderId, paymentId)?.total_paid || 0);
+
+    const nextTotalPaid = normalizeMoney(paidByOtherPayments + amount);
+    const totalCost = normalizeMoney(currentOrder.total_cost);
+    if (nextTotalPaid > totalCost) {
+        const maxAmount = calculateRemainingBalance(totalCost, paidByOtherPayments);
+        throw new Error(`El abono no puede dejar pagos mayores al costo total. Máximo permitido: $${maxAmount}.`);
+    }
+
+    const now = dayjs().toISOString();
+    const note = String(paymentData.note || '').trim();
+
+    const transaction = db.transaction(() => {
+        db.prepare(`
+            UPDATE order_payments
+            SET amount = ?, note = ?
+            WHERE id = ? AND order_id = ?
+        `).run(amount, note, paymentId, orderId);
+
+        recalculateOrderPaymentTotals(orderId, now);
+    });
+
+    transaction();
+    return getOrderById(orderId);
+}
+
+function payOffOrder(orderId) {
+    const currentOrder = getOrderById(orderId);
+    if (!currentOrder) throw new Error('Order not found');
+
+    const currentBalance = calculateRemainingBalance(currentOrder.total_cost, currentOrder.advance_payment);
+    if (currentBalance <= 0) {
+        return currentOrder;
+    }
+
+    return addPayment(orderId, {
+        amount: currentBalance,
+        note: 'Liquidación de saldo'
+    });
 }
 
 function listOrders(filters = {}) {
@@ -330,6 +495,10 @@ module.exports = {
     getOrderById,
     getOrderByFolio,
     listOrders,
+    listPaymentsForOrder,
+    addPayment,
+    updatePayment,
+    payOffOrder,
     deliverOrder,
     archiveOrder,
     trashOrder,

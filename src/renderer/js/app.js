@@ -4,6 +4,9 @@ const App = {
     currentCaptureUrl: null,
     currentQrDataUrl: null,
     currentEvidencePhotos: [],
+    currentPayments: [],
+    currentSale: null,
+    saleCart: [],
     evidenceViewerIndex: -1,
     evidenceViewerTouchStartX: 0,
     evidenceViewerTouchStartY: 0,
@@ -36,6 +39,29 @@ const App = {
         document.getElementById('search-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') this.loadOrders();
         });
+
+        document.getElementById('btn-sales-search').addEventListener('click', () => this.loadSales());
+        document.getElementById('sales-search-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.loadSales();
+        });
+        document.getElementById('sales-status-filter').addEventListener('change', () => this.loadSales());
+        document.getElementById('btn-new-sale').addEventListener('click', () => {
+            this.resetSaleForm();
+            this.showView('sale-form');
+        });
+        document.getElementById('btn-cancel-sale-form').addEventListener('click', () => this.showView('sales'));
+        document.getElementById('btn-add-sale-item').addEventListener('click', () => this.addSaleCartItem());
+        document.getElementById('btn-complete-sale').addEventListener('click', () => this.completeSale());
+        document.getElementById('sale-discount').addEventListener('input', () => this.renderSaleCart());
+        document.getElementById('sale-cash-received').addEventListener('input', () => this.renderSaleCart());
+        document.getElementById('sale-payment-method').addEventListener('change', () => this.updateSalePaymentFields());
+        document.getElementById('btn-back-sales').addEventListener('click', () => this.showView('sales'));
+        document.getElementById('btn-sale-ticket').addEventListener('click', () => this.generateSaleTicket());
+        document.getElementById('btn-sale-whatsapp').addEventListener('click', () => this.openSaleWhatsApp());
+        document.getElementById('btn-cancel-sale').addEventListener('click', () => this.cancelCurrentSale());
+        document.getElementById('btn-confirm-cancel-sale').addEventListener('click', () => this.confirmCancelCurrentSale());
+        document.getElementById('btn-dismiss-cancel-sale').addEventListener('click', () => this.hideSaleCancelPanel());
+        document.getElementById('btn-dismiss-cancel-sale-bottom').addEventListener('click', () => this.hideSaleCancelPanel());
 
         const sidebarToggle = document.getElementById('sidebar-toggle');
         if (sidebarToggle) {
@@ -117,6 +143,14 @@ const App = {
             }
         });
 
+        document.getElementById('btn-add-payment').addEventListener('click', async () => {
+            await this.addPayment();
+        });
+
+        document.getElementById('btn-pay-off').addEventListener('click', async () => {
+            await this.payOffOrder();
+        });
+
         document.getElementById('btn-d-deliver').addEventListener('click', async () => {
             if (this.currentOrder) {
                 if (confirm('¿Seguro que deseas marcar este equipo como ENTREGADO? Se iniciará la garantía.')) {
@@ -157,6 +191,15 @@ const App = {
             evidenceViewerNext.addEventListener('click', () => this.showNextEvidencePhoto());
         }
 
+        const saleCancelModal = document.getElementById('sale-cancel-modal');
+        if (saleCancelModal) {
+            saleCancelModal.addEventListener('click', (event) => {
+                if (event.target === saleCancelModal || event.target.hasAttribute('data-close-sale-cancel-modal')) {
+                    this.hideSaleCancelPanel();
+                }
+            });
+        }
+
         if (evidenceViewerStage) {
             evidenceViewerStage.addEventListener('touchstart', (event) => {
                 const touch = event.changedTouches?.[0];
@@ -192,6 +235,14 @@ const App = {
             } else if (event.key === 'ArrowRight') {
                 event.preventDefault();
                 this.showNextEvidencePhoto();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (!this.isSaleCancelModalOpen()) return;
+
+            if (event.key === 'Escape') {
+                this.hideSaleCancelPanel();
             }
         });
 
@@ -291,6 +342,12 @@ const App = {
             title = document.getElementById('form-order-id').value ? 'Editar Orden' : 'Nueva Orden';
         } else if (viewId === 'order-detail') {
             title = 'Detalle de Orden';
+        } else if (viewId === 'sales') {
+            title = 'Ventas';
+        } else if (viewId === 'sale-form') {
+            title = 'Nueva venta';
+        } else if (viewId === 'sale-detail') {
+            title = 'Detalle de venta';
         }
         document.getElementById('page-title').textContent = title;
 
@@ -300,6 +357,8 @@ const App = {
 
         if (viewId === 'dashboard') {
             this.loadOrders().catch(() => {});
+        } else if (viewId === 'sales') {
+            this.loadSales().catch(() => {});
         }
     },
 
@@ -379,8 +438,333 @@ const App = {
         return date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
     },
 
+    formatMoney(value) {
+        const amount = Number(value) || 0;
+        return amount.toLocaleString('es-MX', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    },
+
     getDashboardDate(order) {
         return order?.delivered_at || order?.received_at || order?.created_at || null;
+    },
+
+    getSaleSubtotal() {
+        return this.saleCart.reduce((sum, item) => sum + item.line_total, 0);
+    },
+
+    getSaleDiscount() {
+        const discount = parseFloat(document.getElementById('sale-discount')?.value) || 0;
+        return Math.max(discount, 0);
+    },
+
+    getSaleTotal() {
+        return Math.max(this.getSaleSubtotal() - this.getSaleDiscount(), 0);
+    },
+
+    resetSaleForm() {
+        this.currentSale = null;
+        this.saleCart = [];
+        document.getElementById('sale-item-description').value = '';
+        document.getElementById('sale-item-quantity').value = '1';
+        document.getElementById('sale-item-price').value = '0';
+        document.getElementById('sale-customer-name').value = '';
+        document.getElementById('sale-customer-phone').value = '';
+        document.getElementById('sale-note').value = '';
+        document.getElementById('sale-payment-method').value = 'Efectivo';
+        document.getElementById('sale-cash-received').value = '0';
+        document.getElementById('sale-discount').value = '0';
+        this.updateSalePaymentFields();
+        this.renderSaleCart();
+    },
+
+    updateSalePaymentFields() {
+        const method = document.getElementById('sale-payment-method').value;
+        const cashGroup = document.getElementById('sale-cash-received-group');
+        const changeRow = document.getElementById('sale-change-row');
+        const isCash = method === 'Efectivo';
+
+        if (cashGroup) cashGroup.hidden = !isCash;
+        if (changeRow) changeRow.hidden = !isCash;
+        this.renderSaleCart();
+    },
+
+    addSaleCartItem() {
+        const descriptionInput = document.getElementById('sale-item-description');
+        const quantityInput = document.getElementById('sale-item-quantity');
+        const priceInput = document.getElementById('sale-item-price');
+        const description = descriptionInput.value.trim();
+        const quantity = parseFloat(quantityInput.value);
+        const unitPrice = parseFloat(priceInput.value);
+
+        if (!description) {
+            alert('Captura la descripción del producto o servicio.');
+            return;
+        }
+        if (!Number.isFinite(quantity) || quantity <= 0) {
+            alert('Captura una cantidad válida.');
+            return;
+        }
+        if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+            alert('Captura un precio unitario válido.');
+            return;
+        }
+
+        this.saleCart.push({
+            description,
+            quantity,
+            unit_price: unitPrice,
+            line_total: quantity * unitPrice
+        });
+
+        descriptionInput.value = '';
+        quantityInput.value = '1';
+        priceInput.value = '0';
+        descriptionInput.focus();
+        this.renderSaleCart();
+    },
+
+    removeSaleCartItem(index) {
+        this.saleCart.splice(index, 1);
+        this.renderSaleCart();
+    },
+
+    renderSaleCart() {
+        const list = document.getElementById('sale-cart-list');
+        const subtotal = this.getSaleSubtotal();
+        const discount = this.getSaleDiscount();
+        const total = this.getSaleTotal();
+        const cashReceived = parseFloat(document.getElementById('sale-cash-received')?.value) || 0;
+        const change = Math.max(cashReceived - total, 0);
+
+        document.getElementById('sale-subtotal').textContent = this.formatMoney(subtotal);
+        document.getElementById('sale-discount-display').textContent = this.formatMoney(discount);
+        document.getElementById('sale-total').textContent = this.formatMoney(total);
+        document.getElementById('sale-change').textContent = this.formatMoney(change);
+
+        if (!list) return;
+        list.innerHTML = '';
+
+        if (!this.saleCart.length) {
+            const empty = document.createElement('p');
+            empty.className = 'payments-empty';
+            empty.textContent = 'Agrega conceptos para iniciar la venta.';
+            list.appendChild(empty);
+            return;
+        }
+
+        this.saleCart.forEach((item, index) => {
+            const row = document.createElement('div');
+            row.className = 'sale-cart-row';
+            row.innerHTML = `
+                <div>
+                    <strong>${item.description}</strong>
+                    <span>${item.quantity} x $${this.formatMoney(item.unit_price)}</span>
+                </div>
+                <strong>$${this.formatMoney(item.line_total)}</strong>
+                <button type="button" class="btn btn-sm btn-danger" aria-label="Eliminar concepto"><i class="fa-solid fa-trash"></i></button>
+            `;
+            row.querySelector('button').addEventListener('click', () => this.removeSaleCartItem(index));
+            list.appendChild(row);
+        });
+    },
+
+    async loadSales() {
+        const search = document.getElementById('sales-search-input')?.value || '';
+        const status = document.getElementById('sales-status-filter')?.value || '';
+        const sales = await window.api.sales.list({ search, status });
+        const tbody = document.getElementById('sales-tbody');
+        if (!tbody) return;
+
+        const fragment = document.createDocumentFragment();
+        tbody.innerHTML = '';
+
+        if (!sales.length) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = '<td colspan="7">No hay ventas registradas.</td>';
+            tbody.appendChild(tr);
+            return;
+        }
+
+        sales.forEach(sale => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${sale.folio}</strong></td>
+                <td>${this.formatDateTimeShort(sale.created_at)}</td>
+                <td>${sale.customer_name || 'Público general'}</td>
+                <td>$${this.formatMoney(sale.total)}</td>
+                <td>${sale.payment_method}</td>
+                <td><span class="badge ${sale.status === 'Cancelada' ? 'status-cancelado' : 'status-entregado'}">${sale.status}</span></td>
+                <td>
+                    <button class="btn btn-sm btn-secondary" data-sale-id="${sale.id}"><i class="fa-solid fa-eye"></i></button>
+                </td>
+            `;
+            tr.querySelector('button').addEventListener('click', () => this.loadSaleDetail(sale.id));
+            fragment.appendChild(tr);
+        });
+
+        tbody.appendChild(fragment);
+    },
+
+    async completeSale() {
+        if (!this.saleCart.length) {
+            alert('Agrega al menos un concepto a la venta.');
+            return;
+        }
+
+        const subtotal = this.getSaleSubtotal();
+        const discount = this.getSaleDiscount();
+        const total = this.getSaleTotal();
+        const paymentMethod = document.getElementById('sale-payment-method').value;
+        const cashReceived = parseFloat(document.getElementById('sale-cash-received').value);
+
+        if (discount > subtotal) {
+            alert('El descuento no puede ser mayor al subtotal.');
+            return;
+        }
+        if (paymentMethod === 'Efectivo' && (!Number.isFinite(cashReceived) || cashReceived < total)) {
+            alert('El monto recibido debe cubrir el total de la venta.');
+            return;
+        }
+
+        try {
+            const sale = await window.api.sales.create({
+                customer_name: document.getElementById('sale-customer-name').value,
+                customer_phone: document.getElementById('sale-customer-phone').value,
+                note: document.getElementById('sale-note').value,
+                payment_method: paymentMethod,
+                cash_received: paymentMethod === 'Efectivo' ? cashReceived : null,
+                discount,
+                items: this.saleCart
+            });
+            this.saleCart = [];
+            await this.loadSaleDetail(sale.id);
+        } catch (e) {
+            alert('No se pudo finalizar la venta: ' + e.message);
+        }
+    },
+
+    async loadSaleDetail(id) {
+        this.currentSale = await window.api.sales.get(id);
+        if (!this.currentSale) {
+            alert('No se encontró la venta.');
+            return;
+        }
+
+        this.renderSaleDetail();
+        this.showView('sale-detail');
+    },
+
+    renderSaleDetail() {
+        const sale = this.currentSale;
+        if (!sale) return;
+
+        document.getElementById('sale-detail-folio').textContent = `Venta ${sale.folio}`;
+        const statusEl = document.getElementById('sale-detail-status');
+        statusEl.textContent = sale.status;
+        statusEl.className = `badge ${sale.status === 'Cancelada' ? 'status-cancelado' : 'status-entregado'}`;
+        document.getElementById('sale-detail-date').textContent = this.formatDateTimeShort(sale.created_at);
+        document.getElementById('sale-detail-customer').textContent = sale.customer_name || 'Público general';
+        document.getElementById('sale-detail-phone').textContent = sale.customer_phone || '--';
+        document.getElementById('sale-detail-payment').textContent = sale.payment_method;
+        document.getElementById('sale-detail-note').textContent = sale.note || '--';
+        document.getElementById('sale-detail-subtotal').textContent = this.formatMoney(sale.subtotal);
+        document.getElementById('sale-detail-discount').textContent = this.formatMoney(sale.discount);
+        document.getElementById('sale-detail-total').textContent = this.formatMoney(sale.total);
+        document.getElementById('sale-detail-received').textContent = sale.cash_received == null ? '--' : this.formatMoney(sale.cash_received);
+        document.getElementById('sale-detail-change').textContent = sale.change_amount == null ? '--' : this.formatMoney(sale.change_amount);
+
+        const cancelLine = document.getElementById('sale-cancel-reason-line');
+        cancelLine.hidden = sale.status !== 'Cancelada';
+        document.getElementById('sale-detail-cancel-reason').textContent = sale.cancellation_reason || '--';
+        document.getElementById('btn-cancel-sale').disabled = sale.status === 'Cancelada';
+        document.getElementById('btn-sale-whatsapp').disabled = !String(sale.customer_phone || '').trim();
+        if (sale.status === 'Cancelada') {
+            this.hideSaleCancelPanel();
+        }
+
+        const tbody = document.getElementById('sale-detail-items');
+        tbody.innerHTML = '';
+        sale.items.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${item.description}</td>
+                <td>${item.quantity}</td>
+                <td>$${this.formatMoney(item.unit_price)}</td>
+                <td>$${this.formatMoney(item.line_total)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    },
+
+    async generateSaleTicket() {
+        if (!this.currentSale) return;
+        try {
+            await window.api.sales.generateTicket(this.currentSale);
+        } catch (e) {
+            alert('No se pudo generar el ticket: ' + e.message);
+        }
+    },
+
+    async openSaleWhatsApp() {
+        if (!this.currentSale) return;
+        try {
+            await window.api.sales.openWhatsApp(this.currentSale);
+        } catch (e) {
+            alert('No se pudo abrir WhatsApp: ' + e.message);
+        }
+    },
+
+    async cancelCurrentSale() {
+        if (!this.currentSale) return;
+        if (this.currentSale.status === 'Cancelada') return;
+        this.showSaleCancelPanel();
+    },
+
+    isSaleCancelModalOpen() {
+        const modal = document.getElementById('sale-cancel-modal');
+        return Boolean(modal && !modal.hidden);
+    },
+
+    showSaleCancelPanel() {
+        const panel = document.getElementById('sale-cancel-modal');
+        const input = document.getElementById('sale-cancel-reason-input');
+        if (!panel || !input) return;
+
+        panel.hidden = false;
+        requestAnimationFrame(() => {
+            input.focus();
+            input.select();
+        });
+    },
+
+    hideSaleCancelPanel() {
+        const panel = document.getElementById('sale-cancel-modal');
+        const input = document.getElementById('sale-cancel-reason-input');
+        if (!panel || !input) return;
+
+        panel.hidden = true;
+        input.value = '';
+        input.blur();
+    },
+
+    async confirmCancelCurrentSale() {
+        if (!this.currentSale) return;
+        const input = document.getElementById('sale-cancel-reason-input');
+        const reason = input?.value?.trim();
+        if (!reason) {
+            alert('La cancelación requiere motivo.');
+            return;
+        }
+
+        try {
+            this.currentSale = await window.api.sales.cancel(this.currentSale.id, reason);
+            this.renderSaleDetail();
+            this.hideSaleCancelPanel();
+        } catch (e) {
+            alert('No se pudo cancelar la venta: ' + e.message);
+        }
     },
 
     renderOrderLifecycleActions(order) {
@@ -471,6 +855,7 @@ const App = {
         try {
             this.clearEvidencePolling();
             this.currentOrder = await window.api.orders.get(id);
+            this.currentPayments = await window.api.orders.listPayments(id);
             this.currentCaptureSessionId = null;
             this.currentCaptureUrl = null;
             this.currentQrDataUrl = null;
@@ -486,9 +871,9 @@ const App = {
             document.getElementById('d-phone').textContent = order.customer_phone;
             document.getElementById('d-device').textContent = `${order.device_brand} ${order.device_model} (${order.device_type})`;
             document.getElementById('d-issue').textContent = order.reported_issue;
-            document.getElementById('d-total').textContent = order.total_cost;
-            document.getElementById('d-advance').textContent = order.advance_payment ?? '--';
-            document.getElementById('d-balance').textContent = order.remaining_balance;
+            document.getElementById('d-total').textContent = this.formatMoney(order.total_cost);
+            document.getElementById('d-advance').textContent = this.formatMoney(order.advance_payment);
+            document.getElementById('d-balance').textContent = this.formatMoney(order.remaining_balance);
             document.getElementById('d-created-at').textContent = this.formatDateTimeShort(order.created_at);
             document.getElementById('d-delivered-at').value = this.toDatetimeLocalValue(order.delivered_at);
             document.getElementById('d-warranty-until').value = this.toDatetimeLocalValue(order.warranty_until);
@@ -505,6 +890,7 @@ const App = {
 
             this.showView('order-detail');
             this.renderWarrantyRefreshState(order);
+            this.renderPayments();
             try {
                 await this.refreshEvidenceInfo(false);
             } catch (e) {
@@ -546,6 +932,215 @@ const App = {
             await this.loadOrderDetail(this.currentOrder.id);
         } catch (e) {
             alert('No se pudieron guardar las fechas: ' + e.message);
+        }
+    },
+
+    getCurrentBalance() {
+        return Math.max(Number(this.currentOrder?.remaining_balance) || 0, 0);
+    },
+
+    renderPayments() {
+        const statusNote = document.getElementById('payment-status-note');
+        const payOffButton = document.getElementById('btn-pay-off');
+        const amountInput = document.getElementById('payment-amount');
+        const paymentsList = document.getElementById('payments-list');
+        const balance = this.getCurrentBalance();
+
+        if (statusNote) {
+            statusNote.textContent = balance > 0
+                ? `Saldo pendiente: $${this.formatMoney(balance)}`
+                : 'Orden pagada';
+            statusNote.className = balance > 0 ? 'payment-status-note' : 'payment-status-note is-paid';
+        }
+
+        if (payOffButton) {
+            payOffButton.disabled = balance <= 0;
+        }
+
+        if (amountInput) {
+            amountInput.max = balance > 0 ? String(balance) : '';
+            amountInput.disabled = balance <= 0;
+        }
+
+        if (!paymentsList) return;
+        paymentsList.innerHTML = '';
+
+        if (!this.currentPayments.length) {
+            const empty = document.createElement('p');
+            empty.className = 'payments-empty';
+            empty.textContent = 'Aún no hay abonos registrados.';
+            paymentsList.appendChild(empty);
+            return;
+        }
+
+        this.currentPayments.forEach(payment => {
+            const row = document.createElement('div');
+            row.className = 'payment-row';
+            this.renderPaymentRow(row, payment);
+            paymentsList.appendChild(row);
+        });
+    },
+
+    renderPaymentRow(row, payment) {
+        row.className = 'payment-row';
+        row.innerHTML = '';
+
+        const meta = document.createElement('div');
+        const amount = document.createElement('strong');
+        const note = document.createElement('span');
+        const date = document.createElement('small');
+        const actions = document.createElement('div');
+        const editButton = document.createElement('button');
+
+        actions.className = 'payment-row-actions';
+        editButton.type = 'button';
+        editButton.className = 'btn btn-sm btn-secondary';
+        editButton.innerHTML = '<i class="fa-solid fa-pen"></i> Editar';
+        editButton.addEventListener('click', () => this.renderPaymentEditor(row, payment));
+
+        amount.textContent = `$${this.formatMoney(payment.amount)}`;
+        note.textContent = payment.note || 'Abono';
+        date.textContent = this.formatDateTimeShort(payment.created_at);
+
+        meta.appendChild(note);
+        meta.appendChild(date);
+        actions.appendChild(amount);
+        actions.appendChild(editButton);
+        row.appendChild(meta);
+        row.appendChild(actions);
+    },
+
+    renderPaymentEditor(row, payment) {
+        row.className = 'payment-row payment-row-editing';
+        row.innerHTML = '';
+
+        const balance = this.getCurrentBalance();
+        const maxAmount = balance + (Number(payment.amount) || 0);
+
+        const amountGroup = document.createElement('div');
+        const noteGroup = document.createElement('div');
+        const actions = document.createElement('div');
+        const amountLabel = document.createElement('label');
+        const noteLabel = document.createElement('label');
+        const amountInput = document.createElement('input');
+        const noteInput = document.createElement('input');
+        const saveButton = document.createElement('button');
+        const cancelButton = document.createElement('button');
+
+        amountGroup.className = 'payment-edit-field';
+        noteGroup.className = 'payment-edit-field';
+        actions.className = 'payment-edit-actions';
+
+        amountLabel.textContent = 'Monto';
+        amountInput.type = 'number';
+        amountInput.step = '0.01';
+        amountInput.min = '0.01';
+        amountInput.max = String(maxAmount);
+        amountInput.value = Number(payment.amount || 0).toFixed(2);
+
+        noteLabel.textContent = 'Nota';
+        noteInput.type = 'text';
+        noteInput.value = payment.note || '';
+
+        saveButton.type = 'button';
+        saveButton.className = 'btn btn-sm btn-primary';
+        saveButton.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar';
+        saveButton.addEventListener('click', () => this.savePaymentEdit(payment.id, row));
+
+        cancelButton.type = 'button';
+        cancelButton.className = 'btn btn-sm btn-secondary';
+        cancelButton.textContent = 'Cancelar';
+        cancelButton.addEventListener('click', () => this.renderPaymentRow(row, payment));
+
+        amountGroup.appendChild(amountLabel);
+        amountGroup.appendChild(amountInput);
+        noteGroup.appendChild(noteLabel);
+        noteGroup.appendChild(noteInput);
+        actions.appendChild(saveButton);
+        actions.appendChild(cancelButton);
+
+        row.appendChild(amountGroup);
+        row.appendChild(noteGroup);
+        row.appendChild(actions);
+        amountInput.focus();
+        amountInput.select();
+    },
+
+    async savePaymentEdit(paymentId, row) {
+        if (!this.currentOrder) return;
+
+        const amountInput = row.querySelector('input[type="number"]');
+        const noteInput = row.querySelector('input[type="text"]');
+        const amount = parseFloat(amountInput.value);
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+            alert('Ingresa un monto de abono válido.');
+            return;
+        }
+
+        try {
+            await window.api.orders.updatePayment(this.currentOrder.id, paymentId, {
+                amount,
+                note: noteInput.value
+            });
+            await this.refreshCurrentOrderPayments();
+        } catch (e) {
+            alert('No se pudo editar el abono: ' + e.message);
+        }
+    },
+
+    async refreshCurrentOrderPayments() {
+        if (!this.currentOrder) return;
+
+        this.currentOrder = await window.api.orders.get(this.currentOrder.id);
+        this.currentPayments = await window.api.orders.listPayments(this.currentOrder.id);
+
+        document.getElementById('d-total').textContent = this.formatMoney(this.currentOrder.total_cost);
+        document.getElementById('d-advance').textContent = this.formatMoney(this.currentOrder.advance_payment);
+        document.getElementById('d-balance').textContent = this.formatMoney(this.currentOrder.remaining_balance);
+        this.renderPayments();
+        await this.loadOrders().catch(() => {});
+    },
+
+    async addPayment() {
+        if (!this.currentOrder) return;
+
+        const amountInput = document.getElementById('payment-amount');
+        const noteInput = document.getElementById('payment-note');
+        const amount = parseFloat(amountInput.value);
+
+        if (!Number.isFinite(amount) || amount <= 0) {
+            alert('Ingresa un monto de abono válido.');
+            return;
+        }
+
+        try {
+            await window.api.orders.addPayment(this.currentOrder.id, {
+                amount,
+                note: noteInput.value
+            });
+            amountInput.value = '';
+            noteInput.value = '';
+            await this.refreshCurrentOrderPayments();
+        } catch (e) {
+            alert('No se pudo registrar el abono: ' + e.message);
+        }
+    },
+
+    async payOffOrder() {
+        if (!this.currentOrder) return;
+
+        const balance = this.getCurrentBalance();
+        if (balance <= 0) return;
+        if (!confirm(`¿Registrar pago final por $${this.formatMoney(balance)}?`)) return;
+
+        try {
+            await window.api.orders.payOff(this.currentOrder.id);
+            document.getElementById('payment-amount').value = '';
+            document.getElementById('payment-note').value = '';
+            await this.refreshCurrentOrderPayments();
+        } catch (e) {
+            alert('No se pudo liquidar la orden: ' + e.message);
         }
     },
 

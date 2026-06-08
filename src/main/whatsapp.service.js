@@ -26,6 +26,23 @@ function generateWhatsAppLink(order, type = "received") {
   return `https://wa.me/${phone}?text=${encodedText}`;
 }
 
+function generateSaleWhatsAppLink(sale) {
+  let phone = sale.customer_phone || "";
+  phone = phone.replace(/\D/g, "");
+
+  if (phone.length === 10) {
+    phone = "52" + phone;
+  }
+
+  if (!phone) return null;
+
+  const name = sale.customer_name || "Cliente";
+  const text = `Hola, ${name}. Gracias por tu compra en ReparaCell Cabada.\n\nFolio: ${sale.folio}\nTotal: $${sale.total || 0}\nMétodo de pago: ${sale.payment_method}\n\nConserva este folio para cualquier aclaración.`;
+
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
 module.exports = {
   generateWhatsAppLink,
+  generateSaleWhatsAppLink,
 };

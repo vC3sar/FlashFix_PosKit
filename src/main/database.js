@@ -124,6 +124,51 @@ function createTables() {
         )
     `);
 
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS order_payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            order_id INTEGER NOT NULL,
+            amount REAL NOT NULL,
+            note TEXT,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+        )
+    `);
+
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS sales (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            folio TEXT UNIQUE NOT NULL,
+            customer_name TEXT,
+            customer_phone TEXT,
+            note TEXT,
+            subtotal REAL NOT NULL DEFAULT 0,
+            discount REAL NOT NULL DEFAULT 0,
+            total REAL NOT NULL DEFAULT 0,
+            payment_method TEXT NOT NULL,
+            cash_received REAL,
+            change_amount REAL,
+            status TEXT NOT NULL DEFAULT 'Completada',
+            cancellation_reason TEXT,
+            cancelled_at TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+    `);
+
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS sale_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sale_id INTEGER NOT NULL,
+            description TEXT NOT NULL,
+            quantity REAL NOT NULL,
+            unit_price REAL NOT NULL,
+            line_total REAL NOT NULL,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE
+        )
+    `);
+
     ensureColumn('evidence_photos', 'session_id', 'INTEGER');
     ensureColumn('evidence_photos', 'photo_type', 'TEXT');
     ensureColumn('evidence_photos', 'mime_type', 'TEXT');
@@ -139,6 +184,22 @@ function createTables() {
     db.exec(`CREATE INDEX IF NOT EXISTS idx_evidence_sessions_order_active ON evidence_sessions(order_id, is_active)`);
     db.exec(`CREATE INDEX IF NOT EXISTS idx_evidence_sessions_token_hash ON evidence_sessions(token_hash)`);
     db.exec(`CREATE INDEX IF NOT EXISTS idx_evidence_photos_order_session ON evidence_photos(order_id, session_id)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_order_payments_order_created ON order_payments(order_id, created_at)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_sales_folio ON sales(folio)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_sales_created_at ON sales(created_at)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_sale_items_sale ON sale_items(sale_id)`);
+
+    db.exec(`
+        INSERT INTO order_payments (order_id, amount, note, created_at)
+        SELECT id, advance_payment, 'Anticipo inicial', COALESCE(created_at, datetime('now'))
+        FROM orders
+        WHERE advance_payment > 0
+          AND NOT EXISTS (
+              SELECT 1
+              FROM order_payments
+              WHERE order_payments.order_id = orders.id
+          )
+    `);
 }
 
 function ensureColumn(tableName, columnName, columnDefinition) {

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
     <div class="app-container">
         <!-- Sidebar Navigation -->
@@ -19,7 +21,8 @@
                     <i class="fa-solid fa-wrench"></i>
                     <h2>ReparaCell</h2>
                 </div>
-                <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-label="Contraer menú" title="Contraer menú">
+                <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-label="Contraer menú"
+                    title="Contraer menú">
                     <i class="fa-solid fa-angles-left"></i>
                 </button>
             </div>
@@ -27,6 +30,10 @@
                 <a href="#" class="nav-item active" data-view="dashboard">
                     <i class="fa-solid fa-chart-pie"></i>
                     <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-view="sales">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>Ventas</span>
                 </a>
                 <a href="#" class="nav-item" data-view="order-form">
                     <i class="fa-solid fa-plus-circle"></i>
@@ -48,7 +55,8 @@
                 <!-- VISTA: Dashboard (Lista) -->
                 <div id="view-dashboard" class="view active">
                     <div class="search-bar-container">
-                        <input type="text" id="search-input" placeholder="Buscar por Folio, Nombre, Teléfono o IMEI..." class="search-input">
+                        <input type="text" id="search-input" placeholder="Buscar por Folio, Nombre, Teléfono o IMEI..."
+                            class="search-input">
                         <select id="lifecycle-filter" class="select-input">
                             <option value="active">Activas</option>
                             <option value="archived">Archivadas</option>
@@ -65,9 +73,10 @@
                             <option value="En garantía">En garantía</option>
                             <option value="Cancelado">Cancelado</option>
                         </select>
-                        <button id="btn-search" class="btn btn-primary"><i class="fa-solid fa-search"></i> Buscar</button>
+                        <button id="btn-search" class="btn btn-primary"><i class="fa-solid fa-search"></i>
+                            Buscar</button>
                     </div>
-                    
+
                     <div class="table-container">
                         <table class="data-table">
                             <thead>
@@ -88,11 +97,233 @@
                     </div>
                 </div>
 
+                <!-- VISTA: Ventas -->
+                <div id="view-sales" class="view">
+                    <div class="sales-toolbar">
+                        <div class="search-bar-container sales-searchbar">
+                            <div class="sales-search-field">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="sales-search-input"
+                                    placeholder="Buscar por folio, cliente, teléfono, método o estado..."
+                                    class="search-input">
+                            </div>
+                            <select id="sales-status-filter" class="select-input">
+                                <option value="">Todos los estados</option>
+                                <option value="Completada">Completadas</option>
+                                <option value="Cancelada">Canceladas</option>
+                            </select>
+                            <button id="btn-sales-search" class="btn btn-secondary"><i class="fa-solid fa-search"></i> Buscar</button>
+                        </div>
+                        <button id="btn-new-sale" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Nueva venta</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Fecha</th>
+                                    <th>Cliente</th>
+                                    <th>Total</th>
+                                    <th>Método</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- VISTA: Nueva venta -->
+                <div id="view-sale-form" class="view">
+                    <div class="detail-header">
+                        <div>
+                            <h2 class="sale-register-title"><i class="fa-solid fa-cash-register"></i> Caja</h2>
+                            <span class="badge sale-register-badge"><i class="fa-solid fa-arrow-trend-up"></i> Entradas</span>
+                        </div>
+                        <div class="detail-actions">
+                            <button type="button" class="btn btn-secondary" id="btn-cancel-sale-form"><i
+                                    class="fa-solid fa-arrow-left"></i> Volver</button>
+                            <button type="button" class="btn btn-success" id="btn-complete-sale"><i
+                                    class="fa-solid fa-check"></i> Finalizar venta</button>
+                        </div>
+                    </div>
+
+                    <div class="sale-layout">
+                        <div class="detail-card sale-entry-card">
+                            <h3>Agregar concepto</h3>
+                            <div class="sale-item-form">
+                                <div class="form-group sale-description-field">
+                                    <label>Descripción del producto o servicio</label>
+                                    <input type="text" id="sale-item-description"
+                                        placeholder="Ej. Cargador, mica, servicio express">
+                                </div>
+                                <div class="form-group">
+                                    <label>Cantidad</label>
+                                    <input type="number" step="0.001" min="0.001" id="sale-item-quantity" value="1">
+                                </div>
+                                <div class="form-group">
+                                    <label>Precio unitario</label>
+                                    <input type="number" step="0.01" min="0" id="sale-item-price" value="0">
+                                </div>
+                                <button type="button" class="btn btn-primary" id="btn-add-sale-item"><i
+                                        class="fa-solid fa-plus"></i> Agregar al carrito</button>
+                            </div>
+
+                            <div class="sale-cart-list" id="sale-cart-list"></div>
+                        </div>
+
+                        <div class="detail-card sale-summary-card">
+                            <div class="sale-summary-header">
+                                <div>
+                                    <h3>Cobro</h3>
+                                    <p>Revisa el total antes de finalizar la venta.</p>
+                                </div>
+                            </div>
+
+                            <div class="sale-totals sale-totals-primary">
+                                <div><span>Subtotal</span><strong>$<span id="sale-subtotal">0.00</span></strong></div>
+                                <div><span>Descuento</span><strong>$<span
+                                            id="sale-discount-display">0.00</span></strong></div>
+                                <div><span>Total</span><strong>$<span id="sale-total">0.00</span></strong></div>
+                                <div id="sale-change-row"><span>Cambio</span><strong>$<span
+                                            id="sale-change">0.00</span></strong></div>
+                            </div>
+
+                            <div class="sale-summary-section">
+                                <h4>Pago</h4>
+                                <div class="sale-payment-grid">
+                                    <div class="form-group">
+                                        <label>Método de pago</label>
+                                        <select id="sale-payment-method" class="select-input">
+                                            <option value="Efectivo">Efectivo</option>
+                                            <option value="Transferencia">Transferencia</option>
+                                            <option value="Tarjeta">Tarjeta</option>
+                                            <option value="Mixto">Mixto</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" id="sale-cash-received-group">
+                                        <label>Monto recibido</label>
+                                        <input type="number" step="0.01" min="0" id="sale-cash-received" value="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Descuento</label>
+                                        <input type="number" step="0.01" min="0" id="sale-discount" value="0">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sale-summary-section">
+                                <h4>Cliente</h4>
+                                <div class="sale-customer-grid">
+                                    <div class="form-group">
+                                        <label>Cliente</label>
+                                        <input type="text" id="sale-customer-name" placeholder="Público general">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Teléfono</label>
+                                        <input type="text" id="sale-customer-phone" placeholder="Opcional">
+                                    </div>
+                                    <div class="form-group sale-note-field">
+                                        <label>Nota</label>
+                                        <textarea id="sale-note" rows="2" placeholder="Opcional"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VISTA: Detalle de venta -->
+                <div id="view-sale-detail" class="view">
+                    <div class="detail-header">
+                        <div>
+                            <h2 id="sale-detail-folio">Venta ---</h2>
+                            <span id="sale-detail-status" class="badge">---</span>
+                        </div>
+                        <div class="detail-actions">
+                            <button type="button" class="btn btn-secondary" id="btn-back-sales"><i
+                                    class="fa-solid fa-arrow-left"></i> Ventas</button>
+                            <button type="button" class="btn btn-pdf" id="btn-sale-ticket"><i
+                                    class="fa-solid fa-file-pdf"></i> Ticket/PDF</button>
+                            <button type="button" class="btn btn-wa" id="btn-sale-whatsapp"><i
+                                    class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+                            <button type="button" class="btn btn-danger" id="btn-cancel-sale"><i
+                                    class="fa-solid fa-ban"></i> Cancelar venta</button>
+                        </div>
+                    </div>
+
+                    <div class="detail-grid">
+                        <div class="detail-column detail-column-left">
+                            <div class="detail-card">
+                                <h3>Datos generales</h3>
+                                <div class="detail-summary-grid">
+                                    <div class="detail-summary-item">
+                                        <span class="detail-summary-label">Fecha</span>
+                                        <strong id="sale-detail-date">--</strong>
+                                    </div>
+                                    <div class="detail-summary-item">
+                                        <span class="detail-summary-label">Cliente</span>
+                                        <strong id="sale-detail-customer">--</strong>
+                                    </div>
+                                    <div class="detail-summary-item">
+                                        <span class="detail-summary-label">Teléfono</span>
+                                        <strong id="sale-detail-phone">--</strong>
+                                    </div>
+                                    <div class="detail-summary-item">
+                                        <span class="detail-summary-label">Método de pago</span>
+                                        <strong id="sale-detail-payment">--</strong>
+                                    </div>
+                                </div>
+                                <p class="date-meta"><strong>Nota:</strong> <span id="sale-detail-note">--</span></p>
+                                <p class="date-meta" id="sale-cancel-reason-line" hidden><strong>Motivo de
+                                        cancelación:</strong> <span id="sale-detail-cancel-reason">--</span></p>
+                            </div>
+                        </div>
+
+                        <div class="detail-column detail-column-right">
+                            <div class="detail-card">
+                                <h3>Resumen de cobro</h3>
+                                <div class="sale-totals">
+                                    <div><span>Subtotal</span><strong>$<span
+                                                id="sale-detail-subtotal">0.00</span></strong></div>
+                                    <div><span>Descuento</span><strong>$<span
+                                                id="sale-detail-discount">0.00</span></strong></div>
+                                    <div><span>Total</span><strong>$<span id="sale-detail-total">0.00</span></strong>
+                                    </div>
+                                    <div><span>Recibido</span><strong>$<span
+                                                id="sale-detail-received">0.00</span></strong></div>
+                                    <div><span>Cambio</span><strong>$<span id="sale-detail-change">0.00</span></strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-card sale-detail-items-card">
+                            <h3>Conceptos vendidos</h3>
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Descripción</th>
+                                            <th>Cantidad</th>
+                                            <th>Precio unitario</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sale-detail-items"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- VISTA: Formulario Nueva/Editar Orden -->
                 <div id="view-order-form" class="view">
                     <form id="order-form" class="modern-form">
                         <input type="hidden" id="form-order-id">
-                        
+
                         <div class="form-grid">
                             <!-- Sección: Cliente -->
                             <div class="form-section">
@@ -171,8 +402,10 @@
                         </div>
 
                         <div class="form-actions">
-                            <button type="button" class="btn btn-secondary" onclick="app.showView('dashboard')">Cancelar</button>
-                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Guardar Orden</button>
+                            <button type="button" class="btn btn-secondary"
+                                onclick="app.showView('dashboard')">Cancelar</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Guardar
+                                Orden</button>
                         </div>
                     </form>
                 </div>
@@ -185,10 +418,14 @@
                             <span id="d-status-badge" class="badge">---</span>
                         </div>
                         <div class="detail-actions">
-                            <button class="btn btn-icon btn-pdf" id="btn-d-pdf" title="Generar PDF"><i class="fa-solid fa-file-pdf"></i></button>
-                            <button class="btn btn-wa detail-action-pill" id="btn-d-wa-received" title="WA: Registrado"><i class="fa-brands fa-whatsapp"></i> Ingreso</button>
-                            <button class="btn btn-wa detail-action-pill" id="btn-d-wa-ready" title="WA: Listo"><i class="fa-brands fa-whatsapp"></i> Listo</button>
-                            <button class="btn btn-primary" id="btn-d-edit"><i class="fa-solid fa-pen"></i> Editar</button>
+                            <button class="btn btn-icon btn-pdf" id="btn-d-pdf" title="Generar PDF"><i
+                                    class="fa-solid fa-file-pdf"></i></button>
+                            <button class="btn btn-wa detail-action-pill" id="btn-d-wa-received"
+                                title="WA: Registrado"><i class="fa-brands fa-whatsapp"></i> Ingreso</button>
+                            <button class="btn btn-wa detail-action-pill" id="btn-d-wa-ready" title="WA: Listo"><i
+                                    class="fa-brands fa-whatsapp"></i> Listo</button>
+                            <button class="btn btn-primary" id="btn-d-edit"><i class="fa-solid fa-pen"></i>
+                                Editar</button>
                         </div>
                     </div>
 
@@ -234,6 +471,33 @@
                                 </div>
                             </div>
 
+                            <div class="detail-card payments-card">
+                                <div class="payments-header">
+                                    <div>
+                                        <h3>Pagos</h3>
+                                        <p id="payment-status-note">Saldo pendiente: $0</p>
+                                    </div>
+                                    <button class="btn btn-success" id="btn-pay-off" type="button">
+                                        <i class="fa-solid fa-circle-check"></i> Liquidar
+                                    </button>
+                                </div>
+                                <div class="payment-form">
+                                    <div class="form-group">
+                                        <label>Monto del abono</label>
+                                        <input type="number" step="0.01" min="0.01" id="payment-amount"
+                                            class="date-input" placeholder="0.00">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Nota</label>
+                                        <input type="text" id="payment-note" class="date-input" placeholder="Opcional">
+                                    </div>
+                                    <button class="btn btn-primary" id="btn-add-payment" type="button">
+                                        <i class="fa-solid fa-plus"></i> Agregar abono
+                                    </button>
+                                </div>
+                                <div class="payments-list" id="payments-list"></div>
+                            </div>
+
                             <div class="detail-card status-card">
                                 <h3>Estado</h3>
                                 <div class="status-updater">
@@ -248,11 +512,13 @@
                                             <option value="En garantía">En garantía</option>
                                             <option value="Cancelado">Cancelado</option>
                                         </select>
-                                        <button class="btn btn-sm btn-success" id="btn-d-update-status">Actualizar</button>
+                                        <button class="btn btn-sm btn-success"
+                                            id="btn-d-update-status">Actualizar</button>
                                     </div>
                                 </div>
                                 <hr class="detail-separator">
-                                <button class="btn btn-block btn-primary detail-deliver-button" id="btn-d-deliver" type="button">
+                                <button class="btn btn-block btn-primary detail-deliver-button" id="btn-d-deliver"
+                                    type="button">
                                     <i class="fa-solid fa-check-double"></i> Marcar como Entregado
                                 </button>
                             </div>
@@ -269,11 +535,13 @@
                                         <input type="datetime-local" id="d-warranty-until" class="date-input">
                                     </div>
                                 </div>
-                                <p class="date-meta"><strong>Garantía activada:</strong> <span id="d-warranty-activated-at">--</span></p>
+                                <p class="date-meta"><strong>Garantía activada:</strong> <span
+                                        id="d-warranty-activated-at">--</span></p>
                                 <p class="warranty-status-note" id="warranty-status-note">--</p>
                                 <div class="warranty-refresh-banner" id="warranty-refresh-banner" hidden>
                                     <strong>Garantía pendiente de actualización</strong>
-                                    <p>La orden volvió a estado Entregado. Actualiza la garantía para recalcular los días de cobertura.</p>
+                                    <p>La orden volvió a estado Entregado. Actualiza la garantía para recalcular los
+                                        días de cobertura.</p>
                                     <button class="btn btn-warning btn-block" id="btn-refresh-warranty" type="button">
                                         <i class="fa-solid fa-shield-halved"></i> Actualizar garantía
                                     </button>
@@ -285,11 +553,15 @@
 
                             <div class="detail-card order-lifecycle-card">
                                 <h4>Archivo y papelera</h4>
-                                <p class="order-lifecycle-help">Archivar la oculta del dashboard. Mandarla a la papelera la elimina automáticamente después de 30 días.</p>
+                                <p class="order-lifecycle-help">Archivar la oculta del dashboard. Mandarla a la papelera
+                                    la elimina automáticamente después de 30 días.</p>
                                 <div class="order-lifecycle-actions">
-                                    <button class="btn btn-secondary" id="btn-archive-order" type="button"><i class="fa-solid fa-box-archive"></i> Archivar</button>
-                                    <button class="btn btn-danger" id="btn-trash-order" type="button"><i class="fa-solid fa-trash"></i> Papelera 30 días</button>
-                                    <button class="btn btn-secondary" id="btn-restore-order" type="button"><i class="fa-solid fa-rotate-left"></i> Restaurar</button>
+                                    <button class="btn btn-secondary" id="btn-archive-order" type="button"><i
+                                            class="fa-solid fa-box-archive"></i> Archivar</button>
+                                    <button class="btn btn-danger" id="btn-trash-order" type="button"><i
+                                            class="fa-solid fa-trash"></i> Papelera 30 días</button>
+                                    <button class="btn btn-secondary" id="btn-restore-order" type="button"><i
+                                            class="fa-solid fa-rotate-left"></i> Restaurar</button>
                                 </div>
                             </div>
                         </div>
@@ -299,16 +571,21 @@
                                 <div class="evidence-header">
                                     <div>
                                         <h3>Evidencia fotográfica</h3>
-                                        <p class="evidence-help">Escanea este QR desde el celular del técnico para subir fotos directamente a la orden.</p>
+                                        <p class="evidence-help">Escanea este QR desde el celular del técnico para subir
+                                            fotos directamente a la orden.</p>
                                     </div>
                                     <span id="evidence-session-status" class="badge">Sin captura</span>
                                 </div>
 
                                 <div class="evidence-toolbar">
-                                    <button class="btn btn-primary" id="btn-start-capture"><i class="fa-solid fa-qrcode"></i> Capturar evidencia con celular</button>
-                                    <button class="btn btn-secondary" id="btn-close-capture"><i class="fa-solid fa-lock"></i> Cerrar captura</button>
-                                    <button class="btn btn-secondary" id="btn-open-evidence-folder"><i class="fa-solid fa-folder-open"></i> Abrir carpeta</button>
-                                    <button class="btn btn-secondary" id="btn-refresh-evidence"><i class="fa-solid fa-rotate"></i> Actualizar</button>
+                                    <button class="btn btn-primary" id="btn-start-capture"><i
+                                            class="fa-solid fa-qrcode"></i> Capturar evidencia con celular</button>
+                                    <button class="btn btn-secondary" id="btn-close-capture"><i
+                                            class="fa-solid fa-lock"></i> Cerrar captura</button>
+                                    <button class="btn btn-secondary" id="btn-open-evidence-folder"><i
+                                            class="fa-solid fa-folder-open"></i> Abrir carpeta</button>
+                                    <button class="btn btn-secondary" id="btn-refresh-evidence"><i
+                                            class="fa-solid fa-rotate"></i> Actualizar</button>
                                 </div>
 
                                 <div class="evidence-layout">
@@ -323,8 +600,10 @@
                                             </div>
                                         </div>
                                         <div class="evidence-meta-lines">
-                                            <p><strong>URL:</strong> <span id="evidence-capture-url">Sin sesión activa</span></p>
-                                            <p><strong>Estado:</strong> <span id="evidence-session-detail-status">Sin captura</span></p>
+                                            <p><strong>URL:</strong> <span id="evidence-capture-url">Sin sesión
+                                                    activa</span></p>
+                                            <p><strong>Estado:</strong> <span id="evidence-session-detail-status">Sin
+                                                    captura</span></p>
                                             <p class="evidence-warning" id="evidence-network-warning"></p>
                                         </div>
                                     </div>
@@ -376,10 +655,14 @@
                             </div>
 
                             <div class="dev-debug-actions">
-                                <button type="button" class="btn btn-secondary" id="btn-dev-copy-url"><i class="fa-solid fa-copy"></i> Copiar URL</button>
-                                <button type="button" class="btn btn-secondary" id="btn-dev-open-url"><i class="fa-solid fa-up-right-from-square"></i> Abrir URL</button>
-                                <button type="button" class="btn btn-primary" id="btn-dev-regenerate"><i class="fa-solid fa-qrcode"></i> Regenerar QR</button>
-                                <button type="button" class="btn btn-secondary" id="btn-dev-close-session"><i class="fa-solid fa-lock"></i> Cerrar sesión</button>
+                                <button type="button" class="btn btn-secondary" id="btn-dev-copy-url"><i
+                                        class="fa-solid fa-copy"></i> Copiar URL</button>
+                                <button type="button" class="btn btn-secondary" id="btn-dev-open-url"><i
+                                        class="fa-solid fa-up-right-from-square"></i> Abrir URL</button>
+                                <button type="button" class="btn btn-primary" id="btn-dev-regenerate"><i
+                                        class="fa-solid fa-qrcode"></i> Regenerar QR</button>
+                                <button type="button" class="btn btn-secondary" id="btn-dev-close-session"><i
+                                        class="fa-solid fa-lock"></i> Cerrar sesión</button>
                             </div>
                         </div>
                     </div>
@@ -400,26 +683,56 @@
                 </div>
                 <div class="evidence-viewer-header-actions">
                     <span class="evidence-viewer-counter" id="evidence-viewer-counter">1 / 1</span>
-                    <button type="button" class="btn btn-icon btn-secondary evidence-viewer-close" id="btn-evidence-viewer-close" data-close-evidence-viewer aria-label="Cerrar visor">
+                    <button type="button" class="btn btn-icon btn-secondary evidence-viewer-close"
+                        id="btn-evidence-viewer-close" data-close-evidence-viewer aria-label="Cerrar visor">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
             </div>
 
             <div class="evidence-viewer-stage" id="evidence-viewer-stage">
-                <button type="button" class="btn btn-icon btn-secondary evidence-viewer-nav evidence-viewer-nav--prev" id="btn-evidence-viewer-prev" aria-label="Foto anterior">
+                <button type="button" class="btn btn-icon btn-secondary evidence-viewer-nav evidence-viewer-nav--prev"
+                    id="btn-evidence-viewer-prev" aria-label="Foto anterior">
                     <i class="fa-solid fa-chevron-left"></i>
                 </button>
                 <div class="evidence-viewer-media">
                     <img id="evidence-viewer-image" alt="Vista completa de la evidencia">
                 </div>
-                <button type="button" class="btn btn-icon btn-secondary evidence-viewer-nav evidence-viewer-nav--next" id="btn-evidence-viewer-next" aria-label="Foto siguiente">
+                <button type="button" class="btn btn-icon btn-secondary evidence-viewer-nav evidence-viewer-nav--next"
+                    id="btn-evidence-viewer-next" aria-label="Foto siguiente">
                     <i class="fa-solid fa-chevron-right"></i>
                 </button>
             </div>
         </div>
     </div>
-    
+
+    <div class="sale-cancel-modal" id="sale-cancel-modal" hidden>
+        <div class="sale-cancel-backdrop" data-close-sale-cancel-modal></div>
+        <div class="sale-cancel-dialog" role="dialog" aria-modal="true" aria-labelledby="sale-cancel-title">
+            <div class="sale-cancel-header">
+                <div>
+                    <p class="sale-cancel-eyebrow">Cancelar venta</p>
+                    <h3 id="sale-cancel-title">Motivo de cancelación</h3>
+                    <p class="sale-cancel-help">La venta no se borrará del historial. Escribe un motivo antes de confirmar.</p>
+                </div>
+                <button type="button" class="btn btn-icon btn-secondary sale-cancel-close" id="btn-dismiss-cancel-sale" aria-label="Cerrar cancelación">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="sale-cancel-body">
+                <div class="form-group">
+                    <label>Motivo de cancelación</label>
+                    <textarea id="sale-cancel-reason-input" rows="4" placeholder="Ej. Cliente se arrepintió"></textarea>
+                </div>
+            </div>
+            <div class="sale-cancel-actions">
+                <button type="button" class="btn btn-danger" id="btn-confirm-cancel-sale"><i class="fa-solid fa-ban"></i> Confirmar cancelación</button>
+                <button type="button" class="btn btn-secondary" id="btn-dismiss-cancel-sale-bottom"><i class="fa-solid fa-xmark"></i> Volver</button>
+            </div>
+        </div>
+    </div>
+
     <script src="js/app.js"></script>
 </body>
+
 </html>

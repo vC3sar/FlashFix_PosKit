@@ -319,6 +319,10 @@ list: (filters)
 get: (id)
 create: (data)
 update: (id, data)
+listPayments: (id)
+addPayment: (id, data)
+updatePayment: (id, paymentId, data)
+payOff: (id)
 deliver: (id)
 refreshWarranty: (id)
 archive: (id)
@@ -592,6 +596,10 @@ const createWindow = () =>
 ```javascript
 function normalizePhone(value)
 ⋮----
+function normalizeMoney(value)
+⋮----
+function calculateRemainingBalance(totalCost, paidAmount)
+⋮----
 function createOrder(orderData)
 ⋮----
 // Fetch default warranty terms if not provided
@@ -601,6 +609,16 @@ function updateOrder(id, orderData)
 function getOrderById(id)
 ⋮----
 function getOrderByFolio(folio)
+⋮----
+function listPaymentsForOrder(orderId)
+⋮----
+function recalculateOrderPaymentTotals(orderId, now = dayjs().toISOString())
+⋮----
+function addPayment(orderId, paymentData =
+⋮----
+function updatePayment(orderId, paymentId, paymentData =
+⋮----
+function payOffOrder(orderId)
 ⋮----
 function listOrders(filters =
 ⋮----
@@ -833,6 +851,31 @@ function purgeExpiredTrash()
                                     </div>
                                 </div>
                             </div>
+                            <div class="detail-card payments-card">
+                                <div class="payments-header">
+                                    <div>
+                                        <h3>Pagos</h3>
+                                        <p id="payment-status-note">Saldo pendiente: $0</p>
+                                    </div>
+                                    <button class="btn btn-success" id="btn-pay-off" type="button">
+                                        <i class="fa-solid fa-circle-check"></i> Liquidar
+                                    </button>
+                                </div>
+                                <div class="payment-form">
+                                    <div class="form-group">
+                                        <label>Monto del abono</label>
+                                        <input type="number" step="0.01" min="0.01" id="payment-amount" class="date-input" placeholder="0.00">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Nota</label>
+                                        <input type="text" id="payment-note" class="date-input" placeholder="Opcional">
+                                    </div>
+                                    <button class="btn btn-primary" id="btn-add-payment" type="button">
+                                        <i class="fa-solid fa-plus"></i> Agregar abono
+                                    </button>
+                                </div>
+                                <div class="payments-list" id="payments-list"></div>
+                            </div>
                             <div class="detail-card status-card">
                                 <h3>Estado</h3>
                                 <div class="status-updater">
@@ -1048,6 +1091,8 @@ fromDatetimeLocalValue(value)
 ⋮----
 formatDateTimeShort(value)
 ⋮----
+formatMoney(value)
+⋮----
 getDashboardDate(order)
 ⋮----
 renderOrderLifecycleActions(order)
@@ -1063,6 +1108,22 @@ async loadOrderDetail(id)
 editOrder(order)
 ⋮----
 async saveOrderDates()
+⋮----
+getCurrentBalance()
+⋮----
+renderPayments()
+⋮----
+renderPaymentRow(row, payment)
+⋮----
+renderPaymentEditor(row, payment)
+⋮----
+async savePaymentEdit(paymentId, row)
+⋮----
+async refreshCurrentOrderPayments()
+⋮----
+async addPayment()
+⋮----
+async payOffOrder()
 ⋮----
 renderWarrantyRefreshState(order)
 ⋮----
@@ -1170,10 +1231,12 @@ body {
 .btn {
 ⋮----
 .btn-primary { background-color: var(--primary-color); color: white; }
-.btn-primary:hover { background-color: var(--primary-hover); }
+.btn-primary:hover { background-color: var(--primary-hover); box-shadow: 0 10px 18px rgba(15, 91, 220, 0.18); }
 ⋮----
-.btn-secondary { background-color: var(--secondary-color); color: var(--text-main); }
+.btn-secondary { background-color: #edf3f8; color: var(--text-main); border: 1px solid #d7e1eb; }
 .btn-secondary:hover { background-color: var(--secondary-hover); }
+⋮----
+.btn:disabled {
 ⋮----
 .btn-success { background-color: var(--success); color: white; }
 .btn-wa { background-color: var(--wa-color); color: white; }
@@ -1192,7 +1255,17 @@ body {
 ⋮----
 .search-input {
 .select-input {
-.search-input:focus, .select-input:focus { border-color: var(--primary-color); }
+.search-input:focus, .select-input:focus {
+⋮----
+#view-dashboard .search-bar-container #btn-search {
+⋮----
+#view-dashboard .search-bar-container #btn-search i {
+⋮----
+#view-dashboard .search-bar-container #search-input {
+⋮----
+#view-dashboard .search-bar-container #lifecycle-filter {
+⋮----
+#view-dashboard .search-bar-container #status-filter {
 ⋮----
 .modern-form {
 ⋮----
@@ -1237,15 +1310,25 @@ body {
 ⋮----
 .data-table th {
 ⋮----
+.data-table tbody td {
+⋮----
+.data-table tbody td:first-child {
+⋮----
 .data-table tbody tr:hover {
+⋮----
+.data-table tbody tr:hover td {
+⋮----
+.data-table .btn-sm {
+⋮----
+.data-table .btn-sm.btn-secondary {
 ⋮----
 /* Badges */
 .badge {
-.badge.status-recibido { background: #e0e7ff; color: #3730a3; }
-.badge.status-en-revisión { background: #fef3c7; color: #92400e; }
-.badge.status-en-reparación { background: #dbeafe; color: #1e40af; }
-.badge.status-listo-para-entregar { background: #dcfce7; color: #166534; }
-.badge.status-entregado { background: #f1f5f9; color: #475569; }
+.badge.status-recibido { background: #eaf2ff; color: #175cd3; }
+.badge.status-en-revisión { background: #fff1c7; color: #8a5a00; }
+.badge.status-en-reparación { background: #d8ecff; color: #164f79; }
+.badge.status-listo-para-entregar { background: #daf8e8; color: #077249; }
+.badge.status-entregado { background: #c9f4da; color: #087443; }
 .badge.status-en-garantía { background: #d1fae5; color: #065f46; }
 .badge.status-cancelado { background: #fee2e2; color: #991b1b; }
 ⋮----
@@ -1295,6 +1378,50 @@ body {
 .detail-cost-item strong {
 ⋮----
 .detail-cost-item:nth-child(3) strong {
+⋮----
+.payments-card {
+⋮----
+.payments-header {
+⋮----
+.payments-header h3 {
+⋮----
+.payment-status-note {
+⋮----
+.payment-status-note.is-paid {
+⋮----
+.payment-form {
+⋮----
+.payment-form .form-group {
+⋮----
+.payments-list {
+⋮----
+.payment-row {
+⋮----
+.payment-row > div {
+⋮----
+.payment-row span,
+⋮----
+.payment-row span {
+⋮----
+.payment-row small {
+⋮----
+.payment-row strong {
+⋮----
+.payment-row-actions {
+⋮----
+.payment-row-editing {
+⋮----
+.payment-edit-field {
+⋮----
+.payment-edit-field label {
+⋮----
+.payment-edit-field input {
+⋮----
+.payment-edit-field input:focus {
+⋮----
+.payment-edit-actions {
+⋮----
+.payments-empty {
 ⋮----
 .detail-summary-label {
 ⋮----
@@ -1483,6 +1610,14 @@ body {
 .evidence-toolbar .btn {
 ⋮----
 .search-input,
+⋮----
+#view-dashboard .search-bar-container #search-input,
+⋮----
+.payment-form,
+⋮----
+.payment-form .btn,
+⋮----
+.payment-row-actions,
 ⋮----
 .status-control-row .btn {
 ⋮----

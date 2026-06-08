@@ -9,11 +9,23 @@ contextBridge.exposeInMainWorld('api', {
         get: (id) => ipcRenderer.invoke('orders:get', id),
         create: (data) => ipcRenderer.invoke('orders:create', data),
         update: (id, data) => ipcRenderer.invoke('orders:update', id, data),
+        listPayments: (id) => ipcRenderer.invoke('orders:listPayments', id),
+        addPayment: (id, data) => ipcRenderer.invoke('orders:addPayment', id, data),
+        updatePayment: (id, paymentId, data) => ipcRenderer.invoke('orders:updatePayment', id, paymentId, data),
+        payOff: (id) => ipcRenderer.invoke('orders:payOff', id),
         deliver: (id) => ipcRenderer.invoke('orders:deliver', id),
         refreshWarranty: (id) => ipcRenderer.invoke('orders:refreshWarranty', id),
         archive: (id) => ipcRenderer.invoke('orders:archive', id),
         trash: (id) => ipcRenderer.invoke('orders:trash', id),
         restore: (id) => ipcRenderer.invoke('orders:restore', id)
+    },
+    sales: {
+        list: (filters) => ipcRenderer.invoke('sales:list', filters),
+        get: (id) => ipcRenderer.invoke('sales:get', id),
+        create: (data) => ipcRenderer.invoke('sales:create', data),
+        cancel: (id, reason) => ipcRenderer.invoke('sales:cancel', id, reason),
+        generateTicket: (sale) => ipcRenderer.invoke('sales:generateTicket', sale),
+        openWhatsApp: (sale) => ipcRenderer.invoke('sales:openWhatsApp', sale)
     },
     files: {
         uploadEvidence: (orderId, folio, type) => ipcRenderer.invoke('files:uploadEvidence', orderId, folio, type),
