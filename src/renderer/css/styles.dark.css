@@ -1,6 +1,6 @@
 :root {
-    --primary-color: #2dd4bf;
-    --primary-hover: #14b8a6;
+    --primary-color: #2563eb;
+    --primary-hover: #1d4ed8;
     --secondary-color: #20242d;
     --secondary-hover: #2a303a;
     --bg-color: #101114;
@@ -11,7 +11,7 @@
     --success: #34d399;
     --warning: #fbbf24;
     --danger: #fb7185;
-    --info: #60a5fa;
+    --info: #2563eb;
     --wa-color: #25d366;
     --surface-color: #181b22;
     --surface-2: #20242d;
@@ -30,8 +30,8 @@
 
 body {
         background:
-            radial-gradient(circle at 8% 0%, rgba(45, 212, 191, 0.14), transparent 28%),
-            radial-gradient(circle at 94% 8%, rgba(251, 191, 36, 0.09), transparent 24%),
+            radial-gradient(circle at 8% 0%, rgba(37, 99, 235, 0.16), transparent 28%),
+            radial-gradient(circle at 94% 8%, rgba(30, 58, 138, 0.14), transparent 24%),
             linear-gradient(135deg, #101114 0%, #151820 52%, #11141a 100%);
         color-scheme: dark;
     }
@@ -132,9 +132,9 @@ body {
     .secondary-button:hover,
     .file-button:hover,
     .clear-button:hover {
-        background: rgba(45, 212, 191, 0.14);
+        background: rgba(37, 99, 235, 0.16);
         color: var(--text-main);
-        border-color: rgba(45, 212, 191, 0.28);
+        border-color: rgba(59, 130, 246, 0.34);
     }
 
     .btn-primary,
@@ -149,11 +149,11 @@ body {
     }
 
     .btn-primary {
-        background: linear-gradient(135deg, #2dd4bf, #2563eb);
+        background: linear-gradient(135deg, #1e3a8a, #2563eb);
     }
 
     .btn-primary:hover {
-        background: linear-gradient(135deg, #5eead4, #3b82f6);
+        background: linear-gradient(135deg, #1d4ed8, #3b82f6);
     }
 
     .btn-success {
@@ -180,13 +180,13 @@ body {
     }
 
     .nav-item:hover {
-        background: rgba(45, 212, 191, 0.11);
+        background: rgba(37, 99, 235, 0.14);
         color: var(--text-main);
     }
 
     .nav-item.active {
-        background: linear-gradient(135deg, rgba(45, 212, 191, 0.22), rgba(251, 191, 36, 0.10));
-        border: 1px solid rgba(45, 212, 191, 0.22);
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.24), rgba(30, 58, 138, 0.18));
+        border: 1px solid rgba(59, 130, 246, 0.28);
         box-shadow: 0 16px 28px rgba(0, 0, 0, 0.22);
     }
 
@@ -233,9 +233,9 @@ body {
     .sale-summary-card input:focus,
     .sale-summary-card textarea:focus,
     .sale-cancel-body textarea:focus {
-        border-color: rgba(45, 212, 191, 0.82);
+        border-color: rgba(59, 130, 246, 0.86);
         outline: none;
-        box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.16);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
         background: rgba(16, 17, 20, 0.96);
     }
 
@@ -266,8 +266,8 @@ body {
 
     .badge.status-recibido,
     .badge.evidence-status--activa {
-        background: rgba(45, 212, 191, 0.14);
-        color: #99f6e4;
+        background: rgba(37, 99, 235, 0.16);
+        color: #bfdbfe;
     }
 
     .badge.status-en-revisión,
@@ -306,9 +306,9 @@ body {
 
     .sale-register-badge,
     .badge-debug {
-        background: rgba(45, 212, 191, 0.14);
-        border: 1px solid rgba(45, 212, 191, 0.24);
-        color: #99f6e4;
+        background: rgba(37, 99, 235, 0.16);
+        border: 1px solid rgba(59, 130, 246, 0.30);
+        color: #bfdbfe;
     }
 
     .settings-warning {
@@ -324,14 +324,14 @@ body {
     }
 
     .settings-confirm-group code {
-        background: rgba(45, 212, 191, 0.12);
-        border: 1px solid rgba(45, 212, 191, 0.20);
+        background: rgba(37, 99, 235, 0.14);
+        border: 1px solid rgba(59, 130, 246, 0.28);
     }
 
     .settings-status.is-info {
-        background: rgba(45, 212, 191, 0.12);
-        border-color: rgba(45, 212, 191, 0.20);
-        color: #99f6e4;
+        background: rgba(37, 99, 235, 0.14);
+        border-color: rgba(59, 130, 246, 0.28);
+        color: #bfdbfe;
     }
 
     .settings-status.is-warning,
@@ -383,8 +383,8 @@ body {
     }
 
     .sale-totals-primary {
-        background: linear-gradient(180deg, rgba(45, 212, 191, 0.12), rgba(24, 27, 34, 0.95));
-        border-color: rgba(45, 212, 191, 0.18);
+        background: linear-gradient(180deg, rgba(37, 99, 235, 0.14), rgba(24, 27, 34, 0.95));
+        border-color: rgba(59, 130, 246, 0.24);
     }
 
     .sale-totals-primary div:nth-child(3) {
@@ -447,7 +447,7 @@ body {
     }
 
     .form-section::before {
-        background: linear-gradient(90deg, rgba(45, 212, 191, 0.92), rgba(251, 191, 36, 0.45));
+        background: linear-gradient(90deg, rgba(37, 99, 235, 0.92), rgba(96, 165, 250, 0.58));
     }
 
     .table-container {
@@ -461,9 +461,9 @@ body {
     }
 
     #view-dashboard .search-bar-container #btn-search:hover {
-        background: rgba(45, 212, 191, 0.14);
+        background: rgba(37, 99, 235, 0.16);
         color: var(--text-main);
-        border-color: rgba(45, 212, 191, 0.24);
+        border-color: rgba(59, 130, 246, 0.30);
     }
 
     .evidence-qr-frame,
@@ -475,27 +475,27 @@ body {
 
     .evidence-qr-placeholder {
         background:
-            radial-gradient(circle at 25% 25%, rgba(45, 212, 191, 0.12) 0 7px, transparent 8px),
-            radial-gradient(circle at 75% 25%, rgba(45, 212, 191, 0.12) 0 7px, transparent 8px),
-            radial-gradient(circle at 25% 75%, rgba(45, 212, 191, 0.12) 0 7px, transparent 8px),
-            radial-gradient(circle at 75% 75%, rgba(45, 212, 191, 0.12) 0 7px, transparent 8px),
-            linear-gradient(135deg, rgba(45, 212, 191, 0.08), rgba(24, 27, 34, 0.18));
+            radial-gradient(circle at 25% 25%, rgba(37, 99, 235, 0.14) 0 7px, transparent 8px),
+            radial-gradient(circle at 75% 25%, rgba(37, 99, 235, 0.14) 0 7px, transparent 8px),
+            radial-gradient(circle at 25% 75%, rgba(37, 99, 235, 0.14) 0 7px, transparent 8px),
+            radial-gradient(circle at 75% 75%, rgba(37, 99, 235, 0.14) 0 7px, transparent 8px),
+            linear-gradient(135deg, rgba(37, 99, 235, 0.10), rgba(24, 27, 34, 0.18));
     }
 
     .evidence-qr-placeholder-card {
         background:
-            linear-gradient(90deg, rgba(45, 212, 191, 0.05) 50%, transparent 50%) 0 0 / 18px 18px,
-            linear-gradient(0deg, rgba(45, 212, 191, 0.05) 50%, transparent 50%) 0 0 / 18px 18px,
+            linear-gradient(90deg, rgba(37, 99, 235, 0.07) 50%, transparent 50%) 0 0 / 18px 18px,
+            linear-gradient(0deg, rgba(37, 99, 235, 0.07) 50%, transparent 50%) 0 0 / 18px 18px,
             rgba(24, 27, 34, 0.95);
         color: var(--text-main);
         border-color: rgba(148, 163, 184, 0.28);
     }
 
     .evidence-qr-placeholder-mark {
-        border-color: #2dd4bf;
+        border-color: #2563eb;
         background:
-            linear-gradient(90deg, transparent 0 18%, #2dd4bf 18% 22%, transparent 22% 34%, #2dd4bf 34% 38%, transparent 38% 60%, #2dd4bf 60% 64%, transparent 64% 100%),
-            linear-gradient(0deg, transparent 0 18%, #2dd4bf 18% 22%, transparent 22% 34%, #2dd4bf 34% 38%, transparent 38% 60%, #2dd4bf 60% 64%, transparent 64% 100%),
+            linear-gradient(90deg, transparent 0 18%, #2563eb 18% 22%, transparent 22% 34%, #2563eb 34% 38%, transparent 38% 60%, #2563eb 60% 64%, transparent 64% 100%),
+            linear-gradient(0deg, transparent 0 18%, #2563eb 18% 22%, transparent 22% 34%, #2563eb 34% 38%, transparent 38% 60%, #2563eb 60% 64%, transparent 64% 100%),
             rgba(16, 17, 20, 0.98);
     }
 
@@ -565,7 +565,7 @@ body {
     }
 
     .dev-debug-card {
-        border-color: rgba(45, 212, 191, 0.20);
+        border-color: rgba(59, 130, 246, 0.28);
         background: linear-gradient(180deg, rgba(32, 36, 45, 0.95), rgba(24, 27, 34, 0.96));
     }
 
@@ -623,26 +623,26 @@ body {
     }
 
     .photo-card.uploading {
-        border-color: rgba(45, 212, 191, 0.36);
+        border-color: rgba(59, 130, 246, 0.42);
     }
 
     .photo-card.uploading .photo-status {
-        color: #99f6e4;
+        color: #bfdbfe;
     }
 
     .photo-card.focus-next {
-        border-color: rgba(45, 212, 191, 0.9);
-        box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.38), var(--shadow-md);
+        border-color: rgba(59, 130, 246, 0.9);
+        box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.42), var(--shadow-md);
     }
 
     .photo-card.focus-next .photo-status {
-        background: rgba(45, 212, 191, 0.14);
-        color: #99f6e4;
+        background: rgba(37, 99, 235, 0.16);
+        color: #bfdbfe;
     }
 
     .photo-card.focus-next .file-button {
-        background: rgba(45, 212, 191, 0.08);
-        border-color: rgba(45, 212, 191, 0.24);
+        background: rgba(37, 99, 235, 0.10);
+        border-color: rgba(59, 130, 246, 0.30);
     }
 
     .photo-note,
