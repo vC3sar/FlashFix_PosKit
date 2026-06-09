@@ -1,27 +1,27 @@
 :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --panel-soft: #273449;
-    --panel-strong: #334155;
+    --bg: #101114;
+    --panel: #181b22;
+    --panel-soft: #20242d;
+    --panel-strong: #2a303a;
 
-    --text: #f8fafc;
-    --muted: rgba(248, 250, 252, 0.72);
-    --muted-2: rgba(203, 213, 225, 0.52);
+    --text: #f4f7fb;
+    --muted: rgba(244, 247, 251, 0.72);
+    --muted-2: rgba(170, 180, 192, 0.58);
 
-    --accent: #22c55e;
-    --accent-soft: rgba(34, 197, 94, 0.16);
-    --accent-pale: rgba(34, 197, 94, 0.12);
+    --accent: #34d399;
+    --accent-soft: rgba(52, 211, 153, 0.15);
+    --accent-pale: rgba(52, 211, 153, 0.11);
 
-    --blue: #38bdf8;
-    --blue-soft: rgba(56, 189, 248, 0.14);
+    --blue: #2dd4bf;
+    --blue-soft: rgba(45, 212, 191, 0.14);
 
-    --danger: #ef4444;
+    --danger: #fb7185;
     --warning: #fbbf24;
 
-    --border: rgba(255, 255, 255, 0.1);
-    --border-soft: rgba(255, 255, 255, 0.06);
+    --border: rgba(232, 238, 245, 0.12);
+    --border-soft: rgba(232, 238, 245, 0.07);
 
-    --shadow: 0 18px 42px rgba(2, 6, 23, 0.28);
+    --shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
     --radius: 16px;
 }
 
@@ -31,98 +31,98 @@ html {
 
 body {
     background:
-        radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 34%),
-        radial-gradient(circle at top right, rgba(34, 197, 94, 0.08), transparent 30%),
-        linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.95));
+        radial-gradient(circle at top left, rgba(45, 212, 191, 0.14), transparent 34%),
+        radial-gradient(circle at top right, rgba(251, 191, 36, 0.08), transparent 30%),
+        linear-gradient(135deg, rgba(16, 17, 20, 0.98), rgba(24, 27, 34, 0.96));
     color-scheme: dark;
 }
 
 .pill {
-    color: #bbf7d0;
-    border-color: rgba(34, 197, 94, 0.28);
+    color: #a7f3d0;
+    border-color: rgba(52, 211, 153, 0.30);
 }
 
 .pill-muted {
-    background: rgba(15, 23, 42, 0.62);
+    background: rgba(16, 17, 20, 0.64);
     color: var(--muted);
     border-color: var(--border-soft);
 }
 
 .photo-card-top {
     background: var(--panel-strong);
-    border-bottom-color: rgba(255, 255, 255, 0.07);
+    border-bottom-color: rgba(232, 238, 245, 0.08);
 }
 
 .preview-wrap {
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(30, 41, 59, 0.96));
+    background: linear-gradient(180deg, rgba(16, 17, 20, 0.98), rgba(32, 36, 45, 0.96));
 }
 
 .photo-actions {
-    background: rgba(15, 23, 42, 0.76);
-    border-top-color: rgba(148, 163, 184, 0.1);
+    background: rgba(16, 17, 20, 0.76);
+    border-top-color: rgba(232, 238, 245, 0.09);
 }
 
 .photo-card.uploaded {
-    border-color: rgba(34, 197, 94, 0.35);
-    background: rgba(34, 197, 94, 0.1);
+    border-color: rgba(52, 211, 153, 0.36);
+    background: rgba(52, 211, 153, 0.10);
 }
 
 .photo-card.uploaded .photo-card-top {
-    background: rgba(34, 197, 94, 0.1);
-    border-bottom-color: rgba(34, 197, 94, 0.14);
+    background: rgba(52, 211, 153, 0.10);
+    border-bottom-color: rgba(52, 211, 153, 0.16);
 }
 
 .photo-card.uploaded .photo-order,
 .photo-card.uploaded .photo-title,
 .photo-card.uploaded .photo-status {
-    color: #bbf7d0;
+    color: #a7f3d0;
 }
 
 .photo-card.uploaded .preview-wrap {
-    background: rgba(34, 197, 94, 0.08);
+    background: rgba(52, 211, 153, 0.08);
 }
 
 .photo-card.uploaded .preview-placeholder {
-    color: rgba(187, 247, 208, 0.56);
+    color: rgba(167, 243, 208, 0.58);
 }
 
 .photo-card.uploaded .photo-actions {
-    background: rgba(15, 23, 42, 0.78);
-    border-top-color: rgba(34, 197, 94, 0.14);
+    background: rgba(16, 17, 20, 0.78);
+    border-top-color: rgba(52, 211, 153, 0.16);
 }
 
 .photo-card.uploaded .file-button,
 .photo-card.uploaded .clear-button {
-    color: #bbf7d0;
-    background: rgba(15, 23, 42, 0.8);
-    border-color: rgba(34, 197, 94, 0.16);
+    color: #a7f3d0;
+    background: rgba(16, 17, 20, 0.82);
+    border-color: rgba(52, 211, 153, 0.18);
 }
 
 .photo-card.uploading {
-    border-color: rgba(56, 189, 248, 0.6);
+    border-color: rgba(45, 212, 191, 0.62);
 }
 
 .photo-card.uploading .photo-status {
-    color: #7dd3fc;
+    color: #99f6e4;
 }
 
 .photo-card.focus-next {
     border-color: var(--blue);
-    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), var(--shadow);
+    box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.38), var(--shadow);
 }
 
 .photo-card.focus-next .photo-status {
-    background: rgba(56, 189, 248, 0.14);
-    color: #7dd3fc;
+    background: rgba(45, 212, 191, 0.14);
+    color: #99f6e4;
 }
 
 .photo-card.focus-next .file-button {
-    background: rgba(56, 189, 248, 0.08);
-    border-color: rgba(56, 189, 248, 0.22);
+    background: rgba(45, 212, 191, 0.08);
+    border-color: rgba(45, 212, 191, 0.24);
 }
 
 .error-state {
-    border: 1px solid rgba(239, 68, 68, 0.28);
-    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(251, 113, 133, 0.30);
+    background: rgba(251, 113, 133, 0.13);
     color: #fecaca;
 }

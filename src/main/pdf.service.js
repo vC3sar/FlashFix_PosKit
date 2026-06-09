@@ -146,13 +146,13 @@ async function generatePdf(order) {
                 accentColor: PDF_THEME.danger
             });
 
-            ensureSpace(doc, 150);
-            doc.y += 22;
+            ensureSpace(doc, 200);
+            doc.y += 42;
 
-            const lineWidth = 180;
-            const signatureY = doc.y + 24;
-            const leftSignatureX = doc.page.margins.left + 30;
-            const rightSignatureX = doc.page.width - doc.page.margins.right - lineWidth - 30;
+            const lineWidth = 190;
+            const signatureY = doc.y + 36;
+            const leftSignatureX = doc.page.margins.left + 22;
+            const rightSignatureX = doc.page.width - doc.page.margins.right - lineWidth - 22;
 
             doc.save();
             doc.strokeColor(PDF_THEME.border).lineWidth(1)
@@ -165,8 +165,8 @@ async function generatePdf(order) {
             doc.restore();
 
             doc.fillColor(PDF_THEME.muted).font('Helvetica').fontSize(9)
-                .text('Firma del cliente', leftSignatureX, signatureY + 10, { width: lineWidth, align: 'center' });
-            doc.text('Firma del técnico', rightSignatureX, signatureY + 10, { width: lineWidth, align: 'center' });
+                .text('Firma del cliente', leftSignatureX, signatureY + 14, { width: lineWidth, align: 'center' });
+            doc.text('Firma del técnico', rightSignatureX, signatureY + 14, { width: lineWidth, align: 'center' });
 
             drawFooter(
                 doc,

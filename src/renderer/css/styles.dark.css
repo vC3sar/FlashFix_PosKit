@@ -1,33 +1,38 @@
 :root {
-    --primary-color: #38bdf8;
-    --primary-hover: #0ea5e9;
-    --secondary-color: #1e293b;
-    --secondary-hover: #334155;
-    --bg-color: #0f172a;
-    --sidebar-bg: rgba(15, 23, 42, 0.92);
-    --text-main: #f8fafc;
-    --text-muted: #cbd5e1;
-    --border-color: rgba(255, 255, 255, 0.1);
-    --success: #22c55e;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --info: #38bdf8;
+    --primary-color: #2dd4bf;
+    --primary-hover: #14b8a6;
+    --secondary-color: #20242d;
+    --secondary-hover: #2a303a;
+    --bg-color: #101114;
+    --sidebar-bg: rgba(18, 19, 24, 0.94);
+    --text-main: #f4f7fb;
+    --text-muted: #aab4c0;
+    --border-color: rgba(232, 238, 245, 0.12);
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #fb7185;
+    --info: #60a5fa;
     --wa-color: #25d366;
-    --surface-color: #1e293b;
-    --surface-2: #273449;
-    --surface-3: #334155;
-    --glass-bg: rgba(15, 23, 42, 0.8);
-    --glass-bg-strong: rgba(15, 23, 42, 0.92);
-    --glass-border: rgba(148, 163, 184, 0.18);
-    --input-bg: rgba(15, 23, 42, 0.82);
-    --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.28), 0 10px 24px rgba(2, 6, 23, 0.14);
-    --shadow-md: 0 16px 36px rgba(2, 6, 23, 0.22), 0 2px 6px rgba(2, 6, 23, 0.16);
-    --shadow-lg: 0 24px 70px rgba(2, 6, 23, 0.35);
+    --surface-color: #181b22;
+    --surface-2: #20242d;
+    --surface-3: #2a303a;
+    --glass-bg: rgba(24, 27, 34, 0.82);
+    --glass-bg-strong: rgba(24, 27, 34, 0.94);
+    --glass-border: rgba(232, 238, 245, 0.14);
+    --input-bg: rgba(16, 17, 20, 0.82);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.34), 0 10px 24px rgba(0, 0, 0, 0.18);
+    --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.18);
+    --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.45);
     --radius: 10px;
     --radius-lg: 14px;
     --radius-xl: 18px;
 }
+
 body {
+        background:
+            radial-gradient(circle at 8% 0%, rgba(45, 212, 191, 0.14), transparent 28%),
+            radial-gradient(circle at 94% 8%, rgba(251, 191, 36, 0.09), transparent 24%),
+            linear-gradient(135deg, #101114 0%, #151820 52%, #11141a 100%);
         color-scheme: dark;
     }
 
@@ -59,19 +64,19 @@ body {
     .evidence-qr-placeholder-card,
     .evidence-missing-list li,
     .status-card {
-        background: linear-gradient(180deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96));
+        background: linear-gradient(180deg, rgba(32, 36, 45, 0.97), rgba(24, 27, 34, 0.97));
         border-color: var(--glass-border);
         box-shadow: var(--shadow-md);
         backdrop-filter: blur(18px) saturate(130%);
     }
 
     .sidebar {
-        background: linear-gradient(180deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.95));
-        box-shadow: 1px 0 0 rgba(255, 255, 255, 0.03), 0 18px 50px rgba(2, 6, 23, 0.22);
+        background: linear-gradient(180deg, rgba(20, 21, 26, 0.98), rgba(16, 17, 20, 0.96));
+        box-shadow: 1px 0 0 rgba(255, 255, 255, 0.04), 0 18px 50px rgba(0, 0, 0, 0.26);
     }
 
     .topbar {
-        background: rgba(15, 23, 42, 0.72);
+        background: rgba(16, 17, 20, 0.76);
     }
 
     .sidebar-header,
@@ -117,7 +122,7 @@ body {
     .secondary-button,
     .file-button,
     .clear-button {
-        background: rgba(15, 23, 42, 0.8);
+        background: rgba(16, 17, 20, 0.82);
         color: var(--text-main);
         border-color: var(--glass-border);
     }
@@ -127,9 +132,9 @@ body {
     .secondary-button:hover,
     .file-button:hover,
     .clear-button:hover {
-        background: rgba(56, 189, 248, 0.14);
+        background: rgba(45, 212, 191, 0.14);
         color: var(--text-main);
-        border-color: rgba(56, 189, 248, 0.26);
+        border-color: rgba(45, 212, 191, 0.28);
     }
 
     .btn-primary,
@@ -144,15 +149,15 @@ body {
     }
 
     .btn-primary {
-        background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+        background: linear-gradient(135deg, #2dd4bf, #2563eb);
     }
 
     .btn-primary:hover {
-        background: linear-gradient(135deg, #5dd6ff, #1d9be8);
+        background: linear-gradient(135deg, #5eead4, #3b82f6);
     }
 
     .btn-success {
-        background: linear-gradient(135deg, #22c55e, #16a34a);
+        background: linear-gradient(135deg, #34d399, #16a34a);
     }
 
     .btn-wa {
@@ -161,7 +166,7 @@ body {
 
     .btn-pdf,
     .btn-danger {
-        background: linear-gradient(135deg, #f87171, #ef4444);
+        background: linear-gradient(135deg, #fb7185, #e11d48);
     }
 
     .btn-warning {
@@ -175,14 +180,14 @@ body {
     }
 
     .nav-item:hover {
-        background: rgba(56, 189, 248, 0.1);
+        background: rgba(45, 212, 191, 0.11);
         color: var(--text-main);
     }
 
     .nav-item.active {
-        background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(34, 197, 94, 0.14));
-        border: 1px solid rgba(56, 189, 248, 0.18);
-        box-shadow: 0 16px 28px rgba(2, 6, 23, 0.18);
+        background: linear-gradient(135deg, rgba(45, 212, 191, 0.22), rgba(251, 191, 36, 0.10));
+        border: 1px solid rgba(45, 212, 191, 0.22);
+        box-shadow: 0 16px 28px rgba(0, 0, 0, 0.22);
     }
 
     .search-input,
@@ -197,8 +202,8 @@ body {
     .sale-summary-card input,
     .sale-summary-card textarea,
     .sale-cancel-body textarea {
-        background: rgba(15, 23, 42, 0.84);
-        border-color: rgba(148, 163, 184, 0.24);
+        background: rgba(16, 17, 20, 0.84);
+        border-color: rgba(232, 238, 245, 0.16);
         color: var(--text-main);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
@@ -213,7 +218,7 @@ body {
     .sale-summary-card input::placeholder,
     .sale-summary-card textarea::placeholder,
     .sale-cancel-body textarea::placeholder {
-        color: rgba(203, 213, 225, 0.68);
+        color: rgba(170, 180, 192, 0.72);
     }
 
     .search-input:focus,
@@ -228,15 +233,15 @@ body {
     .sale-summary-card input:focus,
     .sale-summary-card textarea:focus,
     .sale-cancel-body textarea:focus {
-        border-color: rgba(56, 189, 248, 0.82);
+        border-color: rgba(45, 212, 191, 0.82);
         outline: none;
-        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
-        background: rgba(15, 23, 42, 0.96);
+        box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.16);
+        background: rgba(16, 17, 20, 0.96);
     }
 
     .badge {
-        background: rgba(148, 163, 184, 0.12);
-        border: 1px solid rgba(148, 163, 184, 0.16);
+        background: rgba(170, 180, 192, 0.12);
+        border: 1px solid rgba(232, 238, 245, 0.14);
         color: var(--text-muted);
     }
 
@@ -261,54 +266,54 @@ body {
 
     .badge.status-recibido,
     .badge.evidence-status--activa {
-        background: rgba(56, 189, 248, 0.14);
-        color: #7dd3fc;
+        background: rgba(45, 212, 191, 0.14);
+        color: #99f6e4;
     }
 
     .badge.status-en-revisión,
     .badge.warranty-pendiente,
     .badge.evidence-status--vencida {
-        background: rgba(245, 158, 11, 0.16);
+        background: rgba(251, 191, 36, 0.14);
         color: #fbbf24;
     }
 
     .badge.status-en-reparación {
-        background: rgba(59, 130, 246, 0.16);
-        color: #93c5fd;
+        background: rgba(96, 165, 250, 0.15);
+        color: #bfdbfe;
     }
 
     .badge.status-listo-para-entregar,
     .badge.status-entregado,
     .badge.status-en-garantía,
     .badge.warranty-vigente {
-        background: rgba(34, 197, 94, 0.16);
-        color: #86efac;
+        background: rgba(52, 211, 153, 0.14);
+        color: #a7f3d0;
     }
 
     .badge.status-cancelado,
     .badge.warranty-vencida,
     .badge.warranty-papelera {
-        background: rgba(239, 68, 68, 0.16);
-        color: #fca5a5;
+        background: rgba(251, 113, 133, 0.14);
+        color: #fecdd3;
     }
 
     .badge.warranty-sin,
     .badge.warranty-archivada,
     .badge.evidence-status--cerrada {
-        background: rgba(148, 163, 184, 0.16);
-        color: #cbd5e1;
+        background: rgba(170, 180, 192, 0.14);
+        color: #d6dde6;
     }
 
     .sale-register-badge,
     .badge-debug {
-        background: rgba(56, 189, 248, 0.14);
-        border: 1px solid rgba(56, 189, 248, 0.22);
-        color: #7dd3fc;
+        background: rgba(45, 212, 191, 0.14);
+        border: 1px solid rgba(45, 212, 191, 0.24);
+        color: #99f6e4;
     }
 
     .settings-warning {
-        background: linear-gradient(180deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.92));
-        border-color: rgba(245, 158, 11, 0.22);
+        background: linear-gradient(180deg, rgba(251, 191, 36, 0.14), rgba(24, 27, 34, 0.92));
+        border-color: rgba(251, 191, 36, 0.22);
     }
 
     .settings-warning i,
@@ -319,35 +324,35 @@ body {
     }
 
     .settings-confirm-group code {
-        background: rgba(56, 189, 248, 0.12);
-        border: 1px solid rgba(56, 189, 248, 0.18);
+        background: rgba(45, 212, 191, 0.12);
+        border: 1px solid rgba(45, 212, 191, 0.20);
     }
 
     .settings-status.is-info {
-        background: rgba(56, 189, 248, 0.12);
-        border-color: rgba(56, 189, 248, 0.18);
-        color: #7dd3fc;
+        background: rgba(45, 212, 191, 0.12);
+        border-color: rgba(45, 212, 191, 0.20);
+        color: #99f6e4;
     }
 
     .settings-status.is-warning,
     .warranty-status-note.is-pending {
-        background: rgba(245, 158, 11, 0.12);
-        border-color: rgba(245, 158, 11, 0.18);
+        background: rgba(251, 191, 36, 0.12);
+        border-color: rgba(251, 191, 36, 0.20);
         color: #fbbf24;
     }
 
     .settings-status.is-success,
     .warranty-status-note.is-ok,
     .payment-status-note.is-paid {
-        background: rgba(34, 197, 94, 0.12);
-        border-color: rgba(34, 197, 94, 0.18);
-        color: #86efac;
+        background: rgba(52, 211, 153, 0.12);
+        border-color: rgba(52, 211, 153, 0.20);
+        color: #a7f3d0;
     }
 
     .settings-status.is-error,
     .error-state {
-        background: rgba(239, 68, 68, 0.14);
-        border-color: rgba(239, 68, 68, 0.24);
+        background: rgba(251, 113, 133, 0.14);
+        border-color: rgba(251, 113, 133, 0.24);
         color: #fecaca;
     }
 
@@ -356,44 +361,44 @@ body {
     }
 
     .data-table th {
-        background: rgba(15, 23, 42, 0.94);
+        background: rgba(16, 17, 20, 0.94);
         color: var(--text-muted);
         border-bottom-color: var(--glass-border);
     }
 
     .data-table tbody td {
-        background: rgba(15, 23, 42, 0.72);
+        background: rgba(24, 27, 34, 0.76);
         color: var(--text-main);
         border-bottom-color: rgba(148, 163, 184, 0.12);
     }
 
     .data-table tbody tr:hover td {
-        background: rgba(30, 41, 59, 0.98);
+        background: rgba(32, 36, 45, 0.98);
     }
 
     .data-table .btn-sm.btn-secondary {
-        background: rgba(15, 23, 42, 0.84);
+        background: rgba(16, 17, 20, 0.84);
         border-color: rgba(148, 163, 184, 0.18);
         color: var(--text-main);
     }
 
     .sale-totals-primary {
-        background: linear-gradient(180deg, rgba(56, 189, 248, 0.12), rgba(15, 23, 42, 0.95));
-        border-color: rgba(56, 189, 248, 0.16);
+        background: linear-gradient(180deg, rgba(45, 212, 191, 0.12), rgba(24, 27, 34, 0.95));
+        border-color: rgba(45, 212, 191, 0.18);
     }
 
     .sale-totals-primary div:nth-child(3) {
-        background: rgba(15, 23, 42, 0.78);
+        background: rgba(16, 17, 20, 0.78);
     }
 
     .sale-totals div:nth-child(3) strong,
     .detail-cost-item strong,
     .payment-row strong {
-        color: #86efac;
+        color: #a7f3d0;
     }
 
     .detail-cost-item:nth-child(3) strong {
-        color: #fca5a5;
+        color: #fecdd3;
     }
 
     .detail-summary-item,
@@ -401,7 +406,7 @@ body {
     .detail-cost-strip,
     .sale-cart-row,
     .payment-row {
-        background: rgba(15, 23, 42, 0.78);
+        background: rgba(16, 17, 20, 0.78);
         border-color: rgba(148, 163, 184, 0.14);
     }
 
@@ -427,7 +432,7 @@ body {
     .detail-card,
     .form-section,
     .modern-form {
-        background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.96));
+        background: linear-gradient(180deg, rgba(32, 36, 45, 0.96), rgba(24, 27, 34, 0.97));
         border-color: var(--glass-border);
     }
 
@@ -442,7 +447,7 @@ body {
     }
 
     .form-section::before {
-        background: linear-gradient(90deg, rgba(56, 189, 248, 0.9), rgba(34, 197, 94, 0.5));
+        background: linear-gradient(90deg, rgba(45, 212, 191, 0.92), rgba(251, 191, 36, 0.45));
     }
 
     .table-container {
@@ -450,48 +455,48 @@ body {
     }
 
     #view-dashboard .search-bar-container #btn-search {
-        background: rgba(15, 23, 42, 0.82);
+        background: rgba(16, 17, 20, 0.82);
         color: var(--text-main);
         border-color: var(--glass-border);
     }
 
     #view-dashboard .search-bar-container #btn-search:hover {
-        background: rgba(56, 189, 248, 0.14);
+        background: rgba(45, 212, 191, 0.14);
         color: var(--text-main);
-        border-color: rgba(56, 189, 248, 0.22);
+        border-color: rgba(45, 212, 191, 0.24);
     }
 
     .evidence-qr-frame,
     .evidence-viewer-media,
     .preview-wrap,
     .evidence-item {
-        background: rgba(15, 23, 42, 0.96);
+        background: rgba(16, 17, 20, 0.96);
     }
 
     .evidence-qr-placeholder {
         background:
-            radial-gradient(circle at 25% 25%, rgba(56, 189, 248, 0.12) 0 7px, transparent 8px),
-            radial-gradient(circle at 75% 25%, rgba(56, 189, 248, 0.12) 0 7px, transparent 8px),
-            radial-gradient(circle at 25% 75%, rgba(56, 189, 248, 0.12) 0 7px, transparent 8px),
-            radial-gradient(circle at 75% 75%, rgba(56, 189, 248, 0.12) 0 7px, transparent 8px),
-            linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(15, 23, 42, 0.18));
+            radial-gradient(circle at 25% 25%, rgba(45, 212, 191, 0.12) 0 7px, transparent 8px),
+            radial-gradient(circle at 75% 25%, rgba(45, 212, 191, 0.12) 0 7px, transparent 8px),
+            radial-gradient(circle at 25% 75%, rgba(45, 212, 191, 0.12) 0 7px, transparent 8px),
+            radial-gradient(circle at 75% 75%, rgba(45, 212, 191, 0.12) 0 7px, transparent 8px),
+            linear-gradient(135deg, rgba(45, 212, 191, 0.08), rgba(24, 27, 34, 0.18));
     }
 
     .evidence-qr-placeholder-card {
         background:
-            linear-gradient(90deg, rgba(56, 189, 248, 0.05) 50%, transparent 50%) 0 0 / 18px 18px,
-            linear-gradient(0deg, rgba(56, 189, 248, 0.05) 50%, transparent 50%) 0 0 / 18px 18px,
-            rgba(15, 23, 42, 0.95);
+            linear-gradient(90deg, rgba(45, 212, 191, 0.05) 50%, transparent 50%) 0 0 / 18px 18px,
+            linear-gradient(0deg, rgba(45, 212, 191, 0.05) 50%, transparent 50%) 0 0 / 18px 18px,
+            rgba(24, 27, 34, 0.95);
         color: var(--text-main);
         border-color: rgba(148, 163, 184, 0.28);
     }
 
     .evidence-qr-placeholder-mark {
-        border-color: #38bdf8;
+        border-color: #2dd4bf;
         background:
-            linear-gradient(90deg, transparent 0 18%, #38bdf8 18% 22%, transparent 22% 34%, #38bdf8 34% 38%, transparent 38% 60%, #38bdf8 60% 64%, transparent 64% 100%),
-            linear-gradient(0deg, transparent 0 18%, #38bdf8 18% 22%, transparent 22% 34%, #38bdf8 34% 38%, transparent 38% 60%, #38bdf8 60% 64%, transparent 64% 100%),
-            rgba(15, 23, 42, 0.98);
+            linear-gradient(90deg, transparent 0 18%, #2dd4bf 18% 22%, transparent 22% 34%, #2dd4bf 34% 38%, transparent 38% 60%, #2dd4bf 60% 64%, transparent 64% 100%),
+            linear-gradient(0deg, transparent 0 18%, #2dd4bf 18% 22%, transparent 22% 34%, #2dd4bf 34% 38%, transparent 38% 60%, #2dd4bf 60% 64%, transparent 64% 100%),
+            rgba(16, 17, 20, 0.98);
     }
 
     .evidence-qr-placeholder p,
@@ -508,24 +513,24 @@ body {
     }
 
     .evidence-missing-list li {
-        background: rgba(15, 23, 42, 0.78);
+        background: rgba(16, 17, 20, 0.78);
         border-color: rgba(148, 163, 184, 0.14);
     }
 
     .evidence-missing-list li.is-uploaded {
-        background: rgba(34, 197, 94, 0.12);
-        border-color: rgba(34, 197, 94, 0.18);
-        color: #86efac;
+        background: rgba(52, 211, 153, 0.12);
+        border-color: rgba(52, 211, 153, 0.20);
+        color: #a7f3d0;
     }
 
     .evidence-missing-list li.is-missing {
-        background: rgba(245, 158, 11, 0.12);
-        border-color: rgba(245, 158, 11, 0.18);
+        background: rgba(251, 191, 36, 0.12);
+        border-color: rgba(251, 191, 36, 0.20);
         color: #fbbf24;
     }
 
     .evidence-label {
-        background: rgba(2, 6, 23, 0.56);
+        background: rgba(0, 0, 0, 0.58);
         color: #f8fafc;
         text-shadow: 0 1px 2px rgba(2, 6, 23, 0.65);
     }
@@ -535,7 +540,7 @@ body {
     }
 
     .evidence-item img {
-        background: rgba(15, 23, 42, 0.96);
+        background: rgba(16, 17, 20, 0.96);
     }
 
     .evidence-delete {
@@ -544,100 +549,100 @@ body {
 
     .evidence-viewer-backdrop,
     .sale-cancel-backdrop {
-        background: rgba(2, 6, 23, 0.72);
+        background: rgba(0, 0, 0, 0.72);
     }
 
     .evidence-viewer-dialog,
     .sale-cancel-dialog {
-        background: linear-gradient(180deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
+        background: linear-gradient(180deg, rgba(32, 36, 45, 0.98), rgba(24, 27, 34, 0.98));
         border-color: rgba(148, 163, 184, 0.18);
         box-shadow: var(--shadow-lg);
     }
 
     .evidence-viewer-counter {
-        background: rgba(15, 23, 42, 0.9);
+        background: rgba(16, 17, 20, 0.9);
         color: var(--text-main);
     }
 
     .dev-debug-card {
-        border-color: rgba(56, 189, 248, 0.18);
-        background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.96));
+        border-color: rgba(45, 212, 191, 0.20);
+        background: linear-gradient(180deg, rgba(32, 36, 45, 0.95), rgba(24, 27, 34, 0.96));
     }
 
     .dev-debug-grid > div {
-        background: rgba(15, 23, 42, 0.82);
+        background: rgba(16, 17, 20, 0.82);
         border-color: rgba(148, 163, 184, 0.14);
     }
 
     .photo-card {
-        background: rgba(15, 23, 42, 0.92);
+        background: rgba(24, 27, 34, 0.94);
         border-color: rgba(148, 163, 184, 0.16);
         box-shadow: var(--shadow-sm);
     }
 
     .photo-card-top {
-        background: rgba(30, 41, 59, 0.98);
+        background: rgba(32, 36, 45, 0.98);
         border-bottom-color: rgba(148, 163, 184, 0.12);
     }
 
     .photo-actions {
-        background: rgba(15, 23, 42, 0.74);
+        background: rgba(16, 17, 20, 0.74);
         border-top-color: rgba(148, 163, 184, 0.12);
     }
 
     .photo-card.uploaded {
-        background: rgba(34, 197, 94, 0.12);
-        border-color: rgba(34, 197, 94, 0.28);
+        background: rgba(52, 211, 153, 0.12);
+        border-color: rgba(52, 211, 153, 0.30);
     }
 
     .photo-card.uploaded .photo-card-top {
-        background: rgba(34, 197, 94, 0.12);
-        border-bottom-color: rgba(34, 197, 94, 0.16);
+        background: rgba(52, 211, 153, 0.12);
+        border-bottom-color: rgba(52, 211, 153, 0.18);
     }
 
     .photo-card.uploaded .photo-order,
     .photo-card.uploaded .photo-title,
     .photo-card.uploaded .photo-status {
-        color: #bbf7d0;
+        color: #a7f3d0;
     }
 
     .photo-card.uploaded .preview-wrap {
-        background: rgba(34, 197, 94, 0.08);
+        background: rgba(52, 211, 153, 0.08);
     }
 
     .photo-card.uploaded .photo-actions {
-        background: rgba(15, 23, 42, 0.78);
-        border-top-color: rgba(34, 197, 94, 0.16);
+        background: rgba(16, 17, 20, 0.78);
+        border-top-color: rgba(52, 211, 153, 0.18);
     }
 
     .photo-card.uploaded .file-button,
     .photo-card.uploaded .clear-button {
-        background: rgba(15, 23, 42, 0.82);
-        border-color: rgba(34, 197, 94, 0.16);
-        color: #bbf7d0;
+        background: rgba(16, 17, 20, 0.82);
+        border-color: rgba(52, 211, 153, 0.18);
+        color: #a7f3d0;
     }
 
     .photo-card.uploading {
-        border-color: rgba(56, 189, 248, 0.32);
+        border-color: rgba(45, 212, 191, 0.36);
     }
 
     .photo-card.uploading .photo-status {
-        color: #7dd3fc;
+        color: #99f6e4;
     }
 
     .photo-card.focus-next {
-        border-color: rgba(56, 189, 248, 0.9);
-        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.36), var(--shadow-md);
+        border-color: rgba(45, 212, 191, 0.9);
+        box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.38), var(--shadow-md);
     }
 
     .photo-card.focus-next .photo-status {
-        background: rgba(56, 189, 248, 0.14);
-        color: #7dd3fc;
+        background: rgba(45, 212, 191, 0.14);
+        color: #99f6e4;
     }
 
     .photo-card.focus-next .file-button {
-        background: rgba(56, 189, 248, 0.08);
-        border-color: rgba(56, 189, 248, 0.22);
+        background: rgba(45, 212, 191, 0.08);
+        border-color: rgba(45, 212, 191, 0.24);
     }
 
     .photo-note,
