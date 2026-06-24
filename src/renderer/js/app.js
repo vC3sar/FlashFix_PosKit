@@ -1101,6 +1101,7 @@ const App = {
             imei_serial: document.getElementById('f-imei_serial').value,
             reported_issue: document.getElementById('f-reported_issue').value,
             diagnosis: document.getElementById('f-diagnosis').value,
+            internal_notes: document.getElementById('f-internal_notes').value,
             total_cost: parseFloat(document.getElementById('f-total_cost').value) || 0,
             advance_payment: parseFloat(document.getElementById('f-advance_payment').value) || 0,
             warranty_days: parseInt(document.getElementById('f-warranty_days').value) || 30
@@ -1142,6 +1143,7 @@ const App = {
             document.getElementById('d-phone').textContent = order.customer_phone;
             document.getElementById('d-device').textContent = `${order.device_brand} ${order.device_model} (${order.device_type})`;
             document.getElementById('d-issue').textContent = order.reported_issue;
+            document.getElementById('d-internal-notes').textContent = String(order.internal_notes || '').trim() || 'Sin notas internas';
             document.getElementById('d-total').textContent = this.formatMoney(order.total_cost);
             document.getElementById('d-advance').textContent = this.formatMoney(order.advance_payment);
             document.getElementById('d-balance').textContent = this.formatMoney(order.remaining_balance);
@@ -1184,6 +1186,7 @@ const App = {
         document.getElementById('f-imei_serial').value = order.imei_serial;
         document.getElementById('f-reported_issue').value = order.reported_issue;
         document.getElementById('f-diagnosis').value = order.diagnosis;
+        document.getElementById('f-internal_notes').value = order.internal_notes || '';
         document.getElementById('f-total_cost').value = order.total_cost;
         document.getElementById('f-advance_payment').value = order.advance_payment;
         document.getElementById('f-warranty_days').value = order.warranty_days;

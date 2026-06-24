@@ -487,6 +487,12 @@
                                     <label>Diagnóstico Técnico / Trabajo a Realizar</label>
                                     <textarea id="f-diagnosis" rows="2"></textarea>
                                 </div>
+                                <div class="form-group">
+                                    <label>Notas del técnico</label>
+                                    <textarea id="f-internal_notes" rows="3"
+                                        placeholder="Observaciones internas, acuerdos o seguimiento técnico"></textarea>
+                                    <small class="detail-note-help">Solo visible para el técnico. No se incluye en PDF ni en mensajes al cliente.</small>
+                                </div>
                             </div>
 
                             <!-- Sección: Costos -->
@@ -675,6 +681,12 @@
                         </div>
 
                         <div class="detail-column detail-column-right">
+                            <div class="detail-card internal-note-card">
+                                <h3>Notas internas del técnico</h3>
+                                <p class="detail-note-text" id="d-internal-notes">--</p>
+                                <p class="detail-note-help">Solo visible para el técnico. No se imprime en el PDF ni se envía por WhatsApp.</p>
+                            </div>
+
                             <div class="detail-card evidence-card">
                                 <div class="evidence-header">
                                     <div>

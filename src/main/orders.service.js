@@ -85,7 +85,7 @@ function createOrder(orderData) {
         received_at: orderData.received_at || now,
         warranty_days: orderData.warranty_days || 30,
         warranty_terms: terms,
-        internal_notes: orderData.internal_notes || '',
+        internal_notes: String(orderData.internal_notes || '').trim(),
         created_at: now,
         updated_at: now
     });
@@ -114,7 +114,11 @@ function updateOrder(id, orderData) {
     for (const field of allowedFields) {
         if (orderData[field] !== undefined) {
             updateFields.push(`${field} = @${field}`);
-            params[field] = field === 'customer_phone' ? String(orderData[field] || '').trim() : orderData[field];
+            params[field] = field === 'customer_phone'
+                ? String(orderData[field] || '').trim()
+                : field === 'internal_notes'
+                    ? String(orderData[field] || '').trim()
+                    : orderData[field];
         }
     }
 

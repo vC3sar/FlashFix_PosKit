@@ -624,6 +624,20 @@ body {
     max-width: 100%;
 }
 
+.detail-note-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.55;
+    color: var(--text-main);
+    font-size: 0.96rem;
+}
+
+.detail-note-help {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
 .info-card h3, .evidence-card h3, .status-card h3 {
     margin-bottom: 15px;
     border-bottom: 1px solid var(--border-color);
