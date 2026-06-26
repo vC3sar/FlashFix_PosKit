@@ -312,6 +312,28 @@ body {
         color: #bfdbfe;
     }
 
+    /* Badges semánticos generales (dark mode) */
+    .badge.badge-info {
+        background: rgba(37, 99, 235, 0.16);
+        color: #bfdbfe;
+        border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+    .badge.badge-warning {
+        background: rgba(251, 191, 36, 0.14);
+        color: #fbbf24;
+        border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+    .badge.badge-error {
+        background: rgba(251, 113, 133, 0.14);
+        color: #fecdd3;
+        border: 1px solid rgba(251, 113, 133, 0.25);
+    }
+    .badge.badge-success {
+        background: rgba(52, 211, 153, 0.14);
+        color: #a7f3d0;
+        border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+
     .settings-warning {
         background: linear-gradient(180deg, rgba(251, 191, 36, 0.14), rgba(24, 27, 34, 0.92));
         border-color: rgba(251, 191, 36, 0.22);

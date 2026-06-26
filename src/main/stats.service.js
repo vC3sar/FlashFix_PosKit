@@ -80,6 +80,21 @@ async function getDashboardStats() {
         days_left: Math.max(0, dayjs(order.warranty_until).diff(dayjs(), 'day'))
     }));
 
+    // 4b. Próximos por entregar: órdenes listas para entregar (ordenadas por fecha de creación ascendente)
+    const readyToDeliverQuery = db.prepare(`
+        SELECT id, folio, customer_name, customer_phone, device_brand, device_model, 
+               created_at, total, remaining_balance
+        FROM orders 
+        WHERE status = 'Listo para entregar' 
+          AND trashed_at IS NULL
+        ORDER BY datetime(created_at) ASC
+        LIMIT 8
+    `);
+    const proximosEntregas = readyToDeliverQuery.all().map(order => ({
+        ...order,
+        days_waiting: dayjs().diff(dayjs(order.created_at), 'day')
+    }));
+
     // 5. Desglose de métodos de pago en ventas directas completadas
     const paymentMethodsQuery = db.prepare(`
         SELECT payment_method, COALESCE(SUM(total), 0) AS total 
@@ -195,6 +210,7 @@ async function getDashboardStats() {
             garantias_pendientes: garantiasPendientes
         },
         proximas_garantias: proximasGarantias,
+        proximos_entregas: proximosEntregas,
         ventas_por_metodo: ventasPorMetodo,
         trabajos_por_estado: trabajosPorEstado,
         tops: {

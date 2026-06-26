@@ -1877,6 +1877,9 @@ const App = {
             // Garantías próximas a vencer
             this.renderDashboardWarranties();
 
+            // Próximos por entregar
+            this.renderDashboardReadyToDeliver();
+
             // Tops de marcas, modelos y tipos
             const activeTopTab = document.querySelector('.tab-sub-btn.active');
             const topType = activeTopTab ? activeTopTab.dataset.top : 'marcas';
@@ -2018,6 +2021,56 @@ const App = {
                     <td>${order.device_brand} ${order.device_model}</td>
                     <td>${new Date(order.warranty_until).toLocaleDateString()}</td>
                     <td><span class="badge ${badgeColor}">${daysLeft} ${daysLeft === 1 ? 'día' : 'días'}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary btn-table-action" onclick="app.viewOrderDetailFromDashboard(${order.id})">
+                            <i class="fa-solid fa-eye"></i> Ver
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    },
+
+    renderDashboardReadyToDeliver() {
+        const tbody = document.getElementById('ready-to-deliver-tbody');
+        if (!tbody) return;
+
+        const list = this.dashboardStatsData?.proximos_entregas || [];
+        if (list.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7">
+                        <div class="dashboard-empty-msg">
+                            <i class="fa-solid fa-box-open"></i>
+                            No hay equipos listos para entregar en este momento
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        let html = '';
+        list.forEach(order => {
+            const daysWaiting = order.days_waiting;
+            let waitBadge = 'badge-info';
+            if (daysWaiting >= 7)  waitBadge = 'badge-error';
+            else if (daysWaiting >= 3) waitBadge = 'badge-warning';
+
+            const hasBalance = order.remaining_balance > 0;
+            const balanceHtml = hasBalance
+                ? `<span class="text-warning"><strong>$${this.formatMoney(order.remaining_balance)}</strong></span>`
+                : `<span class="text-success"><i class="fa-solid fa-check"></i> Liquidado</span>`;
+
+            html += `
+                <tr>
+                    <td><strong>${order.folio}</strong></td>
+                    <td>${order.customer_name || 'Sin nombre'}</td>
+                    <td>${order.customer_phone || '—'}</td>
+                    <td>${order.device_brand} ${order.device_model}</td>
+                    <td><span class="badge ${waitBadge}">${daysWaiting === 0 ? 'Hoy' : daysWaiting === 1 ? '1 día' : `${daysWaiting} días`}</span></td>
+                    <td>${balanceHtml}</td>
                     <td>
                         <button class="btn btn-sm btn-secondary btn-table-action" onclick="app.viewOrderDetailFromDashboard(${order.id})">
                             <i class="fa-solid fa-eye"></i> Ver

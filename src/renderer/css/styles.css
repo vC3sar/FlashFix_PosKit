@@ -557,6 +557,12 @@ body {
 .badge.evidence-status--vencida { background: #fef3c7; color: #92400e; }
 .badge.evidence-status--cerrada { background: #e2e8f0; color: #334155; }
 
+/* Badge semánticos generales */
+.badge.badge-info    { background: #dbeafe; color: #1e40af; }
+.badge.badge-warning { background: #fef3c7; color: #92400e; }
+.badge.badge-error   { background: #fee2e2; color: #991b1b; }
+.badge.badge-success { background: #d1fae5; color: #065f46; }
+
 /* Detail View */
 .detail-header {
     display: flex;
@@ -2426,6 +2432,10 @@ body {
 
 .dashboard-col.col-5 {
     flex: 5 1 400px;
+}
+
+.dashboard-col.col-12 {
+    flex: 1 1 100%;
 }
 
 /* Gráfico Histórico */
