@@ -12,6 +12,7 @@ const maintenanceService = require('./maintenance.service');
 const evidenceServerService = require('./evidence-server.service');
 const evidenceSessionService = require('./evidence-session.service');
 const evidencePhotoService = require('./evidence-photo.service');
+const statsService = require('./stats.service');
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 // The package is optional in development, so fall through when it is not installed.
@@ -297,6 +298,11 @@ ipcMain.handle('settings:getAppSettings', () => {
 
 ipcMain.handle('settings:update', (event, updates) => {
     return settingsService.updateAppSettings(updates);
+});
+
+// Stats
+ipcMain.handle('stats:getDashboardStats', () => {
+    return statsService.getDashboardStats();
 });
 
 // Evidence capture

@@ -30,7 +30,7 @@ const App = {
         this.loadAppSettings().catch(() => {});
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
-        this.loadOrders();
+        this.showView('overview');
     },
 
     bindEvents() {
@@ -279,6 +279,25 @@ const App = {
         if (devCloseSession) {
             devCloseSession.addEventListener('click', () => this.closeEvidenceCapture());
         }
+
+        // Eventos del Dashboard (Visión General)
+        document.querySelectorAll('.btn-chart-toggle').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.btn-chart-toggle').forEach(b => b.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+                const days = parseInt(e.currentTarget.dataset.days) || 15;
+                this.renderDashboardChart(days);
+            });
+        });
+
+        document.querySelectorAll('.tab-sub-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.tab-sub-btn').forEach(b => b.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+                const topType = e.currentTarget.dataset.top;
+                this.renderDashboardTops(topType);
+            });
+        });
     },
 
     setupDevPanel() {
@@ -351,7 +370,9 @@ const App = {
         document.getElementById(`view-${viewId}`).classList.add('active');
 
         let title = 'Ordenes';
-        if (viewId === 'order-form') {
+        if (viewId === 'overview') {
+            title = 'Visión General';
+        } else if (viewId === 'order-form') {
             title = document.getElementById('form-order-id').value ? 'Editar Orden' : 'Nueva Orden';
         } else if (viewId === 'order-detail') {
             title = 'Detalle de Orden';
@@ -374,6 +395,8 @@ const App = {
 
         if (viewId === 'dashboard') {
             this.loadOrders().catch(() => {});
+        } else if (viewId === 'overview') {
+            this.loadDashboardStats().catch(() => {});
         } else if (viewId === 'sales') {
             this.loadSales().catch(() => {});
         } else if (viewId === 'settings') {
@@ -1818,6 +1841,470 @@ const App = {
         if (networkWarningEl) {
             networkWarningEl.textContent = server.warning || '';
         }
+    },
+
+    // ==========================================
+    // METODOS DEL DASHBOARD (VISIÓN GENERAL)
+    // ==========================================
+    dashboardStatsData: null,
+
+    async loadDashboardStats() {
+        try {
+            document.getElementById('overview-chart-container').innerHTML = '<div class="chart-loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Cargando estadísticas...</div>';
+            
+            const stats = await window.api.stats.getDashboardStats();
+            this.dashboardStatsData = stats;
+
+            // KPIs principales
+            document.getElementById('val-kpi-caja').textContent = `$${this.formatMoney(stats.kpis.caja_total)}`;
+            document.getElementById('sub-kpi-caja').textContent = `Ventas: $${this.formatMoney(stats.kpis.ventas_directas)} | Abonos: $${this.formatMoney(stats.kpis.abonos_ordenes)}`;
+            
+            document.getElementById('val-kpi-saldo').textContent = `$${this.formatMoney(stats.kpis.saldo_pendiente)}`;
+            document.getElementById('val-kpi-trabajos').textContent = stats.kpis.trabajos_activos;
+            
+            document.getElementById('val-kpi-garantias').textContent = stats.kpis.garantias_vigentes;
+            document.getElementById('sub-kpi-garantias').textContent = `Vencidas: ${stats.kpis.garantias_vencidas} | Pendientes: ${stats.kpis.garantias_pendientes}`;
+
+            // Desgloses y Distribuciones
+            this.renderDashboardPayments();
+            this.renderDashboardStatus();
+
+            // Gráfico histórico diario (por defecto 15 días, según preferencia de usuario)
+            const activeToggle = document.querySelector('.btn-chart-toggle.active');
+            const days = activeToggle ? parseInt(activeToggle.dataset.days) : 15;
+            this.renderDashboardChart(days);
+
+            // Garantías próximas a vencer
+            this.renderDashboardWarranties();
+
+            // Tops de marcas, modelos y tipos
+            const activeTopTab = document.querySelector('.tab-sub-btn.active');
+            const topType = activeTopTab ? activeTopTab.dataset.top : 'marcas';
+            this.renderDashboardTops(topType);
+
+        } catch (error) {
+            console.error('Error al cargar estadísticas del dashboard:', error);
+            document.getElementById('overview-chart-container').innerHTML = `
+                <div class="chart-loading text-danger">
+                    <i class="fa-solid fa-circle-exclamation"></i> 
+                    Error al cargar las estadísticas: ${error.message}
+                </div>
+            `;
+        }
+    },
+
+    renderDashboardPayments() {
+        const listContainer = document.getElementById('payment-methods-list');
+        if (!listContainer) return;
+
+        const salesByMethod = this.dashboardStatsData?.ventas_por_metodo || [];
+        const totalSales = salesByMethod.reduce((sum, item) => sum + item.total, 0);
+
+        if (salesByMethod.length === 0) {
+            listContainer.innerHTML = '<div class="dashboard-empty-msg"><i class="fa-solid fa-wallet"></i> Sin ventas en el sistema</div>';
+            return;
+        }
+
+        let html = '';
+        const methodIcons = {
+            'Efectivo': 'fa-solid fa-money-bill-1-wave',
+            'Transferencia': 'fa-solid fa-building-columns',
+            'Tarjeta': 'fa-solid fa-credit-card',
+            'Mixto': 'fa-solid fa-money-bill-transfer'
+        };
+        
+        const methodColors = {
+            'Efectivo': 'bar-success',
+            'Transferencia': 'bar-income',
+            'Tarjeta': 'bar-accent',
+            'Mixto': 'bar-pending'
+        };
+
+        salesByMethod.forEach(item => {
+            const pct = totalSales > 0 ? (item.total / totalSales) * 100 : 0;
+            const icon = methodIcons[item.method] || 'fa-solid fa-wallet';
+            const colorClass = methodColors[item.method] || 'bar-income';
+
+            html += `
+                <div class="distribution-item">
+                    <div class="distribution-item-info">
+                        <span class="distribution-item-name"><i class="${icon}"></i> ${item.method}</span>
+                        <span class="distribution-item-value">$${this.formatMoney(item.total)} (${pct.toFixed(1)}%)</span>
+                    </div>
+                    <div class="distribution-bar-track">
+                        <div class="distribution-bar-fill ${colorClass}" style="width: ${pct}%"></div>
+                    </div>
+                </div>
+            `;
+        });
+
+        listContainer.innerHTML = html;
+    },
+
+    renderDashboardStatus() {
+        const listContainer = document.getElementById('status-distribution-list');
+        if (!listContainer) return;
+
+        const statusCounts = this.dashboardStatsData?.trabajos_por_estado || [];
+        const totalJobs = statusCounts.reduce((sum, item) => sum + item.count, 0);
+
+        if (statusCounts.length === 0) {
+            listContainer.innerHTML = '<div class="dashboard-empty-msg"><i class="fa-solid fa-list-check"></i> Sin trabajos activos en taller</div>';
+            return;
+        }
+
+        let html = '';
+        const statusColors = {
+            'Recibido': 'bar-income',
+            'En revisión': 'bar-pending',
+            'En reparación': 'bar-active',
+            'Listo para entregar': 'bar-success',
+            'Entregado': 'bar-success',
+            'En garantía': 'bar-accent',
+            'Cancelado': 'bar-accent'
+        };
+
+        statusCounts.forEach(item => {
+            const pct = totalJobs > 0 ? (item.count / totalJobs) * 100 : 0;
+            const colorClass = statusColors[item.status] || 'bar-income';
+
+            html += `
+                <div class="distribution-item">
+                    <div class="distribution-item-info">
+                        <span class="distribution-item-name">${item.status}</span>
+                        <span class="distribution-item-value">${item.count} (${pct.toFixed(1)}%)</span>
+                    </div>
+                    <div class="distribution-bar-track">
+                        <div class="distribution-bar-fill ${colorClass}" style="width: ${pct}%"></div>
+                    </div>
+                </div>
+            `;
+        });
+
+        listContainer.innerHTML = html;
+    },
+
+    renderDashboardWarranties() {
+        const tbody = document.getElementById('expiring-warranties-tbody');
+        if (!tbody) return;
+
+        const list = this.dashboardStatsData?.proximas_garantias || [];
+        if (list.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6">
+                        <div class="dashboard-empty-msg">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            Sin garantías vigentes en este momento
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        let html = '';
+        list.forEach(order => {
+            const daysLeft = order.days_left;
+            let badgeColor = 'warranty-vigente';
+            if (daysLeft <= 3) {
+                badgeColor = 'warranty-pendiente';
+            }
+            
+            html += `
+                <tr>
+                    <td><strong>${order.folio}</strong></td>
+                    <td>${order.customer_name || 'Sin nombre'}</td>
+                    <td>${order.device_brand} ${order.device_model}</td>
+                    <td>${new Date(order.warranty_until).toLocaleDateString()}</td>
+                    <td><span class="badge ${badgeColor}">${daysLeft} ${daysLeft === 1 ? 'día' : 'días'}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-secondary btn-table-action" onclick="app.viewOrderDetailFromDashboard(${order.id})">
+                            <i class="fa-solid fa-eye"></i> Ver
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    },
+
+    viewOrderDetailFromDashboard(orderId) {
+        this.loadOrderDetail(orderId).catch(() => {
+            alert('No se pudo abrir el detalle de la orden.');
+        });
+    },
+
+    renderDashboardTops(type = 'marcas') {
+        const container = document.getElementById('tops-list-content');
+        if (!container) return;
+
+        let list = [];
+        if (type === 'marcas') {
+            list = this.dashboardStatsData?.tops?.marcas || [];
+        } else if (type === 'modelos') {
+            list = this.dashboardStatsData?.tops?.modelos || [];
+        } else if (type === 'tipos') {
+            list = this.dashboardStatsData?.tops?.tipos || [];
+        }
+
+        if (list.length === 0) {
+            container.innerHTML = '<div class="dashboard-empty-msg"><i class="fa-solid fa-fire"></i> Sin datos registrados</div>';
+            return;
+        }
+
+        let html = '';
+        list.forEach((item, index) => {
+            const rank = index + 1;
+            html += `
+                <div class="top-item">
+                    <div class="top-item-left">
+                        <span class="top-rank rank-${rank}">${rank}</span>
+                        <span class="top-name" title="${item.name}">${item.name}</span>
+                    </div>
+                    <span class="top-count-badge">${item.count} ${item.count === 1 ? 'trabajo' : 'trabajos'}</span>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    },
+
+    renderDashboardChart(days = 15) {
+        const container = document.getElementById('overview-chart-container');
+        if (!container || !this.dashboardStatsData) return;
+
+        const allSeries = this.dashboardStatsData.series_diarias || [];
+        const data = allSeries.slice(-days);
+
+        if (data.length === 0) {
+            container.innerHTML = '<div class="dashboard-empty-msg"><i class="fa-solid fa-chart-column"></i> Sin datos en el rango de fechas</div>';
+            return;
+        }
+
+        const width = 750;
+        const height = 280;
+        const padding = { top: 25, right: 45, bottom: 35, left: 55 };
+        const chartWidth = width - padding.left - padding.right;
+        const chartHeight = height - padding.top - padding.bottom;
+
+        const maxIncome = Math.max(...data.map(d => d.total_income), 100);
+        const maxJobs = Math.max(...data.map(d => Math.max(d.created_jobs, d.delivered_jobs)), 5);
+
+        // Redondear máximos para escalas legibles
+        const roundedMaxIncome = Math.ceil(maxIncome / 100) * 100;
+        const roundedMaxJobs = Math.ceil(maxJobs / 5) * 5;
+
+        // Generar SVG
+        let svg = `<svg viewBox="0 0 ${width} ${height}" class="chart-svg" width="100%" height="100%">`;
+        
+        // Definir gradientes
+        svg += `
+            <defs>
+                <linearGradient id="income-gradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="var(--primary-color)" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="var(--primary-color)" stop-opacity="0.00" />
+                </linearGradient>
+            </defs>
+        `;
+
+        // 1. Dibujar líneas de cuadrícula horizontales (4 divisiones)
+        const gridDivisions = 4;
+        for (let i = 0; i <= gridDivisions; i++) {
+            const y = padding.top + (i / gridDivisions) * chartHeight;
+            svg += `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" class="chart-grid-line" />`;
+            
+            // Etiquetas Y izquierda (Ingresos)
+            const incomeVal = roundedMaxIncome * (1 - i / gridDivisions);
+            svg += `<text x="${padding.left - 10}" y="${y + 4}" text-anchor="end" class="chart-axis-text">$${Math.round(incomeVal)}</text>`;
+            
+            // Etiquetas Y derecha (Trabajos)
+            const jobsVal = roundedMaxJobs * (1 - i / gridDivisions);
+            svg += `<text x="${width - padding.right + 10}" y="${y + 4}" text-anchor="start" class="chart-axis-text">${Math.round(jobsVal)}</text>`;
+        }
+
+        // Calcular puntos
+        const n = data.length;
+        const points = data.map((d, i) => {
+            const x = padding.left + (i / (n - 1)) * chartWidth;
+            const yIncome = padding.top + (1 - d.total_income / roundedMaxIncome) * chartHeight;
+            const yCreated = padding.top + (1 - d.created_jobs / roundedMaxJobs) * chartHeight;
+            const yDelivered = padding.top + (1 - d.delivered_jobs / roundedMaxJobs) * chartHeight;
+            return { x, yIncome, yCreated, yDelivered, raw: d };
+        });
+
+        // 2. Dibujar área de Ingresos con gradiente
+        let areaPath = `M ${points[0].x} ${height - padding.bottom}`;
+        points.forEach(p => {
+            areaPath += ` L ${p.x} ${p.yIncome}`;
+        });
+        areaPath += ` L ${points[n-1].x} ${height - padding.bottom} Z`;
+        svg += `<path d="${areaPath}" fill="url(#income-gradient)" />`;
+
+        // 3. Dibujar líneas de los gráficos
+        let pathIncome = `M ${points[0].x} ${points[0].yIncome}`;
+        let pathCreated = `M ${points[0].x} ${points[0].yCreated}`;
+        let pathDelivered = `M ${points[0].x} ${points[0].yDelivered}`;
+        
+        for (let i = 1; i < n; i++) {
+            pathIncome += ` L ${points[i].x} ${points[i].yIncome}`;
+            pathCreated += ` L ${points[i].x} ${points[i].yCreated}`;
+            pathDelivered += ` L ${points[i].x} ${points[i].yDelivered}`;
+        }
+
+        svg += `<path d="${pathIncome}" class="chart-line line-income" />`;
+        svg += `<path d="${pathCreated}" class="chart-line line-created" />`;
+        svg += `<path d="${pathDelivered}" class="chart-line line-delivered" />`;
+
+        // 4. Dibujar etiquetas del eje X (Fechas)
+        const labelInterval = days === 30 ? 2 : 1;
+        points.forEach((p, i) => {
+            if (i % labelInterval === 0) {
+                svg += `<text x="${p.x}" y="${height - padding.bottom + 18}" text-anchor="middle" class="chart-axis-text">${p.raw.formatted_date}</text>`;
+                svg += `<line x1="${p.x}" y1="${height - padding.bottom}" x2="${p.x}" y2="${height - padding.bottom + 4}" class="chart-axis-line" />`;
+            }
+        });
+
+        // Eje X basal
+        svg += `<line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" class="chart-axis-line" />`;
+
+        // 5. Dibujar los puntos del gráfico
+        points.forEach((p, i) => {
+            svg += `<circle cx="${p.x}" cy="${p.yIncome}" r="3.5" class="chart-point point-income" data-idx="${i}" />`;
+            svg += `<circle cx="${p.x}" cy="${p.yCreated}" r="3" class="chart-point point-created" data-idx="${i}" />`;
+            svg += `<circle cx="${p.x}" cy="${p.yDelivered}" r="3" class="chart-point point-delivered" data-idx="${i}" />`;
+        });
+
+        // 6. Elementos interactivos del Tooltip
+        svg += `<line id="chart-guide-line" x1="0" y1="${padding.top}" x2="0" y2="${height - padding.bottom}" stroke="var(--border-color)" stroke-width="1" stroke-dasharray="3 3" style="display:none;" />`;
+        svg += `<circle id="chart-focus-income" r="6" class="chart-point point-income" style="display:none; pointer-events:none;" />`;
+        svg += `<circle id="chart-focus-created" r="5" class="chart-point point-created" style="display:none; pointer-events:none;" />`;
+        svg += `<circle id="chart-focus-delivered" r="5" class="chart-point point-delivered" style="display:none; pointer-events:none;" />`;
+        
+        // Caja de Tooltip flotante
+        svg += `
+            <g id="chart-tooltip" style="display:none; pointer-events:none; z-index: 100;">
+                <rect class="chart-tooltip-frame" width="160" height="84" />
+                <text class="chart-tooltip-text chart-tooltip-title" x="12" y="20">Fecha</text>
+                <text class="chart-tooltip-text" x="12" y="40">
+                    <tspan fill="var(--text-muted)">Ingresos: </tspan>
+                    <tspan id="tooltip-val-income" class="chart-tooltip-value" fill="var(--primary-color)">$0.00</tspan>
+                </text>
+                <text class="chart-tooltip-text" x="12" y="56">
+                    <tspan fill="var(--text-muted)">Ingresados: </tspan>
+                    <tspan id="tooltip-val-created" fill="var(--warning)" font-weight="600">0</tspan>
+                </text>
+                <text class="chart-tooltip-text" x="12" y="72">
+                    <tspan fill="var(--text-muted)">Entregados: </tspan>
+                    <tspan id="tooltip-val-delivered" fill="var(--success)" font-weight="600">0</tspan>
+                </text>
+            </g>
+        `;
+
+        // 7. Zonas de hover vertical
+        const sliceWidth = chartWidth / (n - 1);
+        data.forEach((d, i) => {
+            let xStart;
+            if (i === 0) {
+                xStart = padding.left;
+            } else {
+                xStart = points[i].x - sliceWidth / 2;
+            }
+            
+            let xEnd;
+            if (i === n - 1) {
+                xEnd = width - padding.right;
+            } else {
+                xEnd = points[i].x + sliceWidth / 2;
+            }
+            
+            const w = xEnd - xStart;
+            
+            svg += `
+                <rect 
+                    x="${xStart}" 
+                    y="${padding.top}" 
+                    width="${w}" 
+                    height="${chartHeight}" 
+                    fill="transparent" 
+                    style="cursor:crosshair;" 
+                    onmouseenter="app.showChartTooltip(${i}, ${JSON.stringify(points[i]).replace(/"/g, '&quot;')})"
+                    onmousemove="app.moveChartTooltip(${i})"
+                    onmouseleave="app.hideChartTooltip()"
+                />
+            `;
+        });
+
+        svg += '</svg>';
+        container.innerHTML = svg;
+    },
+
+    showChartTooltip(idx, p) {
+        const guideLine = document.getElementById('chart-guide-line');
+        const tooltip = document.getElementById('chart-tooltip');
+        
+        const focusIncome = document.getElementById('chart-focus-income');
+        const focusCreated = document.getElementById('chart-focus-created');
+        const focusDelivered = document.getElementById('chart-focus-delivered');
+
+        if (!guideLine || !tooltip) return;
+
+        guideLine.setAttribute('x1', p.x);
+        guideLine.setAttribute('x2', p.x);
+        guideLine.style.display = 'block';
+
+        if (focusIncome) {
+            focusIncome.setAttribute('cx', p.x);
+            focusIncome.setAttribute('cy', p.yIncome);
+            focusIncome.style.display = 'block';
+        }
+        if (focusCreated) {
+            focusCreated.setAttribute('cx', p.x);
+            focusCreated.setAttribute('cy', p.yCreated);
+            focusCreated.style.display = 'block';
+        }
+        if (focusDelivered) {
+            focusDelivered.setAttribute('cx', p.x);
+            focusDelivered.setAttribute('cy', p.yDelivered);
+            focusDelivered.style.display = 'block';
+        }
+
+        const dateFormatted = new Date(p.raw.date + 'T00:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
+        tooltip.querySelector('.chart-tooltip-title').textContent = dateFormatted;
+        document.getElementById('tooltip-val-income').textContent = `$${this.formatMoney(p.raw.total_income)}`;
+        document.getElementById('tooltip-val-created').textContent = p.raw.created_jobs;
+        document.getElementById('tooltip-val-delivered').textContent = p.raw.delivered_jobs;
+
+        let tooltipX = p.x + 15;
+        if (tooltipX + 160 > 750) {
+            tooltipX = p.x - 175;
+        }
+        
+        let tooltipY = Math.min(p.yIncome, p.yCreated, p.yDelivered) - 35;
+        tooltipY = Math.max(10, Math.min(tooltipY, 280 - 84 - 10));
+
+        tooltip.setAttribute('transform', `translate(${tooltipX}, ${tooltipY})`);
+        tooltip.style.display = 'block';
+    },
+
+    moveChartTooltip(idx) {
+        // Fijado por pasos sobre los puntos de fecha.
+    },
+
+    hideChartTooltip() {
+        const guideLine = document.getElementById('chart-guide-line');
+        const tooltip = document.getElementById('chart-tooltip');
+        
+        const focusIncome = document.getElementById('chart-focus-income');
+        const focusCreated = document.getElementById('chart-focus-created');
+        const focusDelivered = document.getElementById('chart-focus-delivered');
+
+        if (guideLine) guideLine.style.display = 'none';
+        if (tooltip) tooltip.style.display = 'none';
+        
+        if (focusIncome) focusIncome.style.display = 'none';
+        if (focusCreated) focusCreated.style.display = 'none';
+        if (focusDelivered) focusDelivered.style.display = 'none';
     }
 };
 

@@ -677,3 +677,53 @@ body {
     .photo-card.uploaded .preview-placeholder {
         color: var(--text-muted);
     }
+
+/* ==========================================
+   SOPORTE MODO OSCURO: VISIÓN GENERAL
+   ========================================== */
+.kpi-card {
+    background: linear-gradient(180deg, rgba(32, 36, 45, 0.95) 0%, rgba(24, 27, 34, 0.96) 100%);
+    border-color: rgba(148, 163, 184, 0.14);
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.16);
+}
+
+.kpi-card:hover {
+    border-color: rgba(148, 163, 184, 0.28);
+    box-shadow: 0 12px 36px rgba(2, 6, 23, 0.34);
+}
+
+.btn-chart-toggle.active {
+    background: rgba(16, 17, 20, 0.92);
+    color: #3b82f6;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+}
+
+.top-item {
+    background-color: rgba(16, 17, 20, 0.42);
+    border-color: rgba(148, 163, 184, 0.14);
+}
+
+.top-item:hover {
+    background-color: rgba(16, 17, 20, 0.72);
+    border-color: rgba(148, 163, 184, 0.24);
+}
+
+.top-rank.rank-4, 
+.top-rank.rank-5 {
+    background-color: rgba(148, 163, 184, 0.18);
+    color: var(--text-muted);
+}
+
+.chart-grid-line {
+    stroke: rgba(148, 163, 184, 0.08);
+}
+
+.chart-tooltip-frame {
+    fill: rgba(24, 27, 34, 0.98);
+    stroke: rgba(148, 163, 184, 0.22);
+    filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
+}
+
+.chart-tooltip-title {
+    fill: #f8fafc;
+}

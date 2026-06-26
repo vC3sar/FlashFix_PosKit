@@ -56,6 +56,9 @@ contextBridge.exposeInMainWorld('api', {
     whatsapp: {
         open: (order, type) => ipcRenderer.invoke('whatsapp:open', order, type)
     },
+    stats: {
+        getDashboardStats: () => ipcRenderer.invoke('stats:getDashboardStats')
+    },
     system: {
         openExternal: (url) => shell.openExternal(url)
     }

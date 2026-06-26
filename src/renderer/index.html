@@ -28,7 +28,11 @@
                 </button>
             </div>
             <nav class="sidebar-nav">
-                <a href="#" class="nav-item active" data-view="dashboard">
+                <a href="#" class="nav-item active" data-view="overview">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Visión General</span>
+                </a>
+                <a href="#" class="nav-item" data-view="dashboard">
                     <i class="fa-solid fa-chart-pie"></i>
                     <span>Ordenes</span>
                 </a>
@@ -61,8 +65,133 @@
             </header>
 
             <div class="view-container">
+                <!-- VISTA: Visión General (Dashboard) -->
+                <div id="view-overview" class="view active">
+                    <div class="dashboard-kpis-grid">
+                        <div class="kpi-card" id="kpi-caja">
+                            <div class="kpi-icon"><i class="fa-solid fa-cash-register"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Caja Total</span>
+                                <h2 class="kpi-value" id="val-kpi-caja">$0.00</h2>
+                                <span class="kpi-subtext" id="sub-kpi-caja">Ventas: $0.00 | Abonos: $0.00</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card" id="kpi-saldo">
+                            <div class="kpi-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Saldo por Cobrar</span>
+                                <h2 class="kpi-value text-warning" id="val-kpi-saldo">$0.00</h2>
+                                <span class="kpi-subtext">Cuentas pendientes en taller</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card" id="kpi-trabajos">
+                            <div class="kpi-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Trabajos Activos</span>
+                                <h2 class="kpi-value text-primary" id="val-kpi-trabajos">0</h2>
+                                <span class="kpi-subtext">Equipos en proceso de reparación</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card" id="kpi-garantias">
+                            <div class="kpi-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Garantías Vigentes</span>
+                                <h2 class="kpi-value text-success" id="val-kpi-garantias">0</h2>
+                                <span class="kpi-subtext" id="sub-kpi-garantias">Vencidas: 0 | Pendientes: 0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-row">
+                        <!-- Columna Izquierda: Gráfico Histórico -->
+                        <div class="dashboard-col col-7">
+                            <div class="detail-card chart-card">
+                                <div class="chart-header">
+                                    <div class="chart-header-title">
+                                        <h3><i class="fa-solid fa-chart-column"></i> Rendimiento Diario</h3>
+                                        <p>Evolución de ingresos y trabajos registrados</p>
+                                    </div>
+                                    <div class="chart-controls">
+                                        <button class="btn btn-sm btn-chart-toggle active" data-days="15">15 días</button>
+                                        <button class="btn btn-sm btn-chart-toggle" data-days="30">30 días</button>
+                                    </div>
+                                </div>
+                                <div class="chart-legend">
+                                    <span class="legend-item"><span class="legend-color color-income"></span> Ingresos ($)</span>
+                                    <span class="legend-item"><span class="legend-color color-jobs-created"></span> Equipos Ingresados</span>
+                                    <span class="legend-item"><span class="legend-color color-jobs-delivered"></span> Equipos Entregados</span>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <div id="overview-chart-container" class="overview-chart-container">
+                                        <div class="chart-loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Cargando gráfico...</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha: Métodos de Pago y Estados -->
+                        <div class="dashboard-col col-5">
+                            <div class="detail-card distribution-card">
+                                <h3><i class="fa-solid fa-wallet"></i> Métodos de Pago (Ventas)</h3>
+                                <div class="payment-methods-distribution" id="payment-methods-list">
+                                    <!-- Dinámico por JS -->
+                                </div>
+                                <hr class="detail-separator">
+                                <h3><i class="fa-solid fa-list-check"></i> Estados en Taller</h3>
+                                <div class="status-distribution" id="status-distribution-list">
+                                    <!-- Dinámico por JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-row">
+                        <!-- Columna Izquierda: Garantías Próximas a Vencer -->
+                        <div class="dashboard-col col-7">
+                            <div class="detail-card table-card">
+                                <div class="card-header-with-action">
+                                    <h3><i class="fa-solid fa-clock-rotate-left"></i> Próximas Garantías a Vencer</h3>
+                                    <span class="badge badge-info">Acceso rápido</span>
+                                </div>
+                                <div class="table-container dashboard-table-container">
+                                    <table class="data-table dashboard-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Folio</th>
+                                                <th>Cliente</th>
+                                                <th>Equipo</th>
+                                                <th>Vence</th>
+                                                <th>Restan</th>
+                                                <th>Acción</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="expiring-warranties-tbody">
+                                            <!-- Dinámico por JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha: Equipos Frecuentes -->
+                        <div class="dashboard-col col-5">
+                            <div class="detail-card tops-card">
+                                <h3><i class="fa-solid fa-fire"></i> Equipos y Marcas Frecuentes</h3>
+                                <div class="tabs-sublevel">
+                                    <button class="tab-sub-btn active" data-top="marcas">Marcas</button>
+                                    <button class="tab-sub-btn" data-top="modelos">Modelos</button>
+                                    <button class="tab-sub-btn" data-top="tipos">Tipos</button>
+                                </div>
+                                <div class="top-list-container" id="tops-list-content">
+                                    <!-- Dinámico por JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- VISTA: Ordenes (Lista) -->
-                <div id="view-dashboard" class="view active">
+                <div id="view-dashboard" class="view">
                     <div class="search-bar-container">
                         <input type="text" id="search-input" placeholder="Buscar por Folio, Nombre, Teléfono o IMEI..."
                             class="search-input">
