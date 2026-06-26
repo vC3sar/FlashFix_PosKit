@@ -83,7 +83,7 @@ async function getDashboardStats() {
     // 4b. Próximos por entregar: órdenes listas para entregar (ordenadas por fecha de creación ascendente)
     const readyToDeliverQuery = db.prepare(`
         SELECT id, folio, customer_name, customer_phone, device_brand, device_model, 
-               created_at, total, remaining_balance
+               created_at, total_cost, remaining_balance
         FROM orders 
         WHERE status = 'Listo para entregar' 
           AND trashed_at IS NULL
