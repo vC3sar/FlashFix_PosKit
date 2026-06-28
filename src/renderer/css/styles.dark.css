@@ -20,6 +20,7 @@
     --glass-bg-strong: rgba(24, 27, 34, 0.94);
     --glass-border: rgba(232, 238, 245, 0.14);
     --input-bg: rgba(16, 17, 20, 0.82);
+    --select-chevron-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23cbd5e1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.34), 0 10px 24px rgba(0, 0, 0, 0.18);
     --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.18);
     --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.45);
@@ -28,12 +29,16 @@
     --radius-xl: 18px;
 }
 
+html,
+body {
+    color-scheme: dark;
+}
+
 body {
         background:
             radial-gradient(circle at 8% 0%, rgba(37, 99, 235, 0.16), transparent 28%),
             radial-gradient(circle at 94% 8%, rgba(30, 58, 138, 0.14), transparent 24%),
             linear-gradient(135deg, #101114 0%, #151820 52%, #11141a 100%);
-        color-scheme: dark;
     }
 
     .sidebar,
@@ -209,6 +214,35 @@ body {
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
+    .select-input {
+        padding-right: 44px;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        color-scheme: dark;
+        background:
+            linear-gradient(180deg, rgba(16, 17, 20, 0.84), rgba(16, 17, 20, 0.84)),
+            var(--select-chevron-icon) no-repeat right 14px center;
+        background-size: auto, 18px 18px;
+    }
+
+    .status-select {
+        color-scheme: dark;
+        background:
+            linear-gradient(180deg, rgba(24, 27, 34, 0.98), rgba(16, 17, 20, 0.98)),
+            var(--select-chevron-icon) no-repeat right 14px center;
+        background-size: auto, 18px 18px;
+    }
+
+    .select-input option,
+    .select-input optgroup,
+    .status-select option,
+    .status-select optgroup {
+        background: var(--surface-color);
+        color: var(--text-main);
+    }
+
     .search-input::placeholder,
     .select-input::placeholder,
     .form-group input::placeholder,
@@ -238,6 +272,31 @@ body {
         outline: none;
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
         background: rgba(16, 17, 20, 0.96);
+    }
+
+    .select-input:focus {
+        background:
+            linear-gradient(180deg, rgba(16, 17, 20, 0.96), rgba(16, 17, 20, 0.96)),
+            var(--select-chevron-icon) no-repeat right 14px center;
+        background-size: auto, 18px 18px;
+    }
+
+    .status-select:hover {
+        border-color: rgba(59, 130, 246, 0.34);
+        background:
+            linear-gradient(180deg, rgba(24, 27, 34, 0.98), rgba(16, 17, 20, 0.98)),
+            var(--select-chevron-icon) no-repeat right 14px center;
+        background-size: auto, 18px 18px;
+    }
+
+    .status-select:focus {
+        border-color: rgba(59, 130, 246, 0.86);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+        background:
+            linear-gradient(180deg, rgba(16, 17, 20, 0.96), rgba(16, 17, 20, 0.96)),
+            var(--select-chevron-icon) no-repeat right 14px center;
+        background-size: auto, 18px 18px;
     }
 
     .badge {
