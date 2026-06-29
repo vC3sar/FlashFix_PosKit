@@ -36,6 +36,14 @@ let trashPurgeTimer = null;
 let shutdownBackupInProgress = false;
 const isDevelopment = !app.isPackaged;
 
+const notifyBackupStatus = (message, variant = 'info') => {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+        return;
+    }
+
+    mainWindow.webContents.send('backup:status', { message, variant });
+};
+
 const toggleDevTools = (window) => {
     if (!window || window.isDestroyed()) {
         return;
@@ -230,9 +238,18 @@ app.whenReady().then(() => {
         createWindow();
 
         setTimeout(() => {
-            backupService.maybeRunStartupBackup().catch(err => {
-                console.error('No se pudo ejecutar el backup automático de inicio:', err);
-            });
+            backupService.maybeRunStartupBackup()
+                .then((result) => {
+                    if (!result || result?.skipped) {
+                        return;
+                    }
+
+                    notifyBackupStatus('Backup automático de inicio completado.', 'success');
+                })
+                .catch(err => {
+                    console.error('No se pudo ejecutar el backup automático de inicio:', err);
+                    notifyBackupStatus('No se pudo ejecutar el backup automático de inicio: ' + err.message, 'error');
+                });
         }, 0);
 
         app.on('activate', () => {
@@ -270,9 +287,13 @@ app.on('before-quit', (event) => {
 
     (async () => {
         try {
-            await backupService.runAutomaticBackup('shutdown');
+            const result = await backupService.runAutomaticBackup('shutdown');
+            if (result) {
+                notifyBackupStatus('Backup automático de cierre completado.', 'success');
+            }
         } catch (err) {
             console.error('No se pudo ejecutar el backup automático de cierre:', err);
+            notifyBackupStatus('No se pudo ejecutar el backup automático de cierre: ' + err.message, 'error');
         } finally {
             cleanupRuntime();
             app.exit(0);

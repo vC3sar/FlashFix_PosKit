@@ -43,7 +43,8 @@ contextBridge.exposeInMainWorld('api', {
         restoreBackup: (backupId) => ipcRenderer.invoke('backup:restore', backupId),
         deleteBackup: (backupId) => ipcRenderer.invoke('backup:delete', backupId),
         pruneOldBackups: (maxBackups) => ipcRenderer.invoke('backup:prune', maxBackups),
-        chooseDestination: () => ipcRenderer.invoke('backup:chooseDestination')
+        chooseDestination: () => ipcRenderer.invoke('backup:chooseDestination'),
+        onStatus: (callback) => ipcRenderer.on('backup:status', (_event, payload) => callback(payload))
     },
     files: {
         uploadEvidence: (orderId, folio, type) => ipcRenderer.invoke('files:uploadEvidence', orderId, folio, type),

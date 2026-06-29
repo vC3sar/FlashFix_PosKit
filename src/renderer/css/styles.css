@@ -1154,6 +1154,7 @@ body {
 
 .settings-card {
     gap: 16px;
+    margin-bottom: 1.5rem;
 }
 
 .settings-section {

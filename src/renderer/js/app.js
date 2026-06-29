@@ -30,6 +30,12 @@ const App = {
     init() {
         this.isDev = !!window.api.runtime?.isDev;
         this.applyThemeMode(this.getStoredThemeMode());
+        if (window.api.backup?.onStatus) {
+            window.api.backup.onStatus((payload) => {
+                if (!payload?.message) return;
+                this.renderBackupStatus(payload.message, payload.variant || 'info');
+            });
+        }
         this.bindEvents();
         this.setupSidebarCollapse();
         this.setupDevPanel();

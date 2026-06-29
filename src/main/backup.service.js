@@ -364,14 +364,16 @@ async function listBackups() {
 }
 
 async function deleteBackup(backupId) {
-    const backupRoot = getEffectiveBackupRoot();
-    const backupDir = safeBackupDirPath(backupRoot, backupId);
-    if (!fs.existsSync(backupDir)) {
-        throw new Error('El respaldo seleccionado no existe.');
-    }
+    return runExclusive(async () => {
+        const backupRoot = getEffectiveBackupRoot();
+        const backupDir = safeBackupDirPath(backupRoot, backupId);
+        if (!fs.existsSync(backupDir)) {
+            throw new Error('El respaldo seleccionado no existe.');
+        }
 
-    await fsp.rm(backupDir, { recursive: true, force: true });
-    return listBackups();
+        await fsp.rm(backupDir, { recursive: true, force: true });
+        return listBackups();
+    });
 }
 
 async function pruneOldBackups(maxBackups = DEFAULT_MAX_BACKUPS) {
