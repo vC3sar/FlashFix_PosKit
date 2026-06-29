@@ -19,6 +19,13 @@ function initDatabase(userDataPath) {
     }
 
     const dbPath = path.join(dbDir, 'reparacell.db');
+    if (db) {
+        try {
+            db.close();
+        } catch (error) {
+            // Ignore close errors while replacing the connection.
+        }
+    }
     db = new Database(dbPath, { verbose: null }); // poner console.log para debug si es necesario
 
     // Habilitar claves foráneas
@@ -217,7 +224,20 @@ function getDb() {
     return db;
 }
 
+function closeDatabase() {
+    if (!db) {
+        return;
+    }
+
+    try {
+        db.close();
+    } finally {
+        db = undefined;
+    }
+}
+
 module.exports = {
     initDatabase,
-    getDb
+    getDb,
+    closeDatabase
 };

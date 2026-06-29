@@ -2,6 +2,8 @@ const { getDb } = require('./database');
 
 const DEFAULT_BUSINESS_NAME = 'ReparaCell Cabada';
 const DEFAULT_THEME_MODE = 'system';
+const DEFAULT_BACKUP_MAX = 10;
+const DEFAULT_BACKUP_AUTO_ENABLED = true;
 
 function normalizeThemeMode(value) {
     const normalized = String(value ?? '').trim().toLowerCase();
@@ -9,6 +11,36 @@ function normalizeThemeMode(value) {
         return normalized;
     }
     return DEFAULT_THEME_MODE;
+}
+
+function normalizeBooleanSetting(value, fallback = DEFAULT_BACKUP_AUTO_ENABLED) {
+    if (typeof value === 'boolean') {
+        return value;
+    }
+
+    if (value === undefined || value === null || value === '') {
+        return !!fallback;
+    }
+
+    const normalized = String(value).trim().toLowerCase();
+    if (['1', 'true', 'yes', 'on', 'si', 'sí'].includes(normalized)) {
+        return true;
+    }
+
+    if (['0', 'false', 'no', 'off'].includes(normalized)) {
+        return false;
+    }
+
+    return !!fallback;
+}
+
+function normalizePositiveInteger(value, fallback = DEFAULT_BACKUP_MAX) {
+    const parsed = Number.parseInt(String(value ?? '').trim(), 10);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+        return fallback;
+    }
+
+    return parsed;
 }
 
 function getSettingValue(key, fallback = '') {
@@ -37,6 +69,18 @@ function getAppSettings() {
     };
 }
 
+function getBackupSettings() {
+    const autoEnabled = normalizeBooleanSetting(getSettingValue('backup_auto_enabled', DEFAULT_BACKUP_AUTO_ENABLED ? '1' : '0'));
+    return {
+        destination: getSettingValue('backup_destination', ''),
+        max_backups: normalizePositiveInteger(getSettingValue('backup_max_backups', String(DEFAULT_BACKUP_MAX)), DEFAULT_BACKUP_MAX),
+        auto_enabled: autoEnabled,
+        last_auto_backup_at: getSettingValue('backup_last_auto_backup_at', ''),
+        default_max_backups: DEFAULT_BACKUP_MAX,
+        default_auto_enabled: DEFAULT_BACKUP_AUTO_ENABLED
+    };
+}
+
 function updateAppSettings(updates = {}) {
     if (Object.prototype.hasOwnProperty.call(updates, 'business_name')) {
         const nextBusinessName = String(updates.business_name ?? '').trim() || DEFAULT_BUSINESS_NAME;
@@ -51,12 +95,41 @@ function updateAppSettings(updates = {}) {
     return getAppSettings();
 }
 
+function updateBackupSettings(updates = {}) {
+    if (Object.prototype.hasOwnProperty.call(updates, 'destination')) {
+        const nextDestination = String(updates.destination ?? '').trim();
+        setSettingValue('backup_destination', nextDestination);
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'max_backups')) {
+        const nextMaxBackups = normalizePositiveInteger(updates.max_backups, DEFAULT_BACKUP_MAX);
+        setSettingValue('backup_max_backups', String(nextMaxBackups));
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'auto_enabled')) {
+        const nextAutoEnabled = normalizeBooleanSetting(updates.auto_enabled, DEFAULT_BACKUP_AUTO_ENABLED);
+        setSettingValue('backup_auto_enabled', nextAutoEnabled ? '1' : '0');
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'last_auto_backup_at')) {
+        const nextLastAutoBackupAt = String(updates.last_auto_backup_at ?? '').trim();
+        setSettingValue('backup_last_auto_backup_at', nextLastAutoBackupAt);
+    }
+
+    return getBackupSettings();
+}
+
 module.exports = {
     DEFAULT_BUSINESS_NAME,
     DEFAULT_THEME_MODE,
+    DEFAULT_BACKUP_MAX,
+    DEFAULT_BACKUP_AUTO_ENABLED,
     normalizeThemeMode,
     getSettingValue,
     setSettingValue,
     getAppSettings,
-    updateAppSettings
+    getBackupSettings,
+    updateBackupSettings,
+    normalizeBooleanSetting,
+    normalizePositiveInteger
 };

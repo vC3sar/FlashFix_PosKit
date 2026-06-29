@@ -9,6 +9,7 @@ const qrService = require('./qr.service');
 const whatsappService = require('./whatsapp.service');
 const salesService = require('./sales.service');
 const maintenanceService = require('./maintenance.service');
+const backupService = require('./backup.service');
 const evidenceServerService = require('./evidence-server.service');
 const evidenceSessionService = require('./evidence-session.service');
 const evidencePhotoService = require('./evidence-photo.service');
@@ -32,6 +33,7 @@ if (shouldQuitForSquirrel) {
 let mainWindow;
 let evidenceServerInfo = null;
 let trashPurgeTimer = null;
+let shutdownBackupInProgress = false;
 const isDevelopment = !app.isPackaged;
 
 const toggleDevTools = (window) => {
@@ -187,6 +189,21 @@ const createWindow = () => {
     mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
 };
 
+const cleanupRuntime = () => {
+    if (trashPurgeTimer) {
+        clearInterval(trashPurgeTimer);
+        trashPurgeTimer = null;
+    }
+
+    evidenceServerService.stopEvidenceServer();
+
+    try {
+        dbService.closeDatabase();
+    } catch (error) {
+        console.error('No se pudo cerrar la base de datos durante el apagado:', error);
+    }
+};
+
 app.whenReady().then(() => {
     (async () => {
         process.env.REPAIRCELL_DEV = isDevelopment ? '1' : '0';
@@ -212,6 +229,12 @@ app.whenReady().then(() => {
 
         createWindow();
 
+        setTimeout(() => {
+            backupService.maybeRunStartupBackup().catch(err => {
+                console.error('No se pudo ejecutar el backup automático de inicio:', err);
+            });
+        }, 0);
+
         app.on('activate', () => {
             if (BrowserWindow.getAllWindows().length === 0) {
                 createWindow();
@@ -229,12 +252,32 @@ app.on('window-all-closed', () => {
     }
 });
 
-app.on('before-quit', () => {
-    if (trashPurgeTimer) {
-        clearInterval(trashPurgeTimer);
-        trashPurgeTimer = null;
+app.on('before-quit', (event) => {
+    const backupSettings = backupService.getBackupSettings();
+
+    if (!backupSettings.auto_enabled) {
+        cleanupRuntime();
+        return;
     }
-    evidenceServerService.stopEvidenceServer();
+
+    if (shutdownBackupInProgress) {
+        event.preventDefault();
+        return;
+    }
+
+    event.preventDefault();
+    shutdownBackupInProgress = true;
+
+    (async () => {
+        try {
+            await backupService.runAutomaticBackup('shutdown');
+        } catch (err) {
+            console.error('No se pudo ejecutar el backup automático de cierre:', err);
+        } finally {
+            cleanupRuntime();
+            app.exit(0);
+        }
+    })();
 });
 
 // IPC Handlers
@@ -345,6 +388,67 @@ ipcMain.handle('settings:getAppSettings', () => {
 
 ipcMain.handle('settings:update', (event, updates) => {
     return settingsService.updateAppSettings(updates);
+});
+
+// Backups
+ipcMain.handle('backup:getSettings', () => {
+    return backupService.getBackupSettings();
+});
+
+ipcMain.handle('backup:updateSettings', (event, updates) => {
+    return backupService.updateBackupSettings(updates);
+});
+
+ipcMain.handle('backup:create', async () => {
+    try {
+        return await backupService.createBackup({ mode: 'manual' });
+    } catch (error) {
+        console.error('No se pudo crear el backup manual:', error);
+        throw error;
+    }
+});
+
+ipcMain.handle('backup:list', async () => {
+    return backupService.listBackups();
+});
+
+ipcMain.handle('backup:restore', async (event, backupId) => {
+    try {
+        return await backupService.restoreBackup(backupId);
+    } catch (error) {
+        console.error('No se pudo restaurar el backup:', error);
+        throw error;
+    }
+});
+
+ipcMain.handle('backup:delete', async (event, backupId) => {
+    try {
+        return await backupService.deleteBackup(backupId);
+    } catch (error) {
+        console.error('No se pudo eliminar el backup:', error);
+        throw error;
+    }
+});
+
+ipcMain.handle('backup:prune', async (event, maxBackups) => {
+    return backupService.pruneOldBackups(maxBackups);
+});
+
+ipcMain.handle('backup:chooseDestination', async () => {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+        return null;
+    }
+
+    const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+        title: 'Elegir carpeta de backups',
+        properties: ['openDirectory', 'createDirectory', 'dontAddToRecent']
+    });
+
+    if (canceled || !filePaths || filePaths.length === 0) {
+        return null;
+    }
+
+    return filePaths[0];
 });
 
 // Stats

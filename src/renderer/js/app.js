@@ -10,6 +10,11 @@ const App = {
     currentSettingsCounts: null,
     orderSearchTimer: null,
     salesSearchTimer: null,
+    backupSettings: null,
+    backupItems: [],
+    pendingBackupRestoreId: null,
+    backupRefreshTimer: null,
+    backupOperationInProgress: false,
     currentAppSettings: {
         business_name: 'ReparaCell Cabada',
         theme_mode: 'system'
@@ -64,6 +69,30 @@ const App = {
         document.getElementById('settings-clear-confirm').addEventListener('input', () => this.updateSettingsClearButtonState());
         document.getElementById('btn-clear-sales-orders').addEventListener('click', () => this.clearSalesAndOrdersData());
         document.getElementById('btn-refresh-settings-status').addEventListener('click', () => this.loadSettings());
+        document.getElementById('btn-choose-backup-folder').addEventListener('click', () => this.chooseBackupFolder());
+        document.getElementById('btn-reset-backup-folder').addEventListener('click', () => this.resetBackupFolder());
+        document.getElementById('btn-backup-now').addEventListener('click', () => this.createBackupNow());
+        document.getElementById('btn-refresh-backups').addEventListener('click', () => this.loadBackupSettings());
+        document.getElementById('backup-auto-enabled').addEventListener('change', () => this.saveBackupPreferences());
+        document.getElementById('backup-max-backups').addEventListener('change', () => this.saveBackupPreferences());
+
+        const backupTableBody = document.getElementById('backups-tbody');
+        if (backupTableBody) {
+            backupTableBody.addEventListener('click', (event) => this.handleBackupTableClick(event));
+        }
+
+        const backupRestoreModal = document.getElementById('backup-restore-modal');
+        if (backupRestoreModal) {
+            backupRestoreModal.addEventListener('click', (event) => {
+                if (event.target === backupRestoreModal || event.target.hasAttribute('data-close-backup-restore-modal')) {
+                    this.hideBackupRestoreModal();
+                }
+            });
+        }
+
+        document.getElementById('btn-confirm-restore-backup').addEventListener('click', () => this.confirmRestoreBackup());
+        document.getElementById('btn-dismiss-restore-backup').addEventListener('click', () => this.hideBackupRestoreModal());
+        document.getElementById('btn-dismiss-restore-backup-bottom').addEventListener('click', () => this.hideBackupRestoreModal());
         document.getElementById('btn-new-sale').addEventListener('click', () => {
             this.resetSaleForm();
             this.showView('sale-form');
@@ -603,10 +632,14 @@ const App = {
             this.renderSettingsThemeStatus('El tema visual se guarda y se aplica a la interfaz.', 'info');
             this.renderSettingsStatus('Escribe BORRAR TODO para habilitar la limpieza.', 'info');
             this.updateSettingsClearButtonState();
+            await this.loadBackupSettings().catch((e) => {
+                this.renderBackupStatus('No se pudo cargar el estado de respaldos: ' + e.message, 'error');
+            });
         } catch (e) {
             this.renderSettingsBusinessStatus('No se pudo cargar la configuración del negocio: ' + e.message, 'error');
             this.renderSettingsThemeStatus('No se pudo cargar la configuración del tema: ' + e.message, 'error');
             this.renderSettingsStatus('No se pudo cargar el estado de mantenimiento: ' + e.message, 'error');
+            this.renderBackupStatus('No se pudo cargar la configuración de respaldos: ' + e.message, 'error');
         }
     },
 
@@ -686,6 +719,273 @@ const App = {
 
         status.textContent = message;
         status.className = `settings-status is-${variant}`;
+    },
+
+    renderBackupStatus(message, variant = 'default') {
+        const status = document.getElementById('backup-status');
+        if (!status) return;
+
+        status.textContent = message;
+        status.className = `settings-status is-${variant}`;
+    },
+
+    formatBackupSize(bytes) {
+        const value = Number(bytes) || 0;
+        if (value < 1024) return `${value} B`;
+        if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
+        if (value < 1024 * 1024 * 1024) return `${(value / (1024 * 1024)).toFixed(1)} MB`;
+        return `${(value / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    },
+
+    formatBackupDate(value) {
+        if (!value) return '--';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '--';
+        return date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    },
+
+    getBackupModeLabel(mode) {
+        const normalized = String(mode || '').toLowerCase();
+        if (normalized === 'automatic') return 'Automático';
+        if (normalized === 'safety') return 'Seguridad';
+        return 'Manual';
+    },
+
+    async loadBackupSettings() {
+        try {
+            const [settings, backups] = await Promise.all([
+                window.api.backup.getSettings(),
+                window.api.backup.listBackups()
+            ]);
+
+            this.backupSettings = settings || {};
+            this.backupItems = backups || [];
+
+            const destinationInput = document.getElementById('backup-destination');
+            if (destinationInput) {
+                destinationInput.value = this.backupSettings.effective_destination
+                    || this.backupSettings.destination
+                    || this.backupSettings.default_destination
+                    || '';
+            }
+
+            const defaultNote = document.getElementById('backup-default-path-note');
+            if (defaultNote) {
+                defaultNote.textContent = this.backupSettings.destination
+                    ? `Usando carpeta personalizada. Ruta por defecto: ${this.backupSettings.default_destination || '--'}`
+                    : `Usando carpeta predeterminada: ${this.backupSettings.default_destination || '--'}`;
+            }
+
+            const maxInput = document.getElementById('backup-max-backups');
+            if (maxInput) {
+                maxInput.value = String(this.backupSettings.max_backups || 10);
+            }
+
+            const autoEnabled = document.getElementById('backup-auto-enabled');
+            if (autoEnabled) {
+                autoEnabled.checked = !!this.backupSettings.auto_enabled;
+            }
+
+            const lastAutoAt = document.getElementById('backup-last-auto-at');
+            if (lastAutoAt) {
+                lastAutoAt.value = this.formatBackupDate(this.backupSettings.last_auto_backup_at);
+            }
+
+            this.renderBackupsTable(this.backupItems);
+
+            if (this.backupItems.length === 0) {
+                this.renderBackupStatus('Aún no hay respaldos guardados.', 'info');
+            } else {
+                this.renderBackupStatus(`Hay ${this.backupItems.length} respaldos disponibles.`, 'info');
+            }
+        } catch (e) {
+            this.renderBackupStatus('No se pudo cargar la configuración de respaldos: ' + e.message, 'error');
+        }
+    },
+
+    renderBackupsTable(backups = []) {
+        const tbody = document.getElementById('backups-tbody');
+        if (!tbody) return;
+
+        tbody.innerHTML = '';
+
+        if (!backups || backups.length === 0) {
+            const row = document.createElement('tr');
+            row.innerHTML = '<td colspan="5" class="payments-empty">No hay backups registrados.</td>';
+            tbody.appendChild(row);
+            return;
+        }
+
+        backups.forEach((backup) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${this.formatBackupDate(backup.created_at)}</td>
+                <td>
+                    <strong>${backup.folder_name || backup.id || '--'}</strong>
+                </td>
+                <td>${backup.size_label || this.formatBackupSize(backup.size_bytes)}</td>
+                <td><span class="badge">${this.getBackupModeLabel(backup.mode)}</span></td>
+                <td>
+                    <div class="backup-row-actions">
+                        <button type="button" class="btn btn-sm btn-secondary" data-backup-action="restore"
+                            data-backup-id="${backup.id}" data-backup-name="${backup.folder_name || backup.id}">
+                            <i class="fa-solid fa-rotate-left"></i> Restaurar
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger" data-backup-action="delete"
+                            data-backup-id="${backup.id}" data-backup-name="${backup.folder_name || backup.id}">
+                            <i class="fa-solid fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    },
+
+    async saveBackupPreferences() {
+        const maxInput = document.getElementById('backup-max-backups');
+        const autoEnabled = document.getElementById('backup-auto-enabled');
+        if (!maxInput || !autoEnabled) return;
+
+        const maxBackups = Number.parseInt(maxInput.value, 10);
+        if (!Number.isFinite(maxBackups) || maxBackups <= 0) {
+            this.renderBackupStatus('El máximo de backups debe ser un número mayor a cero.', 'warning');
+            return;
+        }
+
+        try {
+            this.renderBackupStatus('Guardando configuración de respaldos...', 'info');
+            this.backupSettings = await window.api.backup.updateSettings({
+                max_backups: maxBackups,
+                auto_enabled: autoEnabled.checked
+            });
+            await this.loadBackupSettings();
+        } catch (e) {
+            this.renderBackupStatus('No se pudo guardar la configuración de respaldos: ' + e.message, 'error');
+        }
+    },
+
+    async chooseBackupFolder() {
+        try {
+            const destination = await window.api.backup.chooseDestination();
+            if (!destination) return;
+
+            this.renderBackupStatus('Guardando carpeta de respaldo...', 'info');
+            this.backupSettings = await window.api.backup.updateSettings({
+                destination
+            });
+            await this.loadBackupSettings();
+        } catch (e) {
+            this.renderBackupStatus('No se pudo guardar la carpeta de respaldo: ' + e.message, 'error');
+        }
+    },
+
+    async resetBackupFolder() {
+        try {
+            this.renderBackupStatus('Restableciendo carpeta predeterminada...', 'info');
+            this.backupSettings = await window.api.backup.updateSettings({
+                destination: ''
+            });
+            await this.loadBackupSettings();
+        } catch (e) {
+            this.renderBackupStatus('No se pudo restablecer la carpeta predeterminada: ' + e.message, 'error');
+        }
+    },
+
+    async createBackupNow() {
+        if (this.backupOperationInProgress) return;
+        this.backupOperationInProgress = true;
+
+        try {
+            this.renderBackupStatus('Creando backup completo... espera un momento.', 'warning');
+            await window.api.backup.createBackup();
+            await this.loadBackupSettings();
+            this.renderBackupStatus('Backup creado correctamente.', 'success');
+        } catch (e) {
+            this.renderBackupStatus('No se pudo crear el backup: ' + e.message, 'error');
+        } finally {
+            this.backupOperationInProgress = false;
+        }
+    },
+
+    handleBackupTableClick(event) {
+        const button = event.target.closest('button[data-backup-action]');
+        if (!button) return;
+
+        const action = button.dataset.backupAction;
+        const backupId = button.dataset.backupId;
+        const backupName = button.dataset.backupName || backupId;
+
+        if (!backupId) return;
+
+        if (action === 'restore') {
+            this.showBackupRestoreModal(backupId, backupName);
+            return;
+        }
+
+        if (action === 'delete') {
+            this.deleteBackup(backupId, backupName);
+        }
+    },
+
+    showBackupRestoreModal(backupId, backupName) {
+        this.pendingBackupRestoreId = backupId;
+        const name = document.getElementById('backup-restore-name');
+        const details = document.getElementById('backup-restore-details');
+        const modal = document.getElementById('backup-restore-modal');
+
+        if (name) {
+            name.textContent = backupName || backupId;
+        }
+        if (details) {
+            details.textContent = 'La app se recargará automáticamente al terminar la restauración.';
+        }
+        if (modal) {
+            modal.hidden = false;
+        }
+    },
+
+    hideBackupRestoreModal() {
+        this.pendingBackupRestoreId = null;
+        const modal = document.getElementById('backup-restore-modal');
+        if (modal) {
+            modal.hidden = true;
+        }
+    },
+
+    async confirmRestoreBackup() {
+        if (!this.pendingBackupRestoreId || this.backupOperationInProgress) {
+            return;
+        }
+
+        const backupId = this.pendingBackupRestoreId;
+        this.hideBackupRestoreModal();
+        this.backupOperationInProgress = true;
+
+        try {
+            this.renderBackupStatus('Restaurando respaldo... la interfaz se recargará al terminar.', 'warning');
+            await window.api.backup.restoreBackup(backupId);
+            this.renderBackupStatus('Respaldo restaurado correctamente. Recargando aplicación...', 'success');
+            window.location.reload();
+        } catch (e) {
+            this.renderBackupStatus('No se pudo restaurar el respaldo: ' + e.message, 'error');
+        } finally {
+            this.backupOperationInProgress = false;
+        }
+    },
+
+    async deleteBackup(backupId, backupName) {
+        const confirmed = confirm(`¿Eliminar el respaldo "${backupName || backupId}"? Esta acción no se puede deshacer.`);
+        if (!confirmed) return;
+
+        try {
+            this.renderBackupStatus('Eliminando respaldo...', 'warning');
+            await window.api.backup.deleteBackup(backupId);
+            await this.loadBackupSettings();
+            this.renderBackupStatus('Respaldo eliminado correctamente.', 'success');
+        } catch (e) {
+            this.renderBackupStatus('No se pudo eliminar el respaldo: ' + e.message, 'error');
+        }
     },
 
     async clearSalesAndOrdersData() {

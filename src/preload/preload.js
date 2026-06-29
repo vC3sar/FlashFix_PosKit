@@ -35,6 +35,16 @@ contextBridge.exposeInMainWorld('api', {
         getAppSettings: () => ipcRenderer.invoke('settings:getAppSettings'),
         update: (updates) => ipcRenderer.invoke('settings:update', updates)
     },
+    backup: {
+        getSettings: () => ipcRenderer.invoke('backup:getSettings'),
+        updateSettings: (updates) => ipcRenderer.invoke('backup:updateSettings', updates),
+        createBackup: () => ipcRenderer.invoke('backup:create'),
+        listBackups: () => ipcRenderer.invoke('backup:list'),
+        restoreBackup: (backupId) => ipcRenderer.invoke('backup:restore', backupId),
+        deleteBackup: (backupId) => ipcRenderer.invoke('backup:delete', backupId),
+        pruneOldBackups: (maxBackups) => ipcRenderer.invoke('backup:prune', maxBackups),
+        chooseDestination: () => ipcRenderer.invoke('backup:chooseDestination')
+    },
     files: {
         uploadEvidence: (orderId, folio, type) => ipcRenderer.invoke('files:uploadEvidence', orderId, folio, type),
         getEvidence: (orderId) => ipcRenderer.invoke('files:getEvidence', orderId),

@@ -235,6 +235,17 @@ body {
         background-size: auto, 18px 18px;
     }
 
+    .backup-toggle {
+        background: rgba(16, 17, 20, 0.84);
+        border-color: rgba(232, 238, 245, 0.16);
+        color: var(--text-main);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .backup-toggle:hover {
+        border-color: rgba(59, 130, 246, 0.34);
+    }
+
     .select-input option,
     .select-input optgroup,
     .status-select option,

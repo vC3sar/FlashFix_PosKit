@@ -365,6 +365,76 @@
                         </div>
                     </div>
 
+                    <div class="detail-card settings-card backup-card">
+                        <div class="settings-header">
+                            <div>
+                                <h3>Respaldo de datos</h3>
+                                <p>Genera copias completas de la base, evidencia y PDFs. Puedes usar una carpeta
+                                    interna o una ruta personalizada.</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-section backup-section">
+                            <div class="form-group backup-destination-field">
+                                <label>Carpeta de destino</label>
+                                <div class="backup-path-row">
+                                    <input type="text" id="backup-destination" class="date-input" readonly>
+                                    <button type="button" class="btn btn-secondary" id="btn-choose-backup-folder">
+                                        <i class="fa-solid fa-folder-open"></i> Elegir carpeta
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="btn-reset-backup-folder">
+                                        <i class="fa-solid fa-rotate-left"></i> Usar predeterminada
+                                    </button>
+                                </div>
+                                <small class="detail-note-help" id="backup-default-path-note"></small>
+                            </div>
+
+                            <div class="backup-options-grid">
+                                <div class="form-group">
+                                    <label for="backup-max-backups">Máximo de backups a conservar</label>
+                                    <input type="number" id="backup-max-backups" class="date-input" min="1" step="1"
+                                        value="10">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="backup-last-auto-at">Último backup automático</label>
+                                    <input type="text" id="backup-last-auto-at" class="date-input" readonly>
+                                </div>
+
+                                <div class="form-group backup-toggle-field">
+                                    <label class="backup-toggle">
+                                        <input type="checkbox" id="backup-auto-enabled">
+                                        <span>Backup automático activado</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="sale-cancel-actions backup-actions">
+                                <button type="button" class="btn btn-primary" id="btn-backup-now"><i
+                                        class="fa-solid fa-floppy-disk"></i> Hacer backup ahora</button>
+                                <button type="button" class="btn btn-secondary" id="btn-refresh-backups"><i
+                                        class="fa-solid fa-rotate"></i> Actualizar lista</button>
+                            </div>
+
+                            <div class="settings-status" id="backup-status" aria-live="polite"></div>
+                        </div>
+
+                        <div class="table-container backup-table-container">
+                            <table class="data-table backup-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Carpeta</th>
+                                        <th>Tamaño</th>
+                                        <th>Tipo</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="backups-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
                     <div class="detail-card settings-card">
                         <div class="settings-header">
                             <div>
@@ -981,6 +1051,38 @@
                     id="btn-evidence-viewer-next" aria-label="Foto siguiente">
                     <i class="fa-solid fa-chevron-right"></i>
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="sale-cancel-modal" id="backup-restore-modal" hidden>
+        <div class="sale-cancel-backdrop" data-close-backup-restore-modal></div>
+        <div class="sale-cancel-dialog" role="dialog" aria-modal="true" aria-labelledby="backup-restore-title">
+            <div class="sale-cancel-header">
+                <div>
+                    <p class="sale-cancel-eyebrow">Restaurar respaldo</p>
+                    <h3 id="backup-restore-title">Confirmar restauración</h3>
+                    <p class="sale-cancel-help">La restauración sobrescribirá los datos actuales. Se hará una copia
+                        de seguridad previa antes de continuar.</p>
+                </div>
+                <button type="button" class="btn btn-icon btn-secondary sale-cancel-close"
+                    id="btn-dismiss-restore-backup" aria-label="Cerrar restauración">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="sale-cancel-body">
+                <p class="backup-restore-warning">
+                    Vas a restaurar: <strong id="backup-restore-name">---</strong>
+                </p>
+                <p class="backup-restore-details" id="backup-restore-details">
+                    La app se recargará automáticamente al terminar.
+                </p>
+            </div>
+            <div class="sale-cancel-actions">
+                <button type="button" class="btn btn-danger" id="btn-confirm-restore-backup"><i
+                        class="fa-solid fa-rotate-left"></i> Restaurar</button>
+                <button type="button" class="btn btn-secondary" id="btn-dismiss-restore-backup-bottom"><i
+                        class="fa-solid fa-xmark"></i> Cancelar</button>
             </div>
         </div>
     </div>

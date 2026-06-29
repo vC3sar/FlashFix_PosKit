@@ -1255,6 +1255,101 @@ body {
     color: #991b1b;
 }
 
+.backup-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.backup-destination-field {
+    margin-bottom: 0;
+}
+
+.backup-path-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px;
+    align-items: center;
+}
+
+.backup-options-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+
+.backup-toggle-field {
+    display: flex;
+    align-items: flex-end;
+}
+
+.backup-toggle {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+.backup-toggle input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary-color);
+    flex-shrink: 0;
+}
+
+.backup-actions {
+    flex-wrap: wrap;
+}
+
+.backup-actions .btn {
+    min-width: 210px;
+}
+
+.backup-table-container {
+    margin-top: 14px;
+}
+
+.backup-table .backup-row-actions,
+.backup-row-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.backup-row-actions .btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    width: auto;
+    justify-content: center;
+}
+
+.backup-row-actions .btn i {
+    margin: 0;
+}
+
+.backup-restore-warning {
+    margin: 0 0 8px;
+    color: var(--text-main);
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.backup-restore-details {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
 .sale-cancel-modal {
     position: fixed;
     inset: 0;
@@ -2118,6 +2213,14 @@ body {
     #view-dashboard .search-bar-container #status-filter {
         grid-column: 1 / -1;
     }
+
+    .backup-options-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .backup-toggle-field {
+        grid-column: 1 / -1;
+    }
 }
 
 @media (max-width: 1100px) {
@@ -2214,6 +2317,24 @@ body {
     .sale-payment-grid .form-group:first-child,
     .sale-note-field {
         grid-column: auto;
+    }
+
+    .backup-path-row,
+    .backup-options-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .backup-actions .btn {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .backup-row-actions {
+        flex-direction: column;
+    }
+
+    .backup-row-actions .btn {
+        width: 100%;
     }
 
     .search-input,
