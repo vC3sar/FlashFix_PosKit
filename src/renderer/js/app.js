@@ -866,6 +866,7 @@ const App = {
                 auto_enabled: autoEnabled.checked
             });
             await this.loadBackupSettings();
+            this.renderBackupStatus('Configuración de respaldos guardada correctamente.', 'success');
         } catch (e) {
             this.renderBackupStatus('No se pudo guardar la configuración de respaldos: ' + e.message, 'error');
         }
@@ -881,6 +882,7 @@ const App = {
                 destination
             });
             await this.loadBackupSettings();
+            this.renderBackupStatus('Carpeta de respaldo actualizada correctamente.', 'success');
         } catch (e) {
             this.renderBackupStatus('No se pudo guardar la carpeta de respaldo: ' + e.message, 'error');
         }
@@ -893,6 +895,7 @@ const App = {
                 destination: ''
             });
             await this.loadBackupSettings();
+            this.renderBackupStatus('Se restauró la carpeta predeterminada.', 'success');
         } catch (e) {
             this.renderBackupStatus('No se pudo restablecer la carpeta predeterminada: ' + e.message, 'error');
         }
