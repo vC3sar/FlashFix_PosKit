@@ -46,6 +46,43 @@ const toggleDevTools = (window) => {
     }
 };
 
+const buildContextMenuForSelection = (params) => {
+    const template = [];
+    const editFlags = params?.editFlags || {};
+    const selectionText = String(params?.selectionText || '').trim();
+
+    if (params?.isEditable) {
+        if (editFlags.canUndo) {
+            template.push({ role: 'undo' });
+        }
+
+        if (editFlags.canRedo) {
+            template.push({ role: 'redo' });
+        }
+
+        if (template.length) {
+            template.push({ type: 'separator' });
+        }
+
+        template.push({ role: 'cut' });
+        template.push({ role: 'copy' });
+        template.push({ role: 'paste' });
+        template.push({ role: 'delete' });
+        template.push({ type: 'separator' });
+        template.push({ role: 'selectAll' });
+        return Menu.buildFromTemplate(template);
+    }
+
+    if (selectionText) {
+        template.push({ role: 'copy' });
+        template.push({ type: 'separator' });
+        template.push({ role: 'selectAll' });
+        return Menu.buildFromTemplate(template);
+    }
+
+    return null;
+};
+
 const buildDevelopmentMenu = (window) => {
     return Menu.buildFromTemplate([
         ...(process.platform === 'darwin' ? [{
@@ -135,6 +172,16 @@ const createWindow = () => {
             event.preventDefault();
             toggleDevTools(mainWindow);
         }
+    });
+
+    mainWindow.webContents.on('context-menu', (event, params) => {
+        const menu = buildContextMenuForSelection(params);
+        if (!menu) {
+            return;
+        }
+
+        event.preventDefault();
+        menu.popup({ window: mainWindow });
     });
 
     mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));

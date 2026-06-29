@@ -53,6 +53,7 @@ src/main/pdf.service.js
 src/main/qr.service.js
 src/main/sales.service.js
 src/main/settings.service.js
+src/main/stats.service.js
 src/main/whatsapp.service.js
 src/preload/preload.js
 src/renderer/css/evidence.css
@@ -246,6 +247,13 @@ function cancelSale(id, reason)
 async function generateSaleTicket(sale)
 ```
 
+## File: src/main/stats.service.js
+```javascript
+function normalizeMoney(value)
+⋮----
+async function getDashboardStats()
+```
+
 ## File: src/renderer/css/evidence.dark.css
 ```css
 :root {
@@ -289,195 +297,6 @@ body {
 .photo-card.focus-next .file-button {
 ⋮----
 .error-state {
-```
-
-## File: src/renderer/css/styles.dark.css
-```css
-:root {
-⋮----
-body {
-⋮----
-.sidebar,
-⋮----
-.sidebar {
-⋮----
-.topbar {
-⋮----
-.sidebar-header,
-⋮----
-.sidebar-toggle,
-⋮----
-.sidebar-toggle:hover,
-⋮----
-.btn-primary,
-⋮----
-.btn-primary {
-⋮----
-.btn-primary:hover {
-⋮----
-.btn-success {
-⋮----
-.btn-wa {
-⋮----
-.btn-pdf,
-⋮----
-.btn-warning {
-⋮----
-.btn:disabled {
-⋮----
-.nav-item:hover {
-⋮----
-.nav-item.active {
-⋮----
-.search-input,
-⋮----
-.search-input::placeholder,
-⋮----
-.search-input:focus,
-⋮----
-.badge {
-⋮----
-.badge.status-recibido,
-⋮----
-.badge.status-en-revisión,
-⋮----
-.badge.status-en-reparación {
-⋮----
-.badge.status-listo-para-entregar,
-⋮----
-.badge.status-cancelado,
-⋮----
-.badge.warranty-sin,
-⋮----
-.sale-register-badge,
-⋮----
-.settings-warning {
-⋮----
-.settings-warning i,
-⋮----
-.settings-confirm-group code {
-⋮----
-.settings-status.is-info {
-⋮----
-.settings-status.is-warning,
-⋮----
-.settings-status.is-success,
-⋮----
-.settings-status.is-error,
-⋮----
-.warranty-status-note.is-idle {
-⋮----
-.data-table th {
-⋮----
-.data-table tbody td {
-⋮----
-.data-table tbody tr:hover td {
-⋮----
-.data-table .btn-sm.btn-secondary {
-⋮----
-.sale-totals-primary {
-⋮----
-.sale-totals-primary div:nth-child(3) {
-⋮----
-.sale-totals div:nth-child(3) strong,
-⋮----
-.detail-summary-item,
-⋮----
-.detail-cost-strip {
-⋮----
-.detail-cost-item {
-⋮----
-.detail-cost-item .detail-summary-label {
-⋮----
-.detail-cost-item strong {
-⋮----
-.detail-cost-item:nth-child(2) strong {
-⋮----
-.detail-cost-item:nth-child(3) {
-⋮----
-.detail-cost-item:nth-child(3) strong {
-⋮----
-.payment-row {
-⋮----
-.sale-cart-row span,
-⋮----
-.sale-summary-card strong,
-⋮----
-.detail-header,
-⋮----
-.detail-card h3,
-⋮----
-.form-section::before {
-⋮----
-.table-container {
-⋮----
-#view-dashboard .search-bar-container #btn-search {
-⋮----
-#view-dashboard .search-bar-container #btn-search:hover {
-⋮----
-.evidence-qr-frame,
-⋮----
-.evidence-qr-placeholder {
-⋮----
-.evidence-qr-placeholder-card {
-⋮----
-.evidence-qr-placeholder-mark {
-⋮----
-.evidence-qr-placeholder p,
-⋮----
-.evidence-missing-list li {
-⋮----
-.evidence-missing-list li.is-uploaded {
-⋮----
-.evidence-missing-list li.is-missing {
-⋮----
-.evidence-label {
-⋮----
-.evidence-item {
-⋮----
-.evidence-item img {
-⋮----
-.evidence-delete {
-⋮----
-.evidence-viewer-backdrop,
-⋮----
-.evidence-viewer-dialog,
-⋮----
-.evidence-viewer-counter {
-⋮----
-.dev-debug-card {
-⋮----
-.dev-debug-grid > div {
-⋮----
-.photo-card {
-⋮----
-.photo-card-top {
-⋮----
-.photo-actions {
-⋮----
-.photo-card.uploaded {
-⋮----
-.photo-card.uploaded .photo-card-top {
-⋮----
-.photo-card.uploaded .photo-order,
-⋮----
-.photo-card.uploaded .preview-wrap {
-⋮----
-.photo-card.uploaded .photo-actions {
-⋮----
-.photo-card.uploaded .file-button,
-⋮----
-.photo-card.uploading {
-⋮----
-.photo-card.uploading .photo-status {
-⋮----
-.photo-card.focus-next {
-⋮----
-.photo-card.focus-next .photo-status {
-⋮----
-.photo-card.focus-next .file-button {
-⋮----
-.photo-note,
 ```
 
 ## File: src/main/evidence-photo.service.js
@@ -853,6 +672,17 @@ button,
 </html>
 ```
 
+## File: src/main/whatsapp.service.js
+```javascript
+function generateWhatsAppLink(order, type = "received")
+⋮----
+// Limpiar: dejar solo números
+⋮----
+// Si tiene 10 dígitos (formato México clásico), anteponer 52
+⋮----
+function generateSaleWhatsAppLink(sale)
+```
+
 ## File: src/main/database.js
 ```javascript
 function initDatabase(userDataPath)
@@ -864,15 +694,230 @@ function ensureColumn(tableName, columnName, columnDefinition)
 function getDb()
 ```
 
-## File: src/main/whatsapp.service.js
-```javascript
-function generateWhatsAppLink(order, type = "received")
+## File: src/renderer/css/styles.dark.css
+```css
+:root {
 ⋮----
-// Limpiar: dejar solo números
+html,
 ⋮----
-// Si tiene 10 dígitos (formato México clásico), anteponer 52
+body {
 ⋮----
-function generateSaleWhatsAppLink(sale)
+.sidebar,
+⋮----
+.sidebar {
+⋮----
+.topbar {
+⋮----
+.sidebar-header,
+⋮----
+.sidebar-toggle,
+⋮----
+.sidebar-toggle:hover,
+⋮----
+.btn-primary,
+⋮----
+.btn-primary {
+⋮----
+.btn-primary:hover {
+⋮----
+.btn-success {
+⋮----
+.btn-wa {
+⋮----
+.btn-pdf,
+⋮----
+.btn-warning {
+⋮----
+.btn:disabled {
+⋮----
+.nav-item:hover {
+⋮----
+.nav-item.active {
+⋮----
+.search-input,
+⋮----
+.select-input {
+⋮----
+.status-select {
+⋮----
+.select-input option,
+⋮----
+.search-input::placeholder,
+⋮----
+.search-input:focus,
+⋮----
+.select-input:focus {
+⋮----
+.status-select:hover {
+⋮----
+.status-select:focus {
+⋮----
+.badge {
+⋮----
+.badge.status-recibido,
+⋮----
+.badge.status-en-revisión,
+⋮----
+.badge.status-en-reparación {
+⋮----
+.badge.status-listo-para-entregar,
+⋮----
+.badge.status-cancelado,
+⋮----
+.badge.warranty-sin,
+⋮----
+.sale-register-badge,
+⋮----
+.badge.badge-info {
+.badge.badge-warning {
+.badge.badge-error {
+.badge.badge-success {
+⋮----
+.settings-warning {
+⋮----
+.settings-warning i,
+⋮----
+.settings-confirm-group code {
+⋮----
+.settings-status.is-info {
+⋮----
+.settings-status.is-warning,
+⋮----
+.settings-status.is-success,
+⋮----
+.settings-status.is-error,
+⋮----
+.warranty-status-note.is-idle {
+⋮----
+.data-table th {
+⋮----
+.data-table tbody td {
+⋮----
+.data-table tbody tr:hover td {
+⋮----
+.data-table .btn-sm.btn-secondary {
+⋮----
+.sale-totals-primary {
+⋮----
+.sale-totals-primary div:nth-child(3) {
+⋮----
+.sale-totals div:nth-child(3) strong,
+⋮----
+.detail-summary-item,
+⋮----
+.detail-cost-strip {
+⋮----
+.detail-cost-item {
+⋮----
+.detail-cost-item .detail-summary-label {
+⋮----
+.detail-cost-item strong {
+⋮----
+.detail-cost-item:nth-child(2) strong {
+⋮----
+.detail-cost-item:nth-child(3) {
+⋮----
+.detail-cost-item:nth-child(3) strong {
+⋮----
+.payment-row {
+⋮----
+.sale-cart-row span,
+⋮----
+.sale-summary-card strong,
+⋮----
+.detail-header,
+⋮----
+.detail-card h3,
+⋮----
+.form-section::before {
+⋮----
+.table-container {
+⋮----
+#view-dashboard .search-bar-container #btn-search {
+⋮----
+#view-dashboard .search-bar-container #btn-search:hover {
+⋮----
+.evidence-qr-frame,
+⋮----
+.evidence-qr-placeholder {
+⋮----
+.evidence-qr-placeholder-card {
+⋮----
+.evidence-qr-placeholder-mark {
+⋮----
+.evidence-qr-placeholder p,
+⋮----
+.evidence-missing-list li {
+⋮----
+.evidence-missing-list li.is-uploaded {
+⋮----
+.evidence-missing-list li.is-missing {
+⋮----
+.evidence-label {
+⋮----
+.evidence-item {
+⋮----
+.evidence-item img {
+⋮----
+.evidence-delete {
+⋮----
+.evidence-viewer-backdrop,
+⋮----
+.evidence-viewer-dialog,
+⋮----
+.evidence-viewer-counter {
+⋮----
+.dev-debug-card {
+⋮----
+.dev-debug-grid > div {
+⋮----
+.photo-card {
+⋮----
+.photo-card-top {
+⋮----
+.photo-actions {
+⋮----
+.photo-card.uploaded {
+⋮----
+.photo-card.uploaded .photo-card-top {
+⋮----
+.photo-card.uploaded .photo-order,
+⋮----
+.photo-card.uploaded .preview-wrap {
+⋮----
+.photo-card.uploaded .photo-actions {
+⋮----
+.photo-card.uploaded .file-button,
+⋮----
+.photo-card.uploading {
+⋮----
+.photo-card.uploading .photo-status {
+⋮----
+.photo-card.focus-next {
+⋮----
+.photo-card.focus-next .photo-status {
+⋮----
+.photo-card.focus-next .file-button {
+⋮----
+.photo-note,
+⋮----
+.kpi-card {
+⋮----
+.kpi-card:hover {
+⋮----
+.btn-chart-toggle.active {
+⋮----
+.top-item {
+⋮----
+.top-item:hover {
+⋮----
+.top-rank.rank-4,
+⋮----
+.chart-grid-line {
+⋮----
+.chart-tooltip-frame {
+⋮----
+.chart-tooltip-title {
 ```
 
 ## File: src/preload/preload.js
@@ -916,6 +961,8 @@ generate: (order)
 generate: (folio)
 ⋮----
 open: (order, type)
+⋮----
+getDashboardStats: ()
 ⋮----
 openExternal: (url)
 ```
@@ -969,6 +1016,8 @@ function purgeExpiredTrash()
 ```javascript
 const toggleDevTools = (window) =>
 ⋮----
+const buildContextMenuForSelection = (params) =>
+⋮----
 const buildDevelopmentMenu = (window) =>
 ⋮----
 click: ()
@@ -1003,7 +1052,11 @@ const createWindow = () =>
                 </button>
             </div>
             <nav class="sidebar-nav">
-                <a href="#" class="nav-item active" data-view="dashboard">
+                <a href="#" class="nav-item active" data-view="overview">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Visión General</span>
+                </a>
+                <a href="#" class="nav-item" data-view="dashboard">
                     <i class="fa-solid fa-chart-pie"></i>
                     <span>Ordenes</span>
                 </a>
@@ -1033,7 +1086,145 @@ const createWindow = () =>
                 </div>
             </header>
             <div class="view-container">
-                <div id="view-dashboard" class="view active">
+                <div id="view-overview" class="view active">
+                    <div class="dashboard-kpis-grid">
+                        <div class="kpi-card" id="kpi-caja">
+                            <div class="kpi-icon"><i class="fa-solid fa-cash-register"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Caja Total</span>
+                                <h2 class="kpi-value" id="val-kpi-caja">$0.00</h2>
+                                <span class="kpi-subtext" id="sub-kpi-caja">Ventas: $0.00 | Abonos: $0.00</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card" id="kpi-saldo">
+                            <div class="kpi-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Saldo por Cobrar</span>
+                                <h2 class="kpi-value text-warning" id="val-kpi-saldo">$0.00</h2>
+                                <span class="kpi-subtext">Cuentas pendientes en taller</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card" id="kpi-trabajos">
+                            <div class="kpi-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Trabajos Activos</span>
+                                <h2 class="kpi-value text-primary" id="val-kpi-trabajos">0</h2>
+                                <span class="kpi-subtext">Equipos en proceso de reparación</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card" id="kpi-garantias">
+                            <div class="kpi-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Garantías Vigentes</span>
+                                <h2 class="kpi-value text-success" id="val-kpi-garantias">0</h2>
+                                <span class="kpi-subtext" id="sub-kpi-garantias">Vencidas: 0 | Pendientes: 0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-row">
+                        <div class="dashboard-col col-7">
+                            <div class="detail-card chart-card">
+                                <div class="chart-header">
+                                    <div class="chart-header-title">
+                                        <h3><i class="fa-solid fa-chart-column"></i> Rendimiento Diario</h3>
+                                        <p>Evolución de ingresos y trabajos registrados</p>
+                                    </div>
+                                    <div class="chart-controls">
+                                        <button class="btn btn-sm btn-chart-toggle active" data-days="15">15 días</button>
+                                        <button class="btn btn-sm btn-chart-toggle" data-days="30">30 días</button>
+                                    </div>
+                                </div>
+                                <div class="chart-legend">
+                                    <span class="legend-item"><span class="legend-color color-income"></span> Ingresos ($)</span>
+                                    <span class="legend-item"><span class="legend-color color-jobs-created"></span> Equipos Ingresados</span>
+                                    <span class="legend-item"><span class="legend-color color-jobs-delivered"></span> Equipos Entregados</span>
+                                </div>
+                                <div class="chart-wrapper">
+                                    <div id="overview-chart-container" class="overview-chart-container">
+                                        <div class="chart-loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Cargando gráfico...</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dashboard-col col-5">
+                            <div class="detail-card distribution-card">
+                                <h3><i class="fa-solid fa-wallet"></i> Métodos de Pago (Ventas)</h3>
+                                <div class="payment-methods-distribution" id="payment-methods-list">
+                                </div>
+                                <hr class="detail-separator">
+                                <h3><i class="fa-solid fa-list-check"></i> Estados en Taller</h3>
+                                <div class="status-distribution" id="status-distribution-list">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-row">
+                        <div class="dashboard-col col-7">
+                            <div class="detail-card table-card">
+                                <div class="card-header-with-action">
+                                    <h3><i class="fa-solid fa-clock-rotate-left"></i> Próximas Garantías a Vencer</h3>
+                                    <span class="badge badge-info">Acceso rápido</span>
+                                </div>
+                                <div class="table-container dashboard-table-container">
+                                    <table class="data-table dashboard-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Folio</th>
+                                                <th>Cliente</th>
+                                                <th>Equipo</th>
+                                                <th>Vence</th>
+                                                <th>Restan</th>
+                                                <th>Acción</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="expiring-warranties-tbody">
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dashboard-col col-5">
+                            <div class="detail-card tops-card">
+                                <h3><i class="fa-solid fa-fire"></i> Equipos y Marcas Frecuentes</h3>
+                                <div class="tabs-sublevel">
+                                    <button class="tab-sub-btn active" data-top="marcas">Marcas</button>
+                                    <button class="tab-sub-btn" data-top="modelos">Modelos</button>
+                                    <button class="tab-sub-btn" data-top="tipos">Tipos</button>
+                                </div>
+                                <div class="top-list-container" id="tops-list-content">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-row">
+                        <div class="dashboard-col col-12">
+                            <div class="detail-card table-card">
+                                <div class="card-header-with-action">
+                                    <h3><i class="fa-solid fa-box-open"></i> Próximos por Entregar</h3>
+                                    <span class="badge badge-warning">Listos para entrega</span>
+                                </div>
+                                <div class="table-container dashboard-table-container">
+                                    <table class="data-table dashboard-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Folio</th>
+                                                <th>Cliente</th>
+                                                <th>Teléfono</th>
+                                                <th>Equipo</th>
+                                                <th>Espera</th>
+                                                <th>Saldo</th>
+                                                <th>Acción</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="ready-to-deliver-tbody">
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="view-dashboard" class="view">
                     <div class="search-bar-container">
                         <input type="text" id="search-input" placeholder="Buscar por Folio, Nombre, Teléfono o IMEI..."
                             class="search-input">
@@ -1417,6 +1608,12 @@ const createWindow = () =>
                                     <label>Diagnóstico Técnico / Trabajo a Realizar</label>
                                     <textarea id="f-diagnosis" rows="2"></textarea>
                                 </div>
+                                <div class="form-group">
+                                    <label>Notas del técnico</label>
+                                    <textarea id="f-internal_notes" rows="3"
+                                        placeholder="Observaciones internas, acuerdos o seguimiento técnico"></textarea>
+                                    <small class="detail-note-help">Solo visible para el técnico. No se incluye en PDF ni en mensajes al cliente.</small>
+                                </div>
                             </div>
                             <div class="form-section">
                                 <h3><i class="fa-solid fa-money-bill-wave"></i> Costos</h3>
@@ -1594,6 +1791,11 @@ const createWindow = () =>
                             </div>
                         </div>
                         <div class="detail-column detail-column-right">
+                            <div class="detail-card internal-note-card">
+                                <h3>Notas internas del técnico</h3>
+                                <p class="detail-note-text" id="d-internal-notes">--</p>
+                                <p class="detail-note-help">Solo visible para el técnico. No se imprime en el PDF ni se envía por WhatsApp.</p>
+                            </div>
                             <div class="detail-card evidence-card">
                                 <div class="evidence-header">
                                     <div>
@@ -1872,6 +2074,10 @@ renderOrderLifecycleActions(order)
 ⋮----
 setEvidenceBadge(el, status)
 ⋮----
+scheduleOrderSearch(delay = 250)
+⋮----
+scheduleSalesSearch(delay = 250)
+⋮----
 async loadOrders()
 ⋮----
 async saveOrder()
@@ -1941,6 +2147,48 @@ renderEvidenceInfo(info)
 renderEvidenceFallback(message = 'Sin sesión activa')
 ⋮----
 renderDevPanel(info)
+⋮----
+// ==========================================
+// METODOS DEL DASHBOARD (VISIÓN GENERAL)
+// ==========================================
+⋮----
+async loadDashboardStats()
+⋮----
+renderDashboardPayments()
+⋮----
+renderDashboardStatus()
+⋮----
+renderDashboardWarranties()
+⋮----
+renderDashboardReadyToDeliver()
+⋮----
+viewOrderDetailFromDashboard(orderId)
+⋮----
+renderDashboardTops(type = 'marcas')
+⋮----
+renderDashboardChart(days = 15)
+⋮----
+// Redondear máximos para escalas legibles
+⋮----
+// Generar SVG
+⋮----
+// Definir gradientes
+⋮----
+// 1. Dibujar líneas de cuadrícula horizontales (4 divisiones)
+⋮----
+// Etiquetas Y izquierda (Ingresos)
+⋮----
+// Etiquetas Y derecha (Trabajos)
+⋮----
+// Calcular puntos
+⋮----
+// 2. Dibujar área de Ingresos con gradiente
+⋮----
+showChartTooltip(idx, p)
+⋮----
+moveChartTooltip(idx)
+⋮----
+hideChartTooltip()
 ```
 
 ## File: src/renderer/css/styles.css
@@ -2074,7 +2322,6 @@ body {
 ⋮----
 .form-actions {
 ⋮----
-/* Table */
 .table-container {
 ⋮----
 .data-table {
@@ -2095,7 +2342,6 @@ body {
 ⋮----
 .data-table .btn-sm.btn-secondary {
 ⋮----
-/* Badges */
 .badge {
 .badge.status-recibido { background: #eaf2ff; color: #175cd3; }
 .badge.status-en-revisión { background: #fff1c7; color: #8a5a00; }
@@ -2115,7 +2361,11 @@ body {
 .badge.evidence-status--vencida { background: #fef3c7; color: #92400e; }
 .badge.evidence-status--cerrada { background: #e2e8f0; color: #334155; }
 ⋮----
-/* Detail View */
+.badge.badge-info    { background: #dbeafe; color: #1e40af; }
+.badge.badge-warning { background: #fef3c7; color: #92400e; }
+.badge.badge-error   { background: #fee2e2; color: #991b1b; }
+.badge.badge-success { background: #d1fae5; color: #065f46; }
+⋮----
 .detail-header {
 ⋮----
 .detail-actions {
@@ -2131,6 +2381,10 @@ body {
 .detail-column {
 ⋮----
 .detail-card {
+⋮----
+.detail-note-text {
+⋮----
+.detail-note-help {
 ⋮----
 .info-card h3, .evidence-card h3, .status-card h3 {
 ⋮----
@@ -2537,4 +2791,184 @@ body {
 .status-control-row .btn {
 ⋮----
 .evidence-gallery,
+⋮----
+.dashboard-kpis-grid {
+⋮----
+.kpi-card {
+⋮----
+.kpi-card:hover {
+⋮----
+.kpi-icon {
+⋮----
+#kpi-caja .kpi-icon {
+⋮----
+#kpi-saldo .kpi-icon {
+⋮----
+#kpi-trabajos .kpi-icon {
+⋮----
+#kpi-garantias .kpi-icon {
+⋮----
+.kpi-info {
+⋮----
+.kpi-label {
+⋮----
+.kpi-value {
+⋮----
+.kpi-value.text-primary { color: var(--primary-color); }
+.kpi-value.text-warning { color: var(--warning); }
+.kpi-value.text-success { color: var(--success); }
+⋮----
+.kpi-subtext {
+⋮----
+.dashboard-row {
+⋮----
+.dashboard-col {
+⋮----
+.dashboard-col.col-7 {
+⋮----
+.dashboard-col.col-5 {
+⋮----
+.dashboard-col.col-12 {
+⋮----
+.chart-card {
+⋮----
+.chart-header {
+⋮----
+.chart-header-title h3 {
+⋮----
+.chart-header-title p {
+⋮----
+.chart-controls {
+⋮----
+.btn-chart-toggle {
+⋮----
+.btn-chart-toggle.active {
+⋮----
+.chart-legend {
+⋮----
+.legend-item {
+⋮----
+.legend-color {
+⋮----
+.legend-color.color-income {
+⋮----
+.legend-color.color-jobs-created {
+⋮----
+.legend-color.color-jobs-delivered {
+⋮----
+.chart-wrapper {
+⋮----
+.overview-chart-container {
+⋮----
+.chart-loading {
+⋮----
+.distribution-card {
+⋮----
+.distribution-card h3 {
+⋮----
+.distribution-item {
+⋮----
+.distribution-item-info {
+⋮----
+.distribution-item-name {
+⋮----
+.distribution-item-value {
+⋮----
+.distribution-bar-track {
+⋮----
+.distribution-bar-fill {
+⋮----
+.bar-income { background-color: var(--primary-color); }
+.bar-pending { background-color: var(--warning); }
+.bar-active { background-color: var(--info); }
+.bar-success { background-color: var(--success); }
+.bar-accent { background-color: #8b5cf6; }
+⋮----
+.table-card {
+⋮----
+.card-header-with-action {
+⋮----
+.card-header-with-action h3 {
+⋮----
+.dashboard-table-container {
+⋮----
+.dashboard-table {
+⋮----
+.dashboard-table th {
+⋮----
+.dashboard-table tbody td {
+⋮----
+.btn-table-action {
+⋮----
+.tops-card {
+⋮----
+.tops-card h3 {
+⋮----
+.tabs-sublevel {
+⋮----
+.tab-sub-btn {
+⋮----
+.tab-sub-btn:hover {
+⋮----
+.tab-sub-btn.active {
+⋮----
+.top-list-container {
+⋮----
+.top-item {
+⋮----
+.top-item:hover {
+⋮----
+.top-item-left {
+⋮----
+.top-rank {
+⋮----
+.top-rank.rank-1 { background-color: #f59e0b; }
+.top-rank.rank-2 { background-color: #94a3b8; }
+.top-rank.rank-3 { background-color: #b45309; }
+.top-rank.rank-4 { background-color: #cbd5e1; color: var(--text-muted); }
+.top-rank.rank-5 { background-color: #cbd5e1; color: var(--text-muted); }
+⋮----
+.top-name {
+⋮----
+.top-count-badge {
+⋮----
+.dashboard-empty-msg {
+⋮----
+.dashboard-empty-msg i {
+⋮----
+.chart-svg {
+⋮----
+.chart-axis-line {
+⋮----
+.chart-grid-line {
+⋮----
+.chart-axis-text {
+⋮----
+.chart-bar {
+⋮----
+.chart-bar:hover {
+⋮----
+.chart-line {
+⋮----
+.chart-line.line-income {
+⋮----
+.chart-line.line-created {
+⋮----
+.chart-line.line-delivered {
+⋮----
+.chart-point {
+⋮----
+.chart-point:hover {
+⋮----
+.chart-point.point-income { fill: var(--primary-color); stroke: #ffffff; stroke-width: 1.5; }
+.chart-point.point-created { fill: var(--warning); stroke: #ffffff; stroke-width: 1.5; }
+.chart-point.point-delivered { fill: var(--success); stroke: #ffffff; stroke-width: 1.5; }
+⋮----
+.chart-tooltip-frame {
+⋮----
+.chart-tooltip-text {
+⋮----
+.chart-tooltip-title {
+⋮----
+.chart-tooltip-value {
 ```

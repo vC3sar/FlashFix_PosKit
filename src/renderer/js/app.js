@@ -8,6 +8,8 @@ const App = {
     currentSale: null,
     saleCart: [],
     currentSettingsCounts: null,
+    orderSearchTimer: null,
+    salesSearchTimer: null,
     currentAppSettings: {
         business_name: 'ReparaCell Cabada',
         theme_mode: 'system'
@@ -44,15 +46,19 @@ const App = {
         });
 
         document.getElementById('btn-search').addEventListener('click', () => this.loadOrders());
+        document.getElementById('search-input').addEventListener('input', () => this.scheduleOrderSearch());
         document.getElementById('search-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') this.loadOrders();
         });
+        document.getElementById('lifecycle-filter').addEventListener('change', () => this.scheduleOrderSearch(0));
+        document.getElementById('status-filter').addEventListener('change', () => this.scheduleOrderSearch(0));
 
         document.getElementById('btn-sales-search').addEventListener('click', () => this.loadSales());
+        document.getElementById('sales-search-input').addEventListener('input', () => this.scheduleSalesSearch());
         document.getElementById('sales-search-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') this.loadSales();
         });
-        document.getElementById('sales-status-filter').addEventListener('change', () => this.loadSales());
+        document.getElementById('sales-status-filter').addEventListener('change', () => this.scheduleSalesSearch(0));
         document.getElementById('btn-save-business-name').addEventListener('click', () => this.saveBusinessName());
         document.getElementById('btn-save-theme-mode').addEventListener('click', () => this.saveThemeMode());
         document.getElementById('settings-clear-confirm').addEventListener('input', () => this.updateSettingsClearButtonState());
@@ -1080,6 +1086,20 @@ const App = {
         if (!el) return;
         el.className = `badge ${this.getEvidenceStatusClass(status)}`;
         el.textContent = status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Sin captura';
+    },
+
+    scheduleOrderSearch(delay = 250) {
+        clearTimeout(this.orderSearchTimer);
+        this.orderSearchTimer = setTimeout(() => {
+            this.loadOrders().catch(() => {});
+        }, delay);
+    },
+
+    scheduleSalesSearch(delay = 250) {
+        clearTimeout(this.salesSearchTimer);
+        this.salesSearchTimer = setTimeout(() => {
+            this.loadSales().catch(() => {});
+        }, delay);
     },
 
     async loadOrders() {
