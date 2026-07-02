@@ -24,12 +24,19 @@ const App = {
     evidenceViewerTouchStartY: 0,
     evidencePoller: null,
     sidebarCollapsed: false,
+    currentChartType: 'line',
+    currentPaymentViewType: 'list',
     isDev: false,
     lastEvidenceInfo: null,
 
     init() {
         this.isDev = !!window.api.runtime?.isDev;
         this.applyThemeMode(this.getStoredThemeMode());
+        
+        // Cargar últimos estados guardados
+        this.currentChartType = localStorage.getItem('currentChartType') || 'line';
+        this.currentPaymentViewType = localStorage.getItem('currentPaymentViewType') || 'list';
+
         if (window.api.backup?.onStatus) {
             window.api.backup.onStatus((payload) => {
                 if (!payload?.message) return;
@@ -37,6 +44,15 @@ const App = {
             });
         }
         this.bindEvents();
+        
+        // Sincronizar clases activas en botones
+        document.querySelectorAll('.btn-chart-type').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.type === this.currentChartType);
+        });
+        document.querySelectorAll('.btn-payment-view').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.view === this.currentPaymentViewType);
+        });
+
         this.setupSidebarCollapse();
         this.setupDevPanel();
         this.setupSystemThemeListener();
@@ -331,6 +347,28 @@ const App = {
             });
         });
 
+        document.querySelectorAll('.btn-chart-type').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.btn-chart-type').forEach(b => b.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+                this.currentChartType = e.currentTarget.dataset.type || 'line';
+                localStorage.setItem('currentChartType', this.currentChartType);
+                const activeToggle = document.querySelector('.btn-chart-toggle.active');
+                const days = activeToggle ? parseInt(activeToggle.dataset.days) : 15;
+                this.renderDashboardChart(days);
+            });
+        });
+
+        document.querySelectorAll('.btn-payment-view').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.btn-payment-view').forEach(b => b.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+                this.currentPaymentViewType = e.currentTarget.dataset.view || 'list';
+                localStorage.setItem('currentPaymentViewType', this.currentPaymentViewType);
+                this.renderDashboardPayments();
+            });
+        });
+
         document.querySelectorAll('.tab-sub-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 document.querySelectorAll('.tab-sub-btn').forEach(b => b.classList.remove('active'));
@@ -385,8 +423,14 @@ const App = {
         const icon = toggle.querySelector('i');
         if (icon) {
             icon.className = this.sidebarCollapsed
-                ? 'fa-solid fa-angles-right'
-                : 'fa-solid fa-angles-left';
+                ? 'fa-solid fa-chevron-right'
+                : 'fa-solid fa-chevron-left';
+        }
+
+        const brand = document.getElementById('sidebar-business-name');
+        if (brand) {
+            const businessName = this.currentAppSettings?.business_name || 'ReparaCell Cabada';
+            brand.textContent = this.sidebarCollapsed ? this.getBusinessInitials(businessName) : businessName;
         }
 
         if (persist) {
@@ -400,6 +444,15 @@ const App = {
 
     toggleSidebarCollapse() {
         this.setSidebarCollapsed(!this.sidebarCollapsed);
+    },
+
+    getBusinessInitials(name) {
+        return String(name || 'ReparaCell Cabada')
+            .trim()
+            .split(/\s+/)
+            .map(word => word.charAt(0))
+            .join('')
+            .toUpperCase();
     },
 
     showView(viewId) {
@@ -593,7 +646,7 @@ const App = {
 
         const brand = document.getElementById('sidebar-business-name');
         if (brand) {
-            brand.textContent = nextName;
+            brand.textContent = this.sidebarCollapsed ? this.getBusinessInitials(nextName) : nextName;
         }
 
         const input = document.getElementById('settings-business-name');
@@ -1051,6 +1104,18 @@ const App = {
         const amount = Number(value) || 0;
         return amount.toLocaleString('es-MX', {
             minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    },
+
+    formatCompactMoney(value) {
+        const amount = Number(value) || 0;
+        if (amount >= 1000) {
+            const formatted = (Math.floor(amount / 100) / 10).toFixed(1);
+            return (formatted.endsWith('.0') ? formatted.slice(0, -2) : formatted) + 'k';
+        }
+        return amount.toLocaleString('es-MX', {
+            minimumFractionDigits: 0,
             maximumFractionDigits: 2
         });
     },
@@ -2186,7 +2251,7 @@ const App = {
 
             // KPIs principales
             document.getElementById('val-kpi-caja').textContent = `$${this.formatMoney(stats.kpis.caja_total)}`;
-            document.getElementById('sub-kpi-caja').textContent = `Ventas: $${this.formatMoney(stats.kpis.ventas_directas)} | Abonos: $${this.formatMoney(stats.kpis.abonos_ordenes)}`;
+            document.getElementById('sub-kpi-caja').textContent = `Ventas: $${this.formatCompactMoney(stats.kpis.ventas_directas)} | Abonos: $${this.formatCompactMoney(stats.kpis.abonos_ordenes)}`;
             
             document.getElementById('val-kpi-saldo').textContent = `$${this.formatMoney(stats.kpis.saldo_pendiente)}`;
             document.getElementById('val-kpi-trabajos').textContent = stats.kpis.trabajos_activos;
@@ -2237,40 +2302,125 @@ const App = {
             return;
         }
 
-        let html = '';
+        const viewType = this.currentPaymentViewType || 'list';
+
         const methodIcons = {
             'Efectivo': 'fa-solid fa-money-bill-1-wave',
             'Transferencia': 'fa-solid fa-building-columns',
             'Tarjeta': 'fa-solid fa-credit-card',
             'Mixto': 'fa-solid fa-money-bill-transfer'
         };
-        
-        const methodColors = {
-            'Efectivo': 'bar-success',
-            'Transferencia': 'bar-income',
-            'Tarjeta': 'bar-accent',
-            'Mixto': 'bar-pending'
-        };
 
-        salesByMethod.forEach(item => {
-            const pct = totalSales > 0 ? (item.total / totalSales) * 100 : 0;
-            const icon = methodIcons[item.method] || 'fa-solid fa-wallet';
-            const colorClass = methodColors[item.method] || 'bar-income';
+        if (viewType === 'pie') {
+            const methodColorsHex = {
+                'Efectivo': 'var(--success)',
+                'Transferencia': 'var(--primary-color)',
+                'Tarjeta': 'var(--info)',
+                'Mixto': 'var(--warning)'
+            };
 
-            html += `
-                <div class="distribution-item">
-                    <div class="distribution-item-info">
-                        <span class="distribution-item-name"><i class="${icon}"></i> ${item.method}</span>
-                        <span class="distribution-item-value">$${this.formatMoney(item.total)} (${pct.toFixed(1)}%)</span>
+            const radius = 36;
+            const circumference = 2 * Math.PI * radius; // 226.195
+            let accumulatedPercentage = 0;
+            let circlesHtml = '';
+            let legendHtml = '';
+
+            salesByMethod.forEach(item => {
+                const pct = totalSales > 0 ? (item.total / totalSales) * 100 : 0;
+                if (pct === 0) return;
+
+                const strokeLength = (pct / 100) * circumference;
+                const strokeOffset = - (accumulatedPercentage / 100) * circumference;
+                const color = methodColorsHex[item.method] || 'var(--primary-color)';
+                const icon = methodIcons[item.method] || 'fa-solid fa-wallet';
+
+                circlesHtml += `
+                    <circle 
+                        cx="80" 
+                        cy="80" 
+                        r="${radius}" 
+                        fill="transparent" 
+                        stroke="${color}" 
+                        stroke-width="72" 
+                        stroke-dasharray="${strokeLength} ${circumference}" 
+                        stroke-dashoffset="${strokeOffset}" 
+                        transform="rotate(-90 80 80)"
+                        class="pie-segment"
+                        data-method="${item.method}"
+                        title="${item.method}: $${this.formatMoney(item.total)} (${pct.toFixed(1)}%)"
+                    />
+                `;
+
+                legendHtml += `
+                    <div class="pie-legend-item" 
+                         style="cursor: pointer;"
+                         onmouseenter="app.highlightPieSegment('${item.method}', true)" 
+                         onmouseleave="app.highlightPieSegment('${item.method}', false)">
+                        <span class="pie-legend-color" style="background-color: ${color}"></span>
+                        <div class="pie-legend-info">
+                            <span class="pie-legend-name"><i class="${icon}"></i> ${item.method}</span>
+                            <span class="pie-legend-value">$${this.formatMoney(item.total)} (${pct.toFixed(1)}%)</span>
+                        </div>
                     </div>
-                    <div class="distribution-bar-track">
-                        <div class="distribution-bar-fill ${colorClass}" style="width: ${pct}%"></div>
+                `;
+
+                accumulatedPercentage += pct;
+            });
+
+            listContainer.innerHTML = `
+                <div class="pie-chart-container">
+                    <div class="pie-chart-svg-wrapper">
+                        <svg viewBox="0 0 160 160" width="100%" height="100%">
+                            ${circlesHtml}
+                        </svg>
+                    </div>
+                    <div class="pie-chart-legend">
+                        ${legendHtml}
                     </div>
                 </div>
             `;
-        });
+        } else {
+            let html = '';
+            const methodColors = {
+                'Efectivo': 'bar-success',
+                'Transferencia': 'bar-income',
+                'Tarjeta': 'bar-accent',
+                'Mixto': 'bar-pending'
+            };
 
-        listContainer.innerHTML = html;
+            salesByMethod.forEach(item => {
+                const pct = totalSales > 0 ? (item.total / totalSales) * 100 : 0;
+                const icon = methodIcons[item.method] || 'fa-solid fa-wallet';
+                const colorClass = methodColors[item.method] || 'bar-income';
+
+                html += `
+                    <div class="distribution-item">
+                        <div class="distribution-item-info">
+                            <span class="distribution-item-name"><i class="${icon}"></i> ${item.method}</span>
+                            <span class="distribution-item-value">$${this.formatMoney(item.total)} (${pct.toFixed(1)}%)</span>
+                        </div>
+                        <div class="distribution-bar-track">
+                            <div class="distribution-bar-fill ${colorClass}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            listContainer.innerHTML = html;
+        }
+    },
+
+    highlightPieSegment(method, highlight) {
+        const segments = document.querySelectorAll('#payment-methods-list .pie-segment');
+        segments.forEach(seg => {
+            if (seg.getAttribute('data-method') === method) {
+                if (highlight) {
+                    seg.classList.add('is-highlighted');
+                } else {
+                    seg.classList.remove('is-highlighted');
+                }
+            }
+        });
     },
 
     renderDashboardStatus() {
@@ -2438,10 +2588,12 @@ const App = {
         let html = '';
         list.forEach((item, index) => {
             const rank = index + 1;
+            const iconHtml = this.getDashboardItemIcon(item.name, type);
             html += `
                 <div class="top-item">
                     <div class="top-item-left">
                         <span class="top-rank rank-${rank}">${rank}</span>
+                        ${iconHtml}
                         <span class="top-name" title="${item.name}">${item.name}</span>
                     </div>
                     <span class="top-count-badge">${item.count} ${item.count === 1 ? 'trabajo' : 'trabajos'}</span>
@@ -2450,6 +2602,104 @@ const App = {
         });
 
         container.innerHTML = html;
+    },
+
+    getDashboardItemIcon(name, type) {
+        const cleanName = (name || '').trim();
+        const lower = cleanName.toLowerCase();
+        
+        if (type === 'tipos') {
+            const iconMap = {
+                'celular': 'fa-solid fa-mobile-screen-button',
+                'telefono': 'fa-solid fa-mobile-screen-button',
+                'tablet': 'fa-solid fa-tablet-screen-button',
+                'ipad': 'fa-solid fa-tablet-screen-button',
+                'laptop': 'fa-solid fa-laptop',
+                'computadora': 'fa-solid fa-laptop',
+                'pc': 'fa-solid fa-desktop',
+                'reloj': 'fa-solid fa-stopwatch',
+                'smartwatch': 'fa-solid fa-stopwatch',
+                'consola': 'fa-solid fa-gamepad',
+                'nintendo': 'fa-solid fa-gamepad',
+                'playstation': 'fa-solid fa-gamepad',
+                'xbox': 'fa-solid fa-gamepad'
+            };
+            
+            let matchedIcon = 'fa-solid fa-screwdriver-wrench';
+            for (const key in iconMap) {
+                if (lower.includes(key)) {
+                    matchedIcon = iconMap[key];
+                    break;
+                }
+            }
+            return `<span class="top-item-icon-wrapper type-icon"><i class="${matchedIcon}"></i></span>`;
+        }
+        
+        // Brand logo matching
+        if (lower.includes('apple') || lower.includes('iphone') || lower.includes('ipad')) {
+            return `<span class="top-item-icon-wrapper brand-apple"><i class="fa-brands fa-apple"></i></span>`;
+        }
+        
+        if (lower.includes('samsung')) {
+            return `
+                <span class="top-item-icon-wrapper brand-samsung-svg">
+                    <svg viewBox="0 0 24 24">
+                        <ellipse cx="12" cy="12" rx="11" ry="6.2" fill="#0A52D5" transform="rotate(-10 12 12)"/>
+                        <text x="12" y="14" fill="#ffffff" font-size="3" font-family="Impact, Arial Black, sans-serif" font-weight="900" text-anchor="middle" letter-spacing="0.2">SAMSUNG</text>
+                    </svg>
+                </span>
+            `;
+        }
+        
+        if (lower.includes('motorola')) {
+            return `
+                <span class="top-item-icon-wrapper brand-motorola-svg">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="11" fill="#0096cc"/>
+                        <path d="M6,16.5 C6,16.5 7.5,10 9,9 C10,8.3 11,10 12,12 C13,10 14,8.3 15,9 C16.5,10 18,16.5 18,16.5 C18,16.5 16.2,16.5 15.5,14.5 C15,13 13.5,11.5 12,14.2 C10.5,11.5 9,13 8.5,14.5 C7.8,16.5 6,16.5 6,16.5 Z" fill="#ffffff"/>
+                    </svg>
+                </span>
+            `;
+        }
+        
+        if (lower.includes('xiaomi')) {
+            return `
+                <span class="top-item-icon-wrapper brand-xiaomi-svg">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="2" y="2" width="20" height="20" rx="5" fill="#ff6900"/>
+                        <path d="M 6 8 L 8 8 L 8 16 L 6 16 Z M 9 8 L 14 8 C 15 8 16 9 16 10 L 16 16 L 14 16 L 14 10 L 11 10 L 11 16 L 9 16 Z M 17 8 L 19 8 L 19 16 L 17 16 Z" fill="#ffffff"/>
+                    </svg>
+                </span>
+            `;
+        }
+        
+        if (lower.includes('huawei')) {
+            return `
+                <span class="top-item-icon-wrapper brand-huawei-svg">
+                    <svg viewBox="0 0 24 24">
+                        <g fill="#e60012">
+                            <path d="M12,2 C12.5,6 11.5,10 12,12 C12.5,10 11.5,6 12,2 Z"/>
+                            <path d="M12,12 C10,10 7,6 5,8 C7,9 9,11 12,12 Z"/>
+                            <path d="M12,12 C14,10 17,6 19,8 C17,9 15,11 12,12 Z"/>
+                            <path d="M12,12 C9.5,11 6,9 5,12 C7,12.5 9.5,12 12,12 Z"/>
+                            <path d="M12,12 C14.5,11 18,9 19,12 C17,12.5 14.5,12 12,12 Z"/>
+                        </g>
+                    </svg>
+                </span>
+            `;
+        }
+
+        const initial = cleanName.charAt(0).toUpperCase() || '?';
+        const colorIndex = Math.abs(cleanName.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)) % 5;
+        const gradients = [
+            'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+            'linear-gradient(135deg, #10b981, #047857)',
+            'linear-gradient(135deg, #f59e0b, #b45309)',
+            'linear-gradient(135deg, #ec4899, #be185d)',
+            'linear-gradient(135deg, #8b5cf6, #6d28d9)'
+        ];
+        const gradient = gradients[colorIndex];
+        return `<span class="top-item-icon-wrapper brand-generic" style="background: ${gradient}">${initial}</span>`;
     },
 
     renderDashboardChart(days = 15) {
@@ -2463,6 +2713,8 @@ const App = {
             container.innerHTML = '<div class="dashboard-empty-msg"><i class="fa-solid fa-chart-column"></i> Sin datos en el rango de fechas</div>';
             return;
         }
+
+        const chartType = this.currentChartType || 'line';
 
         const width = 750;
         const height = 280;
@@ -2508,35 +2760,79 @@ const App = {
         // Calcular puntos
         const n = data.length;
         const points = data.map((d, i) => {
-            const x = padding.left + (i / (n - 1)) * chartWidth;
+            const x = chartType === 'bar'
+                ? padding.left + (i + 0.5) * (chartWidth / n)
+                : (n > 1 ? padding.left + (i / (n - 1)) * chartWidth : padding.left + chartWidth / 2);
             const yIncome = padding.top + (1 - d.total_income / roundedMaxIncome) * chartHeight;
             const yCreated = padding.top + (1 - d.created_jobs / roundedMaxJobs) * chartHeight;
             const yDelivered = padding.top + (1 - d.delivered_jobs / roundedMaxJobs) * chartHeight;
             return { x, yIncome, yCreated, yDelivered, raw: d };
         });
 
-        // 2. Dibujar área de Ingresos con gradiente
-        let areaPath = `M ${points[0].x} ${height - padding.bottom}`;
-        points.forEach(p => {
-            areaPath += ` L ${p.x} ${p.yIncome}`;
-        });
-        areaPath += ` L ${points[n-1].x} ${height - padding.bottom} Z`;
-        svg += `<path d="${areaPath}" fill="url(#income-gradient)" />`;
+        if (chartType === 'bar') {
+            // Dibujar barras agrupadas
+            const segmentWidth = chartWidth / n;
+            const groupWidth = segmentWidth * 0.72;
+            const barWidth = groupWidth / 3;
 
-        // 3. Dibujar líneas de los gráficos
-        let pathIncome = `M ${points[0].x} ${points[0].yIncome}`;
-        let pathCreated = `M ${points[0].x} ${points[0].yCreated}`;
-        let pathDelivered = `M ${points[0].x} ${points[0].yDelivered}`;
-        
-        for (let i = 1; i < n; i++) {
-            pathIncome += ` L ${points[i].x} ${points[i].yIncome}`;
-            pathCreated += ` L ${points[i].x} ${points[i].yCreated}`;
-            pathDelivered += ` L ${points[i].x} ${points[i].yDelivered}`;
+            points.forEach((p, i) => {
+                const d = p.raw;
+                const hIncome = Math.max(0, chartHeight * (d.total_income / roundedMaxIncome));
+                const hCreated = Math.max(0, chartHeight * (d.created_jobs / roundedMaxJobs));
+                const hDelivered = Math.max(0, chartHeight * (d.delivered_jobs / roundedMaxJobs));
+
+                const xIncome = p.x - groupWidth / 2;
+                const xCreated = xIncome + barWidth;
+                const xDelivered = xCreated + barWidth;
+
+                const yIncomeBar = padding.top + chartHeight - hIncome;
+                const yCreatedBar = padding.top + chartHeight - hCreated;
+                const yDeliveredBar = padding.top + chartHeight - hDelivered;
+
+                // Barra 1: Ingresos
+                if (hIncome > 0) {
+                    svg += `<rect x="${xIncome}" y="${yIncomeBar}" width="${barWidth - 1.5}" height="${hIncome}" fill="var(--primary-color)" rx="1.5" class="chart-bar bar-income" style="transition: all 0.3s ease;" />`;
+                }
+                // Barra 2: Ingresados
+                if (hCreated > 0) {
+                    svg += `<rect x="${xCreated}" y="${yCreatedBar}" width="${barWidth - 1.5}" height="${hCreated}" fill="var(--warning)" rx="1.5" class="chart-bar bar-created" style="transition: all 0.3s ease;" />`;
+                }
+                // Barra 3: Entregados
+                if (hDelivered > 0) {
+                    svg += `<rect x="${xDelivered}" y="${yDeliveredBar}" width="${barWidth - 1.5}" height="${hDelivered}" fill="var(--success)" rx="1.5" class="chart-bar bar-delivered" style="transition: all 0.3s ease;" />`;
+                }
+            });
+        } else {
+            // 2. Dibujar área de Ingresos con gradiente
+            let areaPath = `M ${points[0].x} ${height - padding.bottom}`;
+            points.forEach(p => {
+                areaPath += ` L ${p.x} ${p.yIncome}`;
+            });
+            areaPath += ` L ${points[n-1].x} ${height - padding.bottom} Z`;
+            svg += `<path d="${areaPath}" fill="url(#income-gradient)" />`;
+
+            // 3. Dibujar líneas de los gráficos
+            let pathIncome = `M ${points[0].x} ${points[0].yIncome}`;
+            let pathCreated = `M ${points[0].x} ${points[0].yCreated}`;
+            let pathDelivered = `M ${points[0].x} ${points[0].yDelivered}`;
+            
+            for (let i = 1; i < n; i++) {
+                pathIncome += ` L ${points[i].x} ${points[i].yIncome}`;
+                pathCreated += ` L ${points[i].x} ${points[i].yCreated}`;
+                pathDelivered += ` L ${points[i].x} ${points[i].yDelivered}`;
+            }
+
+            svg += `<path d="${pathIncome}" class="chart-line line-income" />`;
+            svg += `<path d="${pathCreated}" class="chart-line line-created" />`;
+            svg += `<path d="${pathDelivered}" class="chart-line line-delivered" />`;
+
+            // 5. Dibujar los puntos del gráfico
+            points.forEach((p, i) => {
+                svg += `<circle cx="${p.x}" cy="${p.yIncome}" r="3.5" class="chart-point point-income" data-idx="${i}" />`;
+                svg += `<circle cx="${p.x}" cy="${p.yCreated}" r="3" class="chart-point point-created" data-idx="${i}" />`;
+                svg += `<circle cx="${p.x}" cy="${p.yDelivered}" r="3" class="chart-point point-delivered" data-idx="${i}" />`;
+            });
         }
-
-        svg += `<path d="${pathIncome}" class="chart-line line-income" />`;
-        svg += `<path d="${pathCreated}" class="chart-line line-created" />`;
-        svg += `<path d="${pathDelivered}" class="chart-line line-delivered" />`;
 
         // 4. Dibujar etiquetas del eje X (Fechas)
         const labelInterval = days === 30 ? 2 : 1;
@@ -2549,13 +2845,6 @@ const App = {
 
         // Eje X basal
         svg += `<line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" class="chart-axis-line" />`;
-
-        // 5. Dibujar los puntos del gráfico
-        points.forEach((p, i) => {
-            svg += `<circle cx="${p.x}" cy="${p.yIncome}" r="3.5" class="chart-point point-income" data-idx="${i}" />`;
-            svg += `<circle cx="${p.x}" cy="${p.yCreated}" r="3" class="chart-point point-created" data-idx="${i}" />`;
-            svg += `<circle cx="${p.x}" cy="${p.yDelivered}" r="3" class="chart-point point-delivered" data-idx="${i}" />`;
-        });
 
         // 6. Elementos interactivos del Tooltip
         svg += `<line id="chart-guide-line" x1="0" y1="${padding.top}" x2="0" y2="${height - padding.bottom}" stroke="var(--border-color)" stroke-width="1" stroke-dasharray="3 3" style="display:none;" />`;
@@ -2584,38 +2873,59 @@ const App = {
         `;
 
         // 7. Zonas de hover vertical
-        const sliceWidth = chartWidth / (n - 1);
-        data.forEach((d, i) => {
-            let xStart;
-            if (i === 0) {
-                xStart = padding.left;
-            } else {
-                xStart = points[i].x - sliceWidth / 2;
-            }
-            
-            let xEnd;
-            if (i === n - 1) {
-                xEnd = width - padding.right;
-            } else {
-                xEnd = points[i].x + sliceWidth / 2;
-            }
-            
-            const w = xEnd - xStart;
-            
-            svg += `
-                <rect 
-                    x="${xStart}" 
-                    y="${padding.top}" 
-                    width="${w}" 
-                    height="${chartHeight}" 
-                    fill="transparent" 
-                    style="cursor:crosshair;" 
-                    onmouseenter="app.showChartTooltip(${i}, ${JSON.stringify(points[i]).replace(/"/g, '&quot;')})"
-                    onmousemove="app.moveChartTooltip(${i})"
-                    onmouseleave="app.hideChartTooltip()"
-                />
-            `;
-        });
+        if (chartType === 'bar') {
+            const sliceWidth = chartWidth / n;
+            data.forEach((d, i) => {
+                const xStart = padding.left + i * sliceWidth;
+                const w = sliceWidth;
+                svg += `
+                    <rect 
+                        x="${xStart}" 
+                        y="${padding.top}" 
+                        width="${w}" 
+                        height="${chartHeight}" 
+                        fill="transparent" 
+                        style="cursor:crosshair;" 
+                        onmouseenter="app.showChartTooltip(${i}, ${JSON.stringify(points[i]).replace(/"/g, '&quot;')})"
+                        onmousemove="app.moveChartTooltip(${i})"
+                        onmouseleave="app.hideChartTooltip()"
+                    />
+                `;
+            });
+        } else {
+            const sliceWidth = chartWidth / (n - 1);
+            data.forEach((d, i) => {
+                let xStart;
+                if (i === 0) {
+                    xStart = padding.left;
+                } else {
+                    xStart = points[i].x - sliceWidth / 2;
+                }
+                
+                let xEnd;
+                if (i === n - 1) {
+                    xEnd = width - padding.right;
+                } else {
+                    xEnd = points[i].x + sliceWidth / 2;
+                }
+                
+                const w = xEnd - xStart;
+                
+                svg += `
+                    <rect 
+                        x="${xStart}" 
+                        y="${padding.top}" 
+                        width="${w}" 
+                        height="${chartHeight}" 
+                        fill="transparent" 
+                        style="cursor:crosshair;" 
+                        onmouseenter="app.showChartTooltip(${i}, ${JSON.stringify(points[i]).replace(/"/g, '&quot;')})"
+                        onmousemove="app.moveChartTooltip(${i})"
+                        onmouseleave="app.hideChartTooltip()"
+                    />
+                `;
+            });
+        }
 
         svg += '</svg>';
         container.innerHTML = svg;

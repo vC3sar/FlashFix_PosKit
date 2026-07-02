@@ -19,13 +19,11 @@
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="sidebar-brand">
-                    <i class="fa-solid fa-wrench"></i>
+                    <div class="brand-icon-wrapper">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
                     <h2 id="sidebar-business-name">ReparaCell Cabada</h2>
                 </div>
-                <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-label="Contraer menú"
-                    title="Contraer menú">
-                    <i class="fa-solid fa-angles-left"></i>
-                </button>
             </div>
             <nav class="sidebar-nav">
                 <a href="#" class="nav-item active" data-view="overview">
@@ -58,7 +56,13 @@
         <!-- Main Content Area -->
         <main class="main-content">
             <header class="topbar">
-                <h1 id="page-title">Ordenes</h1>
+                <div class="topbar-left">
+                    <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-label="Contraer menú"
+                        title="Contraer menú">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <h1 id="page-title">Ordenes</h1>
+                </div>
                 <div class="topbar-actions">
                     <span id="clock">--:--</span>
                 </div>
@@ -111,9 +115,19 @@
                                         <h3><i class="fa-solid fa-chart-column"></i> Rendimiento Diario</h3>
                                         <p>Evolución de ingresos y trabajos registrados</p>
                                     </div>
-                                    <div class="chart-controls">
-                                        <button class="btn btn-sm btn-chart-toggle active" data-days="15">15 días</button>
-                                        <button class="btn btn-sm btn-chart-toggle" data-days="30">30 días</button>
+                                    <div class="chart-controls-group">
+                                        <div class="chart-controls">
+                                            <button type="button" class="btn btn-sm btn-chart-type active" data-type="line" title="Gráfico de Líneas">
+                                                <i class="fa-solid fa-chart-line"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-chart-type" data-type="bar" title="Gráfico de Barras">
+                                                <i class="fa-solid fa-chart-bar"></i>
+                                            </button>
+                                        </div>
+                                        <div class="chart-controls">
+                                            <button type="button" class="btn btn-sm btn-chart-toggle active" data-days="15">15 días</button>
+                                            <button type="button" class="btn btn-sm btn-chart-toggle" data-days="30">30 días</button>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="chart-legend">
@@ -132,7 +146,17 @@
                         <!-- Columna Derecha: Métodos de Pago y Estados -->
                         <div class="dashboard-col col-5">
                             <div class="detail-card distribution-card">
-                                <h3><i class="fa-solid fa-wallet"></i> Métodos de Pago (Ventas)</h3>
+                                <div class="distribution-header">
+                                    <h3><i class="fa-solid fa-wallet"></i> Métodos de Pago (Ventas)</h3>
+                                    <div class="chart-controls">
+                                        <button type="button" class="btn btn-sm btn-payment-view active" data-view="list" title="Vista de Barras">
+                                            <i class="fa-solid fa-list-ul"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-payment-view" data-view="pie" title="Vista de Pastel">
+                                            <i class="fa-solid fa-chart-pie"></i>
+                                        </button>
+                                    </div>
+                                </div>
                                 <div class="payment-methods-distribution" id="payment-methods-list">
                                     <!-- Dinámico por JS -->
                                 </div>

@@ -775,16 +775,50 @@ body {
    ========================================== */
 .kpi-card {
     background: linear-gradient(180deg, rgba(32, 36, 45, 0.95) 0%, rgba(24, 27, 34, 0.96) 100%);
-    border-color: rgba(148, 163, 184, 0.14);
+    border-color: rgba(148, 163, 184, 0.12);
     box-shadow: 0 4px 12px rgba(2, 6, 23, 0.16);
+    border-radius: 14px;
 }
+
+#kpi-caja { background-image: radial-gradient(circle at 100% 0%, rgba(59, 130, 246, 0.07), transparent 65%), linear-gradient(180deg, rgba(32, 36, 45, 0.95) 0%, rgba(24, 27, 34, 0.96) 100%); }
+#kpi-saldo { background-image: radial-gradient(circle at 100% 0%, rgba(251, 191, 36, 0.07), transparent 65%), linear-gradient(180deg, rgba(32, 36, 45, 0.95) 0%, rgba(24, 27, 34, 0.96) 100%); }
+#kpi-trabajos { background-image: radial-gradient(circle at 100% 0%, rgba(96, 165, 250, 0.07), transparent 65%), linear-gradient(180deg, rgba(32, 36, 45, 0.95) 0%, rgba(24, 27, 34, 0.96) 100%); }
+#kpi-garantias { background-image: radial-gradient(circle at 100% 0%, rgba(52, 211, 153, 0.07), transparent 65%), linear-gradient(180deg, rgba(32, 36, 45, 0.95) 0%, rgba(24, 27, 34, 0.96) 100%); }
 
 .kpi-card:hover {
-    border-color: rgba(148, 163, 184, 0.28);
-    box-shadow: 0 12px 36px rgba(2, 6, 23, 0.34);
+    border-color: rgba(148, 163, 184, 0.24);
 }
 
-.btn-chart-toggle.active {
+#kpi-caja:hover { box-shadow: 0 12px 36px rgba(37, 99, 235, 0.22); }
+#kpi-saldo:hover { box-shadow: 0 12px 36px rgba(251, 191, 36, 0.22); }
+#kpi-trabajos:hover { box-shadow: 0 12px 36px rgba(96, 165, 250, 0.22); }
+#kpi-garantias:hover { box-shadow: 0 12px 36px rgba(52, 211, 153, 0.22); }
+
+#kpi-caja .kpi-icon {
+    background-color: rgba(59, 130, 246, 0.12);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.22);
+}
+
+#kpi-saldo .kpi-icon {
+    background-color: rgba(251, 191, 36, 0.10);
+    color: #fde047;
+    border: 1px solid rgba(251, 191, 36, 0.20);
+}
+
+#kpi-trabajos .kpi-icon {
+    background-color: rgba(96, 165, 250, 0.10);
+    color: #93c5fd;
+    border: 1px solid rgba(96, 165, 250, 0.20);
+}
+
+#kpi-garantias .kpi-icon {
+    background-color: rgba(52, 211, 153, 0.10);
+    color: #a7f3d0;
+    border: 1px solid rgba(52, 211, 153, 0.20);
+}
+
+.btn-chart-toggle.active, .btn-chart-type.active, .btn-payment-view.active {
     background: rgba(16, 17, 20, 0.92);
     color: #3b82f6;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
