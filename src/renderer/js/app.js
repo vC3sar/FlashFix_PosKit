@@ -402,8 +402,25 @@ const App = {
     },
 
     updateClock() {
+        const clockEl = document.getElementById('clock');
+        if (!clockEl) return;
+        
         const now = new Date();
-        document.getElementById('clock').textContent = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        const dateOptions = { weekday: 'short', day: 'numeric', month: 'short' };
+        let dateStr = now.toLocaleDateString('es-MX', dateOptions);
+        // Capitalizar la primera letra del día
+        dateStr = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+        
+        const timeOptions = { hour: '2-digit', minute: '2-digit', hour12: true };
+        let timeStr = now.toLocaleTimeString('es-MX', timeOptions).toUpperCase();
+        timeStr = timeStr.replace(/\./g, '').trim();
+
+        clockEl.innerHTML = `
+            <span class="clock-date"><i class="fa-regular fa-calendar"></i> ${dateStr}</span>
+            <span class="clock-divider"></span>
+            <span class="clock-time"><i class="fa-regular fa-clock"></i> ${timeStr}</span>
+        `;
     },
 
     setupSidebarCollapse() {
