@@ -307,7 +307,7 @@ body {
 /* Inputs & Forms */
 .search-bar-container {
     display: grid;
-    grid-template-columns: minmax(320px, 1fr) auto minmax(150px, 0.34fr) minmax(180px, 0.42fr);
+    grid-template-columns: minmax(280px, 1fr) auto minmax(130px, 0.3fr) minmax(150px, 0.35fr) minmax(160px, 0.35fr);
     gap: 8px;
     margin-bottom: 18px;
     padding: 14px;
@@ -381,6 +381,10 @@ body {
 
 #view-dashboard .search-bar-container #status-filter {
     order: 4;
+}
+
+#view-dashboard .search-bar-container #sort-order-filter {
+    order: 5;
 }
 
 .modern-form {
@@ -2384,6 +2388,7 @@ body {
     #view-dashboard .search-bar-container #search-input,
     #view-dashboard .search-bar-container #lifecycle-filter,
     #view-dashboard .search-bar-container #status-filter,
+    #view-dashboard .search-bar-container #sort-order-filter,
     #view-dashboard .search-bar-container #btn-search {
         grid-column: 1 / -1;
     }
@@ -3242,4 +3247,55 @@ body {
     background: var(--secondary-color);
     color: var(--text-muted);
     border: 1px solid var(--border-color);
+}
+
+.top-item-icon-wrapper svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Dashboard warranties table enhancements */
+.folio-badge {
+    font-family: Consolas, Monaco, "Lucida Console", Courier, monospace;
+    background-color: var(--secondary-color);
+    color: var(--text-main);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border: 1px solid var(--border-color);
+    letter-spacing: 0.2px;
+}
+
+.customer-cell-name {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.device-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.device-name {
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+.btn-table-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-table-action:hover {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 4px 10px rgba(15, 91, 220, 0.15);
+    transform: translateY(-1.5px);
 }

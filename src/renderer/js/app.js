@@ -68,7 +68,16 @@ const App = {
                 e.preventDefault();
                 document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
                 e.currentTarget.classList.add('active');
-                this.showView(e.currentTarget.dataset.view);
+                
+                const targetView = e.currentTarget.dataset.view;
+                if (targetView === 'order-form') {
+                    const formOrderId = document.getElementById('form-order-id');
+                    if (formOrderId) formOrderId.value = '';
+                    const orderForm = document.getElementById('order-form');
+                    if (orderForm) orderForm.reset();
+                }
+                
+                this.showView(targetView);
             });
         });
 
@@ -79,6 +88,7 @@ const App = {
         });
         document.getElementById('lifecycle-filter').addEventListener('change', () => this.scheduleOrderSearch(0));
         document.getElementById('status-filter').addEventListener('change', () => this.scheduleOrderSearch(0));
+        document.getElementById('sort-order-filter').addEventListener('change', () => this.scheduleOrderSearch(0));
 
         document.getElementById('btn-sales-search').addEventListener('click', () => this.loadSales());
         document.getElementById('sales-search-input').addEventListener('input', () => this.scheduleSalesSearch());
@@ -481,9 +491,16 @@ const App = {
         }
         document.getElementById('page-title').textContent = title;
 
-        if (viewId === 'order-form' && !document.getElementById('form-order-id').value) {
-            document.getElementById('order-form').reset();
-        } else if (viewId === 'sale-form') {
+        if (viewId === 'order-form') {
+            if (!document.getElementById('form-order-id').value) {
+                document.getElementById('order-form').reset();
+            }
+        } else {
+            const formOrderId = document.getElementById('form-order-id');
+            if (formOrderId) formOrderId.value = '';
+        }
+
+        if (viewId === 'sale-form') {
             this.resetSaleForm();
         }
 
@@ -1480,11 +1497,14 @@ const App = {
         const search = document.getElementById('search-input').value;
         const lifecycle = document.getElementById('lifecycle-filter')?.value || 'active';
         const status = document.getElementById('status-filter').value;
+        const sortOrder = document.getElementById('sort-order-filter')?.value || 'DESC';
 
         const filters = {};
         if (search) filters.search = search;
         if (lifecycle) filters.lifecycle = lifecycle;
         if (status) filters.status = status;
+        filters.sortBy = 'created_at';
+        filters.sortOrder = sortOrder;
 
         const orders = await window.api.orders.list(filters);
         const tbody = document.getElementById('orders-tbody');
@@ -2488,16 +2508,20 @@ const App = {
         let html = '';
         list.forEach(order => {
             const daysLeft = order.days_left;
-            let badgeColor = 'warranty-vigente';
+            
+            // Determinar color del badge según los días restantes
+            let badgeColor = 'warranty-vigente'; // Seguro (> 7 días)
             if (daysLeft <= 3) {
-                badgeColor = 'warranty-pendiente';
+                badgeColor = 'warranty-vencida'; // Crítico (rojo)
+            } else if (daysLeft <= 7) {
+                badgeColor = 'warranty-pendiente'; // Advertencia (amarillo)
             }
             
             html += `
                 <tr>
-                    <td><strong>${order.folio}</strong></td>
-                    <td>${order.customer_name || 'Sin nombre'}</td>
-                    <td>${order.device_brand} ${order.device_model}</td>
+                    <td><span class="folio-badge">${order.folio}</span></td>
+                    <td class="customer-cell-name">${order.customer_name || 'Sin nombre'}</td>
+                    <td class="device-name">${order.device_brand} ${order.device_model}</td>
                     <td>${new Date(order.warranty_until).toLocaleDateString()}</td>
                     <td><span class="badge ${badgeColor}">${daysLeft} ${daysLeft === 1 ? 'día' : 'días'}</span></td>
                     <td>
@@ -2508,6 +2532,7 @@ const App = {
                 </tr>
             `;
         });
+
         tbody.innerHTML = html;
     },
 
@@ -2684,6 +2709,74 @@ const App = {
                             <path d="M12,12 C9.5,11 6,9 5,12 C7,12.5 9.5,12 12,12 Z"/>
                             <path d="M12,12 C14.5,11 18,9 19,12 C17,12.5 14.5,12 12,12 Z"/>
                         </g>
+                    </svg>
+                </span>
+            `;
+        }
+        
+        if (lower.includes('honor')) {
+            return `
+                <span class="top-item-icon-wrapper brand-honor-svg">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="2" y="2" width="20" height="20" rx="5" fill="#000000"/>
+                        <text x="12" y="14.5" fill="#ffffff" font-size="4.2" font-family="'Century Gothic', Arial, sans-serif" font-weight="bold" text-anchor="middle" letter-spacing="0.3">HONOR</text>
+                    </svg>
+                </span>
+            `;
+        }
+
+        if (lower.includes('oppo')) {
+            return `
+                <span class="top-item-icon-wrapper brand-oppo-svg">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="2" y="2" width="20" height="20" rx="5" fill="#008f53"/>
+                        <text x="12" y="15" fill="#ffffff" font-size="5.5" font-family="'Century Gothic', Arial, sans-serif" font-weight="bold" text-anchor="middle" letter-spacing="-0.5">oppo</text>
+                    </svg>
+                </span>
+            `;
+        }
+
+        if (lower.includes('lg')) {
+            return `
+                <span class="top-item-icon-wrapper brand-lg-svg">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="11" fill="#a50034"/>
+                        <circle cx="10" cy="10" r="1.5" fill="#ffffff"/>
+                        <path d="M 12 7 L 12 13 L 15 13" stroke="#ffffff" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                        <path d="M 17 12 A 5 5 0 1 1 12 7 L 12 8.5 A 3.5 3.5 0 1 0 15.5 12" fill="#ffffff"/>
+                    </svg>
+                </span>
+            `;
+        }
+
+        if (lower.includes('sony')) {
+            return `
+                <span class="top-item-icon-wrapper brand-sony-svg">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="2" y="2" width="20" height="20" rx="5" fill="#111111"/>
+                        <text x="12" y="15.2" fill="#ffffff" font-size="5" font-family="'Times New Roman', Georgia, serif" font-weight="bold" text-anchor="middle" letter-spacing="0.5">SONY</text>
+                    </svg>
+                </span>
+            `;
+        }
+
+        if (lower.includes('zte')) {
+            return `
+                <span class="top-item-icon-wrapper brand-zte-svg">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="2" y="2" width="20" height="20" rx="5" fill="#005ea6"/>
+                        <text x="12" y="15.5" fill="#ffffff" font-size="5.8" font-family="Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle" letter-spacing="0.2">ZTE</text>
+                    </svg>
+                </span>
+            `;
+        }
+
+        if (lower.includes('realme')) {
+            return `
+                <span class="top-item-icon-wrapper brand-realme-svg">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="2" y="2" width="20" height="20" rx="5" fill="#ffc915"/>
+                        <text x="12" y="15.5" fill="#000000" font-size="5.2" font-family="Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle">realme</text>
                     </svg>
                 </span>
             `;

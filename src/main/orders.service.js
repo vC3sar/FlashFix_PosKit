@@ -380,7 +380,19 @@ function listOrders(filters = {}) {
         query += ' AND trashed_at IS NOT NULL';
     }
 
-    query += ' ORDER BY datetime(updated_at) DESC, datetime(created_at) DESC LIMIT @limit OFFSET @offset';
+    let sortColumn = 'datetime(created_at)';
+    if (filters.sortBy === 'updated_at') {
+        sortColumn = 'datetime(updated_at)';
+    } else if (filters.sortBy === 'received_at') {
+        sortColumn = 'datetime(received_at)';
+    }
+
+    let orderDirection = 'DESC';
+    if (String(filters.sortOrder).toUpperCase() === 'ASC') {
+        orderDirection = 'ASC';
+    }
+
+    query += ` ORDER BY ${sortColumn} ${orderDirection}, datetime(created_at) DESC LIMIT @limit OFFSET @offset`;
     params.limit = filters.limit || 50;
     params.offset = filters.offset || 0;
 
