@@ -400,21 +400,28 @@ async function createBackup(options = {}) {
     }));
 }
 
-async function maybeRunStartupBackup() {
-    const settings = getBackupSettings();
-    if (!settings.auto_enabled) {
-        return null;
-    }
-
+function shouldSkipAutoBackup(settings) {
     const lastAutoAt = String(settings.last_auto_backup_at || '').trim();
     if (lastAutoAt) {
         const lastAuto = dayjs(lastAutoAt);
         if (lastAuto.isValid()) {
             const hoursElapsed = dayjs().diff(lastAuto, 'hour', true);
             if (hoursElapsed < DEFAULT_AUTO_BACKUP_INTERVAL_HOURS) {
-                return { skipped: true, reason: 'interval', last_auto_backup_at: lastAutoAt };
+                return true;
             }
         }
+    }
+    return false;
+}
+
+async function maybeRunStartupBackup() {
+    const settings = getBackupSettings();
+    if (!settings.auto_enabled) {
+        return null;
+    }
+
+    if (shouldSkipAutoBackup(settings)) {
+        return { skipped: true, reason: 'interval', last_auto_backup_at: settings.last_auto_backup_at };
     }
 
     return runExclusive(async () => {
@@ -430,6 +437,10 @@ async function maybeRunStartupBackup() {
 async function runAutomaticBackup(reason = 'shutdown') {
     const settings = getBackupSettings();
     if (!settings.auto_enabled) {
+        return null;
+    }
+
+    if (shouldSkipAutoBackup(settings)) {
         return null;
     }
 

@@ -3340,6 +3340,5 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: var(--primary-color);
     font-variant-numeric: tabular-nums;
 }
