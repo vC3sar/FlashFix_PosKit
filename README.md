@@ -1,123 +1,230 @@
-# FlashFix Toolkit (ReparaCell Manager)
+<div align="center">
 
 ![FlashFix Toolkit Banner](./flashfix_banner.png)
 
-**FlashFix Toolkit** es una aplicación de escritorio profesional e integral diseñada para la administración, control y diagnóstico en talleres de reparación de dispositivos móviles, tablets y laptops. Permite llevar un registro meticuloso de órdenes de servicio, abonos, garantías, ventas de mostrador y capturar evidencia fotográfica de forma inalámbrica en tiempo real.
+# FlashFix Toolkit · ReparaCell Manager
+
+**Gestión profesional para talleres de reparación de dispositivos móviles**
+
+[![Electron](https://img.shields.io/badge/Electron-41.6.1-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://electronjs.org)
+[![Node.js](https://img.shields.io/badge/Node.js-v16%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
+[![SQLite](https://img.shields.io/badge/SQLite-better--sqlite3-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://github.com/WiseLibs/better-sqlite3)
+[![Express](https://img.shields.io/badge/Express-v5-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
+[![License](https://img.shields.io/badge/Licencia-ISC-blue?style=for-the-badge)](./LICENSE)
+[![Version](https://img.shields.io/badge/Versión-1.0.0-6366f1?style=for-the-badge)](#)
+
+</div>
 
 ---
 
-## 🚀 Características Clave
+## ¿Qué es FlashFix Toolkit?
 
-### 📊 1. Visión General (Dashboard Analítico)
-* **KPIs Financieros y Operativos**: Tarjetas de Caja total, Saldos por cobrar, Trabajos en taller y Garantías vigentes.
-* **Gráficas Interactivas**: Rendimiento diario de ingresos y flujo de equipos (ingresados vs. entregados).
-* **Distribución de Caja**: Desglose dinámico de métodos de pago (Efectivo, Tarjeta, Transferencia, Mixto) y de estados operativos del taller.
-* **Alertas Tempranas**: Tablas con garantías próximas a vencer y equipos listos para entregar.
+**FlashFix Toolkit** es una aplicación de escritorio integral para la administración, control y diagnóstico de talleres de reparación de celulares, tablets y laptops. Funciona **100% offline** y sin suscripciones: todos los datos se almacenan localmente en una base de datos SQLite embebida.
 
-### 🔧 2. Taller y Control de Órdenes
-* **Registro Completo**: Control de folio único, marca, modelo, IMEI/Serie, tipo de dispositivo y falla reportada.
-* **Flujo de Caja**: Gestión de costos totales, anticipos (abonos) y saldos pendientes.
-* **Ciclo de Vida del Taller**: Actualización de estados (*Recibido, En revisión, En reparación, Listo para entregar, Entregado, En garantía, Cancelado*).
-* **Historial e Inhumación**: Opciones para archivar registros viejos, moverlos a la papelera o recuperarlos.
+> 💡 Diseñada para técnicos que necesitan rapidez, confiabilidad y una interfaz que no estorbe el flujo de trabajo.
 
-### 💰 3. Caja de Ventas (Punto de Venta)
-* Registro rápido de productos o servicios complementarios (micas, cargadores, reparaciones express).
-* Soporte para múltiples métodos de pago, descuentos generales y cálculo exacto de cambio.
-* Impresión de comprobantes y tickets PDF.
+---
 
-### 📲 4. Servidor de Evidencias Fotográficas (Sincronización Móvil)
-* **Captura Inalámbrica**: La aplicación inicia un servidor Express local y muestra un código QR.
-* **Cámara Nativa**: El técnico escanea el QR con su teléfono y toma fotos del dispositivo (frente, tapa, daños visibles, etc.) usando el navegador web de su celular.
-* **Sincronización en Tiempo Real**: Las fotos se suben y aparecen en la pantalla de escritorio al instante sin cables ni correos.
+## ✨ Módulos del Sistema
 
-### 📨 5. Integración con WhatsApp y PDF
-* Envío automatizado del estatus de reparación con enlaces de seguimiento nativos para los clientes.
-* Generación automática de comprobantes y tickets profesionales en PDF utilizando la librería `pdfkit`.
+| Módulo | Descripción | Ícono |
+|---|---|---|
+| **Visión General** | Dashboard con KPIs financieros, gráficas interactivas y alertas tempranas | 📊 |
+| **Órdenes de Servicio** | Registro completo por folio, ciclo de vida y control de pagos | 🔧 |
+| **Ventas de Mostrador** | Punto de venta con soporte de múltiples métodos de pago y descuentos | 💰 |
+| **Evidencias Fotográficas** | Captura inalámbrica desde tu teléfono vía código QR, en tiempo real | 📲 |
+| **WhatsApp & PDF** | Envío de estatus automático y generación de tickets profesionales | 📨 |
+| **Configuraciones** | Temas claro/oscuro, copias de seguridad automáticas y ajustes generales | ⚙️ |
 
-### 🛡️ 6. Copias de Seguridad y Apariencia
-* **Temas**: Soporte para Modo Claro, Modo Oscuro (interfaz neon futurista) y Sincronización con el Sistema.
-* **Backups ZIP**: Copias de seguridad automáticas al encender y apagar la aplicación, con configurador de ruta personalizada y límite de almacenamiento para autolimpieza.
+---
+
+## 🔍 Características por Módulo
+
+<details>
+<summary><strong>📊 Visión General (Dashboard Analítico)</strong></summary>
+
+- **KPIs en tiempo real**: Caja total del día, Saldo por cobrar, Equipos en taller y Garantías activas.
+- **Gráfica de rendimiento diario**: Ingresos vs. equipos ingresados/entregados (bar + line chart SVG).
+- **Distribución de caja**: Desglose de métodos de pago (Efectivo, Tarjeta, Transferencia, Mixto).
+- **Alertas operativas**: Tablas con garantías próximas a vencer y equipos listos para entregar.
+- **Tops**: Marcas, modelos y tipos de falla más frecuentes del período.
+
+</details>
+
+<details>
+<summary><strong>🔧 Control de Órdenes</strong></summary>
+
+- Registro por folio único auto-generado, marca, modelo, IMEI/Serie y falla reportada.
+- Control financiero: costo total, abono inicial, abonos adicionales y saldo restante.
+- **Ciclo de vida** con 7 estados: `Recibido → En revisión → En reparación → Listo → Entregado → Garantía → Cancelado`.
+- Historial completo: papelera, archivado y recuperación de registros.
+- Historial de pagos con edición inline y registro de método de cobro.
+
+</details>
+
+<details>
+<summary><strong>💰 Caja de Ventas (POS)</strong></summary>
+
+- Registro de productos y servicios complementarios (micas, accesorios, express).
+- Soporte para descuento global y cálculo de cambio automático.
+- Múltiples métodos de pago y posibilidad de pagos mixtos.
+- Impresión de ticket en PDF con diseño de recibo profesional.
+
+</details>
+
+<details>
+<summary><strong>📲 Servidor de Evidencias (QR Sync)</strong></summary>
+
+- La app levanta un servidor Express local en el puerto `3850`.
+- Genera un código QR dinámico con token de sesión temporal.
+- El técnico escanea el QR con su celular y toma fotos con la cámara nativa del navegador.
+- Las fotos se sincronizan al instante en la pantalla de escritorio (sin cables ni correos).
+- Las imágenes se guardan en disco y se vinculan a la orden de servicio correspondiente.
+
+</details>
+
+<details>
+<summary><strong>🛡️ Backups y Temas</strong></summary>
+
+- Backup automático al iniciar y cerrar la aplicación en formato `.zip`.
+- Ruta de backup configurable y límite de almacenamiento con autolimpieza de copias antiguas.
+- **Tres temas**: Modo Claro, Modo Oscuro (neón futurista) y Sincronizar con el Sistema.
+
+</details>
 
 ---
 
 ## 🏗️ Arquitectura del Sistema
 
-La aplicación sigue una arquitectura desacoplada basada en el patrón de **Servicios de Dominio** y **Controlador de Rutas IPC**, separando la ventana de presentación (Renderer) del proceso de Node.js (Main Process).
+![Diagrama de Arquitectura](./docs/architecture_diagram.png)
+
+La aplicación sigue una arquitectura en capas basada en **Servicios de Dominio** y un **Enrutador IPC centralizado**, separando la capa de presentación del proceso de sistema.
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    RENDERER PROCESS                     │
-│  [HTML5 / JavaScript Modular / CSS3 Variable Themes]    │
-└────────────────────────────┬────────────────────────────┘
-                             │ (IPC Call / Preload)
-                             ▼
-┌─────────────────────────────────────────────────────────┐
-│                    MAIN PROCESS (Node)                  │
-│  [main.js] ──► [ipc.handlers.js] (IPC Router)           │
-└────────┬───────────────────┬───────────────────┬────────┘
-         │                   │                   │
-         ▼                   ▼                   ▼
-┌────────────────┐  ┌────────────────┐  ┌────────────────┐
-│   SERVICES     │  │   LOCAL DB     │  │ EXPRESS SERVER │
-│ orders.service │  │ SQLite         │  │ HTTP Port 3850 │
-│ sales.service  │  │ (better-       │  │ (Multer Upload)│
-│ backup.service │  │  sqlite3)      │  │                │
-└────────────────┘  └────────────────┘  └────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│                     RENDERER PROCESS                         │
+│        HTML5  ·  Vanilla JS Modular  ·  CSS3 Temático        │
+└───────────────────────────┬──────────────────────────────────┘
+                            │  contextBridge / ipcRenderer
+                            ▼
+┌──────────────────────────────────────────────────────────────┐
+│                   MAIN PROCESS  (Node.js)                    │
+│          main.js  ──►  ipc.handlers.js  (IPC Router)         │
+└──────┬─────────────────────┬────────────────────┬───────────┘
+       │                     │                    │
+       ▼                     ▼                    ▼
+┌─────────────┐    ┌──────────────────┐   ┌───────────────────┐
+│  SERVICIOS  │    │  BASE DE DATOS   │   │  SERVIDOR LOCAL   │
+│ orders      │    │  SQLite          │   │  Express :3850    │
+│ sales       │    │  better-sqlite3  │   │  Multer Upload    │
+│ stats       │    │  Portable /data/ │   │  QR + Token Auth  │
+│ backup      │    └──────────────────┘   └───────────────────┘
+│ pdf · qr   │
+└─────────────┘
 ```
 
-### Flujo de Captura de Evidencias (QR Sync)
+### 📡 Flujo de Captura de Evidencias (QR Sync)
+
+![QR Sync Flow](./docs/qr_sync_flow.png)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    Técnico->>App Escritorio: Iniciar Captura de Evidencia
-    App Escritorio->>Express Server: Abrir Sesión con Token Temporal
-    Express Server->>App Escritorio: Devolver URL de Red Local
-    App Escritorio->>Pantalla Escritorio: Mostrar Código QR
-    Técnico->>Teléfono Móvil: Escanear QR
-    Teléfono Móvil->>Express Server: Cargar Portal Web de Carga
-    Técnico->>Teléfono Móvil: Capturar fotos del equipo (Cámara)
-    Teléfono Móvil->>Express Server: Subir payload (Multer)
-    Express Server->>File System: Guardar fotos & Actualizar SQLite
-    Express Server->>App Escritorio: Notificar actualización (Polling)
-    App Escritorio->>Pantalla Escritorio: Mostrar imágenes en tiempo real
+    Técnico->>App Escritorio: Iniciar captura de evidencia
+    App Escritorio->>Express Server: Abrir sesión con token temporal
+    Express Server->>App Escritorio: Devolver URL de red local
+    App Escritorio->>Pantalla: Mostrar código QR animado
+    Técnico->>Teléfono: Escanear QR con cámara
+    Teléfono->>Express Server: Cargar portal web de carga
+    Técnico->>Teléfono: Capturar fotos (cámara nativa)
+    Teléfono->>Express Server: POST multipart/form-data (Multer)
+    Express Server->>Disco: Guardar imágenes + Actualizar SQLite
+    Express Server->>App Escritorio: Notificar nueva foto (polling)
+    App Escritorio->>Pantalla: Mostrar imágenes en tiempo real
 ```
 
 ---
 
-## 🛠️ Configuración y Desarrollo
+## 📦 Stack Tecnológico
+
+![Tech Stack](./docs/tech_stack.png)
+
+| Tecnología | Versión | Rol en la App |
+|---|---|---|
+| [**Electron**](https://electronjs.org) | 41.6.1 | Runtime de escritorio multiplataforma |
+| [**better-sqlite3**](https://github.com/WiseLibs/better-sqlite3) | ^12.10.0 | Base de datos local embebida, portable |
+| [**Express**](https://expressjs.com) | ^5.2.1 | Servidor HTTP interno para carga de fotos |
+| [**Multer**](https://github.com/expressjs/multer) | ^2.1.1 | Middleware para subida de archivos multipart |
+| [**pdfkit**](http://pdfkit.org) | ^0.18.0 | Generación de tickets y recibos en PDF |
+| [**qrcode**](https://github.com/soldair/node-qrcode) | ^1.5.4 | Generador de QR dinámicos en buffer |
+| [**dayjs**](https://day.js.org) | ^1.11.21 | Manipulación y formato de fechas |
+| [**nanoid**](https://github.com/ai/nanoid) | ^5.1.11 | Generación de tokens únicos de sesión |
+
+---
+
+## 🚀 Instalación y Desarrollo
 
 ### Requisitos Previos
-* **Node.js** v16.0.0 o superior.
-* **npm** v8.0.0 o superior.
 
-### Instalación de Dependencias
+```
+Node.js  ≥ v16.0.0
+npm      ≥ v8.0.0
+```
 
-1. Clona el repositorio e ingresa a la carpeta del proyecto.
-2. Instala los módulos de Node:
-   ```bash
-   npm install
-   ```
-3. Recompila la base de datos SQLite nativa para que sea compatible con la versión de Electron instalada:
-   ```bash
-   npm run postinstall
-   ```
+### Pasos de Instalación
+
+```bash
+# 1. Clona el repositorio
+git clone <url-del-repositorio>
+cd flashfix-toolkit
+
+# 2. Instala las dependencias
+npm install
+
+# 3. Recompila la base de datos nativa para Electron
+#    (necesario solo la primera vez o al cambiar versión de Electron)
+npm run postinstall
+```
 
 ### Ejecutar en Desarrollo
 
-Para lanzar la aplicación de Electron localmente en modo desarrollo (con DevTools y opciones de recarga activadas):
 ```bash
 npm start
 ```
 
+> La aplicación se abrirá con las herramientas de desarrollo (`DevTools`) habilitadas. Puedes recargar la interfaz en cualquier momento con `Ctrl + R`.
+
+### Estructura de Archivos
+
+```
+flashfix-toolkit/
+├── src/
+│   ├── main/
+│   │   ├── main.js                  # Punto de entrada de Electron
+│   │   ├── ipc.handlers.js          # Enrutador centralizado de IPC
+│   │   ├── orders.service.js        # Lógica de órdenes de servicio
+│   │   ├── sales.service.js         # Lógica de ventas
+│   │   ├── stats.service.js         # Consultas del dashboard
+│   │   ├── backup.service.js        # Copias de seguridad ZIP
+│   │   ├── evidence-server.service.js # Servidor Express + QR
+│   │   ├── pdf.service.js           # Generación de PDFs
+│   │   └── qr.service.js            # Generación de códigos QR
+│   └── renderer/
+│       ├── index.html               # Shell principal de la app
+│       ├── js/                      # Módulos JS del frontend
+│       └── css/
+│           ├── styles.css           # Tema claro
+│           └── styles.dark.css      # Tema oscuro
+├── data/                            # Base de datos SQLite (portable)
+├── backups/                         # Copias de seguridad ZIP
+├── docs/                            # Recursos gráficos de documentación
+└── package.json
+```
+
 ---
 
-## 📦 Tecnologías Utilizadas
+<div align="center">
 
-* **Runtime**: [Electron](https://www.electronjs.org/) - Ejecución de escritorio multiplataforma.
-* **Base de Datos**: [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) - Almacenamiento local ultrarrápido y portable.
-* **Servidor Web Interno**: [Express](https://expressjs.com/) - Pasarela local para carga de fotos móviles.
-* **Middleware de Carga**: [Multer](https://github.com/expressjs/multer) - Manejador de multipart/form-data.
-* **Documentación PDF**: [pdfkit](http://pdfkit.org/) - Motor de diseño de recibos y folios técnicos.
-* **Códigos QR**: [qrcode](https://github.com/soldair/node-qrcode) - Generador de QR dinámicos en buffer.
-* **Interfaz de Usuario**: HTML5, Vanilla JavaScript, CSS3 (con HSL adaptados, Glassmorphism, Micro-animaciones y soporte responsivo completo).
+**Hecho con ❤️ para talleres de reparación que merecen herramientas profesionales**
+
+</div>
