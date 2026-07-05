@@ -1,0 +1,287 @@
+const { ipcMain, shell, dialog } = require('electron');
+const ordersService = require('./orders.service');
+const filesService = require('./files.service');
+const settingsService = require('./settings.service');
+const pdfService = require('./pdf.service');
+const qrService = require('./qr.service');
+const whatsappService = require('./whatsapp.service');
+const salesService = require('./sales.service');
+const maintenanceService = require('./maintenance.service');
+const backupService = require('./backup.service');
+const evidenceServerService = require('./evidence-server.service');
+const evidenceSessionService = require('./evidence-session.service');
+const evidencePhotoService = require('./evidence-photo.service');
+const statsService = require('./stats.service');
+
+/**
+ * Inicializa todos los controladores de eventos IPC (Inter-Process Communication).
+ * @param {Function} getMainWindow Función callback para obtener la referencia a la ventana principal activa de Electron.
+ */
+function initIpcHandlers(getMainWindow) {
+    // Orders
+    ipcMain.handle('orders:list', (event, filters) => {
+        const orders = ordersService.listOrders(filters);
+        return orders.map(o => ({
+            ...o,
+            warranty_status: ordersService.calculateWarrantyStatus(o)
+        }));
+    });
+
+    ipcMain.handle('orders:get', (event, id) => {
+        const order = ordersService.getOrderById(id);
+        if (order) order.warranty_status = ordersService.calculateWarrantyStatus(order);
+        return order;
+    });
+
+    ipcMain.handle('orders:create', (event, data) => {
+        return ordersService.createOrder(data);
+    });
+
+    ipcMain.handle('orders:update', (event, id, data) => {
+        return ordersService.updateOrder(id, data);
+    });
+
+    ipcMain.handle('orders:listPayments', (event, id) => {
+        return ordersService.listPaymentsForOrder(id);
+    });
+
+    ipcMain.handle('orders:addPayment', (event, id, data) => {
+        return ordersService.addPayment(id, data);
+    });
+
+    ipcMain.handle('orders:updatePayment', (event, id, paymentId, data) => {
+        return ordersService.updatePayment(id, paymentId, data);
+    });
+
+    ipcMain.handle('orders:payOff', (event, id) => {
+        return ordersService.payOffOrder(id);
+    });
+
+    ipcMain.handle('orders:deliver', (event, id) => {
+        return ordersService.deliverOrder(id);
+    });
+
+    ipcMain.handle('orders:refreshWarranty', (event, id) => {
+        return ordersService.refreshWarrantyForOrder(id);
+    });
+
+    ipcMain.handle('orders:archive', (event, id) => {
+        return ordersService.archiveOrder(id);
+    });
+
+    ipcMain.handle('orders:trash', (event, id) => {
+        return ordersService.trashOrder(id);
+    });
+
+    ipcMain.handle('orders:restore', (event, id) => {
+        return ordersService.restoreOrder(id);
+    });
+
+    // Sales
+    ipcMain.handle('sales:list', (event, filters) => {
+        return salesService.listSales(filters);
+    });
+
+    ipcMain.handle('sales:get', (event, id) => {
+        return salesService.getSaleById(id);
+    });
+
+    ipcMain.handle('sales:create', (event, data) => {
+        return salesService.createSale(data);
+    });
+
+    ipcMain.handle('sales:cancel', (event, id, reason) => {
+        return salesService.cancelSale(id, reason);
+    });
+
+    ipcMain.handle('sales:generateTicket', async (event, sale) => {
+        const filePath = await salesService.generateSaleTicket(sale);
+        shell.openPath(filePath);
+        return filePath;
+    });
+
+    ipcMain.handle('sales:openWhatsApp', (event, sale) => {
+        const link = whatsappService.generateSaleWhatsAppLink(sale);
+        if (link) {
+            shell.openExternal(link);
+            return true;
+        }
+        throw new Error('No hay número de teléfono válido.');
+    });
+
+    // Maintenance
+    ipcMain.handle('maintenance:getCounts', () => {
+        return maintenanceService.getMaintenanceCounts();
+    });
+
+    ipcMain.handle('maintenance:clearOrdersAndSales', () => {
+        return maintenanceService.clearOrdersAndSalesData();
+    });
+
+    ipcMain.handle('settings:getAppSettings', () => {
+        return settingsService.getAppSettings();
+    });
+
+    ipcMain.handle('settings:update', (event, updates) => {
+        return settingsService.updateAppSettings(updates);
+    });
+
+    // Backups
+    ipcMain.handle('backup:getSettings', () => {
+        return backupService.getBackupSettings();
+    });
+
+    ipcMain.handle('backup:updateSettings', (event, updates) => {
+        return backupService.updateBackupSettings(updates);
+    });
+
+    ipcMain.handle('backup:create', async () => {
+        try {
+            return await backupService.createBackup({ mode: 'manual' });
+        } catch (error) {
+            console.error('No se pudo crear el backup manual:', error);
+            throw error;
+        }
+    });
+
+    ipcMain.handle('backup:list', async () => {
+        return backupService.listBackups();
+    });
+
+    ipcMain.handle('backup:restore', async (event, backupId) => {
+        try {
+            return await backupService.restoreBackup(backupId);
+        } catch (error) {
+            console.error('No se pudo restaurar el backup:', error);
+            throw error;
+        }
+    });
+
+    ipcMain.handle('backup:delete', async (event, backupId) => {
+        try {
+            return await backupService.deleteBackup(backupId);
+        } catch (error) {
+            console.error('No se pudo eliminar el backup:', error);
+            throw error;
+        }
+    });
+
+    ipcMain.handle('backup:prune', async (event, maxBackups) => {
+        return backupService.pruneOldBackups(maxBackups);
+    });
+
+    ipcMain.handle('backup:chooseDestination', async () => {
+        const mainWindow = getMainWindow();
+        if (!mainWindow || mainWindow.isDestroyed()) {
+            return null;
+        }
+
+        const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+            title: 'Elegir carpeta de backups',
+            properties: ['openDirectory', 'createDirectory', 'dontAddToRecent']
+        });
+
+        if (canceled || !filePaths || filePaths.length === 0) {
+            return null;
+        }
+
+        return filePaths[0];
+    });
+
+    // Stats
+    ipcMain.handle('stats:getDashboardStats', () => {
+        return statsService.getDashboardStats();
+    });
+
+    // Evidence capture
+    ipcMain.handle('evidence:startCapture', async (event, orderId) => {
+        return evidenceServerService.startCaptureForOrder(orderId);
+    });
+
+    ipcMain.handle('evidence:getInfo', async (event, orderId) => {
+        const snapshot = evidenceServerService.getCaptureSnapshotForOrder(orderId);
+        return {
+            ...snapshot,
+            all_photos: evidencePhotoService.getOrderEvidencePhotos(orderId)
+        };
+    });
+
+    ipcMain.handle('evidence:closeCapture', async (event, orderId) => {
+        return evidenceSessionService.closeLatestSession(orderId);
+    });
+
+    ipcMain.handle('evidence:deletePhoto', async (event, photoId) => {
+        return evidencePhotoService.deleteEvidencePhoto(photoId);
+    });
+
+    ipcMain.handle('evidence:openFolder', async (event, orderId) => {
+        const order = ordersService.getOrderById(orderId);
+        if (!order) throw new Error('Order not found');
+        const dir = filesService.getEvidenceDir(order.folio);
+        return shell.openPath(dir);
+    });
+
+    // Files & Evidence
+    ipcMain.handle('files:uploadEvidence', async (event, orderId, folio, type) => {
+        const mainWindow = getMainWindow();
+        if (!mainWindow || mainWindow.isDestroyed()) {
+            return null;
+        }
+
+        // Abrir diálogo de selección
+        const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+            title: 'Seleccionar imagen',
+            filters: [{ name: 'Imágenes', extensions: ['jpg', 'png', 'jpeg', 'webp'] }],
+            properties: ['openFile']
+        });
+
+        if (canceled || filePaths.length === 0) {
+            return null;
+        }
+
+        try {
+            return filesService.saveEvidencePhoto(orderId, folio, filePaths[0], type);
+        } catch (err) {
+            throw err;
+        }
+    });
+
+    ipcMain.handle('files:getEvidence', (event, orderId) => {
+        return filesService.getEvidencePhotos(orderId);
+    });
+
+    ipcMain.handle('files:deleteEvidence', (event, photoId) => {
+        return filesService.deleteEvidencePhoto(photoId);
+    });
+
+    // PDF
+    ipcMain.handle('pdf:generate', async (event, order) => {
+        try {
+            const filePath = await pdfService.generatePdf(order);
+            shell.openPath(filePath); // Abre el PDF con el visor por defecto
+            return filePath;
+        } catch (err) {
+            console.error(err);
+            throw err;
+        }
+    });
+
+    // QR
+    ipcMain.handle('qr:generate', async (event, folio) => {
+        return await qrService.generateOrderQR(folio);
+    });
+
+    // WhatsApp
+    ipcMain.handle('whatsapp:open', (event, order, type) => {
+        const link = whatsappService.generateWhatsAppLink(order, type);
+        if (link) {
+            shell.openExternal(link);
+        } else {
+            throw new Error('No hay número de teléfono válido.');
+        }
+    });
+}
+
+module.exports = {
+    initIpcHandlers
+};
