@@ -1230,13 +1230,13 @@ const App = {
         this.saleCart = [];
         document.getElementById('sale-item-description').value = '';
         document.getElementById('sale-item-quantity').value = '1';
-        document.getElementById('sale-item-price').value = '0';
+        document.getElementById('sale-item-price').value = '';
         document.getElementById('sale-customer-name').value = '';
         document.getElementById('sale-customer-phone').value = '';
         document.getElementById('sale-note').value = '';
         document.getElementById('sale-payment-method').value = 'Efectivo';
-        document.getElementById('sale-cash-received').value = '0';
-        document.getElementById('sale-discount').value = '0';
+        document.getElementById('sale-cash-received').value = '';
+        document.getElementById('sale-discount').value = '';
         this.updateSalePaymentFields();
         this.renderSaleCart();
     },
