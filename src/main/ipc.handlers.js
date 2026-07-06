@@ -12,6 +12,7 @@ const evidenceServerService = require('./evidence-server.service');
 const evidenceSessionService = require('./evidence-session.service');
 const evidencePhotoService = require('./evidence-photo.service');
 const statsService = require('./stats.service');
+const reportsService = require('./reports.service');
 
 /**
  * Inicializa todos los controladores de eventos IPC (Inter-Process Communication).
@@ -107,6 +108,21 @@ function initIpcHandlers(getMainWindow) {
             return true;
         }
         throw new Error('No hay número de teléfono válido.');
+    });
+
+    ipcMain.handle('sales:updateNote', (event, id, note) => {
+        return salesService.updateSaleNote(id, note);
+    });
+
+    // Reports
+    ipcMain.handle('reports:generate', (event, params) => {
+        return reportsService.getReportData(params);
+    });
+
+    ipcMain.handle('reports:exportPdf', async (event, reportData) => {
+        const filePath = await reportsService.generateReportPdf(reportData);
+        shell.openPath(filePath);
+        return filePath;
     });
 
     // Maintenance

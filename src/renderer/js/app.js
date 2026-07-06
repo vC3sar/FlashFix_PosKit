@@ -6,6 +6,7 @@ import { orderMethods } from './orders.js';
 import { saleMethods } from './sales.js';
 import { dashboardMethods } from './dashboard.js';
 import { settingsMethods } from './settings.js';
+import { reportsMethods } from './reports.js';
 
 const App = {
     currentOrder: null,
@@ -47,6 +48,7 @@ const App = {
     ...saleMethods,
     ...dashboardMethods,
     ...settingsMethods,
+    ...reportsMethods,
 
     init() {
         this.isDev = !!window.api.runtime?.isDev;
@@ -76,6 +78,7 @@ const App = {
         this.setupDevPanel();
         this.setupSystemThemeListener();
         this.loadAppSettings().catch(() => {});
+        this.initReports();
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
         this.showView('overview');
@@ -163,6 +166,33 @@ const App = {
         document.getElementById('btn-confirm-cancel-sale').addEventListener('click', () => this.confirmCancelCurrentSale());
         document.getElementById('btn-dismiss-cancel-sale').addEventListener('click', () => this.hideSaleCancelPanel());
         document.getElementById('btn-dismiss-cancel-sale-bottom').addEventListener('click', () => this.hideSaleCancelPanel());
+
+        const btnEditSaleNote = document.getElementById('btn-edit-sale-note');
+        if (btnEditSaleNote) {
+            btnEditSaleNote.addEventListener('click', () => this.showSaleNoteEditBox());
+        }
+        const btnCancelSaleNoteEdit = document.getElementById('btn-cancel-sale-note-edit');
+        if (btnCancelSaleNoteEdit) {
+            btnCancelSaleNoteEdit.addEventListener('click', () => this.hideSaleNoteEditBox());
+        }
+        const btnSaveSaleNote = document.getElementById('btn-save-sale-note');
+        if (btnSaveSaleNote) {
+            btnSaveSaleNote.addEventListener('click', () => this.saveSaleNoteUpdate());
+        }
+
+        const btnGenerateReport = document.getElementById('btn-generate-report');
+        if (btnGenerateReport) {
+            btnGenerateReport.addEventListener('click', () => this.loadReport());
+        }
+        const btnExportReportPdf = document.getElementById('btn-export-report-pdf');
+        if (btnExportReportPdf) {
+            btnExportReportPdf.addEventListener('click', () => this.exportReportPdf());
+        }
+        document.querySelectorAll('.btn-report-shortcut').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                this.setQuickDateRange(e.currentTarget.dataset.range);
+            });
+        });
 
         const sidebarToggle = document.getElementById('sidebar-toggle');
         if (sidebarToggle) {
@@ -524,6 +554,8 @@ const App = {
             title = 'Nueva Venta';
         } else if (viewId === 'sale-detail') {
             title = 'Detalle de venta';
+        } else if (viewId === 'reports') {
+            title = 'Reportes';
         } else if (viewId === 'settings') {
             title = 'Configuraciones';
         }
@@ -548,6 +580,8 @@ const App = {
             this.loadDashboardStats().catch(() => {});
         } else if (viewId === 'sales') {
             this.loadSales().catch(() => {});
+        } else if (viewId === 'reports') {
+            this.loadReport().catch(() => {});
         } else if (viewId === 'settings') {
             this.loadSettings().catch(() => {});
         }

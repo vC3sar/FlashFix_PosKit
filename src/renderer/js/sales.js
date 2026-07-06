@@ -118,6 +118,7 @@ export const saleMethods = {
         const status = statusFilter?.value || '';
 
         const sales = await window.api.sales.list({ search, status });
+        console.log("List of sales loaded:", sales);
         const tbody = document.getElementById('sales-tbody');
         if (!tbody) return;
 
@@ -128,10 +129,11 @@ export const saleMethods = {
             const statusClass = sale.status === 'Cancelada' ? 'badge-danger' : 'badge-success';
             tr.innerHTML = `
                 <td><strong>${sale.folio}</strong></td>
-                <td>${sale.customer_name || '--'}</td>
                 <td>${this.formatDateTimeShort(sale.created_at)}</td>
-                <td><span class="badge ${statusClass}">${sale.status}</span></td>
+                <td>${sale.customer_name || 'Público general'}</td>
                 <td>$${this.formatMoney(sale.total)}</td>
+                <td><span class="badge badge-secondary">${sale.payment_method}</span></td>
+                <td><span class="badge ${statusClass}">${sale.status}</span></td>
                 <td>
                     <button class="btn btn-sm btn-secondary" title="Ver detalle"><i class="fa-solid fa-eye"></i></button>
                 </td>
@@ -179,11 +181,14 @@ export const saleMethods = {
 
     async loadSaleDetail(id) {
         try {
+            console.log("Loading sale detail for ID:", id);
             this.currentSale = await window.api.sales.get(id);
+            console.log("Retrieved sale:", this.currentSale);
             this.renderSaleDetail();
             this.showView('sale-detail');
         } catch (e) {
-            alert('No se pudo cargar el detalle de la venta.');
+            console.error("Error loading sale detail:", e);
+            alert('No se pudo cargar el detalle de la venta: ' + e.message);
         }
     },
 
@@ -193,7 +198,7 @@ export const saleMethods = {
         const sale = this.currentSale;
         const isCanceled = sale.status === 'Cancelada';
 
-        document.getElementById('sale-detail-title').textContent = `Venta ${sale.folio}`;
+        document.getElementById('sale-detail-folio').textContent = `Venta ${sale.folio}`;
         
         const badge = document.getElementById('sale-detail-status');
         badge.textContent = sale.status;
@@ -202,7 +207,7 @@ export const saleMethods = {
         document.getElementById('sale-detail-customer').textContent = sale.customer_name || '--';
         document.getElementById('sale-detail-phone').textContent = sale.customer_phone || '--';
         document.getElementById('sale-detail-date').textContent = this.formatDateTimeShort(sale.created_at);
-        document.getElementById('sale-detail-method').textContent = sale.payment_method;
+        document.getElementById('sale-detail-payment').textContent = sale.payment_method;
         document.getElementById('sale-detail-note').textContent = sale.note || 'Sin observaciones';
 
         document.getElementById('sale-detail-subtotal').textContent = this.formatMoney(sale.subtotal);
@@ -211,12 +216,11 @@ export const saleMethods = {
         document.getElementById('sale-detail-received').textContent = sale.cash_received == null ? '--' : this.formatMoney(sale.cash_received);
         document.getElementById('sale-detail-change').textContent = sale.change_amount == null ? '--' : this.formatMoney(sale.change_amount);
 
-        const cancelSection = document.getElementById('sale-detail-cancel-info');
+        const cancelSection = document.getElementById('sale-cancel-reason-line');
         if (cancelSection) {
             cancelSection.hidden = !isCanceled;
             if (isCanceled) {
                 document.getElementById('sale-detail-cancel-reason').textContent = sale.cancel_reason || 'Sin motivo especificado';
-                document.getElementById('sale-detail-cancel-date').textContent = this.formatDateTimeShort(sale.canceled_at);
             }
         }
 
@@ -225,7 +229,9 @@ export const saleMethods = {
             btnCancel.hidden = isCanceled;
         }
 
-        const tbody = document.getElementById('sale-detail-tbody');
+        this.hideSaleNoteEditBox();
+
+        const tbody = document.getElementById('sale-detail-items');
         if (!tbody) return;
 
         tbody.innerHTML = '';
@@ -315,5 +321,38 @@ export const saleMethods = {
         this.salesSearchTimer = setTimeout(() => {
             this.loadSales().catch(() => {});
         }, delay);
+    },
+
+    showSaleNoteEditBox() {
+        const box = document.getElementById('sale-detail-note-edit-box');
+        const input = document.getElementById('sale-detail-note-input');
+        if (!box || !input || !this.currentSale) return;
+
+        input.value = this.currentSale.note || '';
+        box.hidden = false;
+        input.focus();
+    },
+
+    hideSaleNoteEditBox() {
+        const box = document.getElementById('sale-detail-note-edit-box');
+        const input = document.getElementById('sale-detail-note-input');
+        if (box) box.hidden = true;
+        if (input) input.value = '';
+    },
+
+    async saveSaleNoteUpdate() {
+        if (!this.currentSale) return;
+
+        const input = document.getElementById('sale-detail-note-input');
+        const noteValue = input ? input.value.trim() : '';
+
+        try {
+            const updatedSale = await window.api.sales.updateNote(this.currentSale.id, noteValue);
+            this.currentSale = updatedSale;
+            this.renderSaleDetail();
+            this.hideSaleNoteEditBox();
+        } catch (e) {
+            alert('No se pudo guardar la nota de la venta: ' + e.message);
+        }
     }
 };

@@ -438,10 +438,24 @@ async function generateSaleTicket(sale) {
     });
 }
 
+function updateSaleNote(id, note) {
+    const db = getDb();
+    const now = dayjs().toISOString();
+    const updatedNote = String(note || '').trim() || null;
+    db.prepare(`
+        UPDATE sales
+        SET note = ?,
+            updated_at = ?
+        WHERE id = ?
+    `).run(updatedNote, now, id);
+    return getSaleById(id);
+}
+
 module.exports = {
     listSales,
     getSaleById,
     createSale,
     cancelSale,
-    generateSaleTicket
+    generateSaleTicket,
+    updateSaleNote
 };
