@@ -5,6 +5,7 @@ const dayjs = require('dayjs');
 const { getDb, closeDatabase, initDatabase } = require('./database');
 const filesService = require('./files.service');
 const settingsService = require('./settings.service');
+const AdmZip = require('adm-zip');
 
 const BACKUP_ROOT_DIR_NAME = 'backups';
 const BACKUP_MANIFEST_FILE = 'backup-manifest.json';
@@ -508,6 +509,115 @@ async function restoreBackup(backupId) {
     });
 }
 
+async function exportDataToZip(destinationFilePath) {
+    return runExclusive(async () => {
+        // 1. Crear un snapshot temporal de respaldo
+        const backup = await performBackupSnapshot({ mode: 'manual', labelPrefix: 'export-tmp' });
+        
+        try {
+            // 2. Comprimir el directorio del snapshot a un archivo ZIP usando adm-zip
+            const zip = new AdmZip();
+            zip.addLocalFolder(backup.path);
+            
+            await new Promise((resolve, reject) => {
+                zip.writeZip(destinationFilePath, (err) => {
+                    if (err) reject(err);
+                    else resolve();
+                });
+            });
+
+            // 3. Limpiar el directorio temporal creado
+            await fsp.rm(backup.path, { recursive: true, force: true }).catch(() => {});
+
+            const stat = await fsp.stat(destinationFilePath);
+            return {
+                success: true,
+                filePath: destinationFilePath,
+                size_bytes: stat.size,
+                size_label: formatBytes(stat.size)
+            };
+        } catch (error) {
+            // Limpiar en caso de error
+            await fsp.rm(backup.path, { recursive: true, force: true }).catch(() => {});
+            throw error;
+        }
+    });
+}
+
+async function importDataFromZip(zipFilePath) {
+    return runExclusive(async () => {
+        if (!fs.existsSync(zipFilePath)) {
+            throw new Error('El archivo ZIP seleccionado no existe.');
+        }
+
+        const backupRoot = getEffectiveBackupRoot();
+        const timestamp = formatBackupFolderTimestamp();
+        const tempImportPath = path.join(backupRoot, `.import-tmp-${timestamp}`);
+        ensureDir(tempImportPath);
+
+        try {
+            // 1. Descomprimir el archivo ZIP en la ruta temporal
+            const zip = new AdmZip(zipFilePath);
+            zip.extractAllTo(tempImportPath, true);
+
+            // 2. Validar el contenido: debe existir db/reparacell.db
+            const dbPath = path.join(tempImportPath, 'db', 'reparacell.db');
+            if (!fs.existsSync(dbPath)) {
+                throw new Error('El archivo ZIP no contiene una base de datos válida de FlashFix.');
+            }
+
+            // 3. Crear un backup de seguridad automático de los datos actuales
+            const safetyBackup = await performBackupSnapshot({
+                mode: 'safety',
+                labelPrefix: 'backup'
+            });
+
+            const dataPath = getDataPath();
+            const userDataRoot = getUserDataRoot();
+            const safetyBackupPath = path.join(backupRoot, safetyBackup.id);
+
+            const restoreDirectory = async (targetDir, sourceDir) => {
+                await fsp.rm(targetDir, { recursive: true, force: true }).catch(() => {});
+                await fsp.mkdir(targetDir, { recursive: true });
+                await copyFolderContents(sourceDir, targetDir, {
+                    skipManifestFile: true
+                });
+            };
+
+            // 4. Sobrescribir los datos actuales con la carpeta temporal del ZIP
+            try {
+                closeDatabase();
+                await restoreDirectory(dataPath, tempImportPath);
+                const initResult = initDatabase(userDataRoot);
+                filesService.setFilesDataPath(initResult.dataPath);
+
+                // Limpiar la carpeta temporal del ZIP
+                await fsp.rm(tempImportPath, { recursive: true, force: true }).catch(() => {});
+
+                return {
+                    success: true,
+                    safety_backup_id: safetyBackup.id
+                };
+            } catch (error) {
+                console.error('Error al restaurar importación, regresando al estado anterior:', error);
+                try {
+                    closeDatabase();
+                    await restoreDirectory(dataPath, safetyBackupPath);
+                    const initResult = initDatabase(userDataRoot);
+                    filesService.setFilesDataPath(initResult.dataPath);
+                } catch (rollbackError) {
+                    console.error('No se pudo restaurar el backup de seguridad:', rollbackError);
+                }
+                throw error;
+            }
+        } catch (error) {
+            // Limpiar carpeta temporal en caso de error
+            await fsp.rm(tempImportPath, { recursive: true, force: true }).catch(() => {});
+            throw error;
+        }
+    });
+}
+
 module.exports = {
     getBackupSettings,
     updateBackupSettings,
@@ -519,5 +629,7 @@ module.exports = {
     maybeRunStartupBackup,
     runAutomaticBackup,
     getDefaultBackupRoot,
-    getEffectiveBackupRoot
+    getEffectiveBackupRoot,
+    exportDataToZip,
+    importDataFromZip
 };

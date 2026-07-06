@@ -12,6 +12,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "adm-zip": "^0.5.18",
     "better-sqlite3": "^12.10.0",
     "dayjs": "^1.11.21",
     "electron": "41.6.1",

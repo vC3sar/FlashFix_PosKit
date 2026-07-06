@@ -105,6 +105,8 @@ const App = {
         document.getElementById('btn-reset-backup-folder').addEventListener('click', () => this.resetBackupFolder());
         document.getElementById('btn-backup-now').addEventListener('click', () => this.createBackupNow());
         document.getElementById('btn-refresh-backups').addEventListener('click', () => this.loadBackupSettings());
+        document.getElementById('btn-export-data').addEventListener('click', () => this.exportData());
+        document.getElementById('btn-import-data').addEventListener('click', () => this.importData());
         document.getElementById('backup-auto-enabled').addEventListener('change', () => this.saveBackupPreferences());
         document.getElementById('backup-max-backups').addEventListener('change', () => this.saveBackupPreferences());
 
@@ -1002,6 +1004,58 @@ const App = {
         } finally {
             this.backupOperationInProgress = false;
         }
+    },
+
+    async exportData() {
+        if (this.backupOperationInProgress) return;
+        this.backupOperationInProgress = true;
+        this.renderPortabilityStatus('Preparando exportación... selecciona dónde guardar el archivo.', 'warning');
+
+        try {
+            const res = await window.api.backup.exportData();
+            if (!res || res.canceled) {
+                this.renderPortabilityStatus('Exportación cancelada.', 'info');
+                return;
+            }
+
+            this.renderPortabilityStatus(`✅ Datos exportados correctamente en: ${res.filePath} (${res.size_label})`, 'success');
+        } catch (e) {
+            this.renderPortabilityStatus('❌ Error al exportar datos: ' + e.message, 'error');
+        } finally {
+            this.backupOperationInProgress = false;
+        }
+    },
+
+    async importData() {
+        if (this.backupOperationInProgress) return;
+        this.backupOperationInProgress = true;
+        this.renderPortabilityStatus('Esperando confirmación de importación...', 'warning');
+
+        try {
+            const res = await window.api.backup.importData();
+            if (!res || res.canceled) {
+                this.renderPortabilityStatus('Importación cancelada.', 'info');
+                return;
+            }
+
+            if (res.success) {
+                this.renderPortabilityStatus(`✅ Datos importados con éxito. Se creó un respaldo de seguridad: ${res.safety_backup_id}. Por favor, reinicia la aplicación para cargar los nuevos datos.`, 'success');
+                alert('Los datos se han importado correctamente.\nLa aplicación se reiniciará automáticamente para aplicar los cambios.');
+                window.location.reload();
+            }
+        } catch (e) {
+            this.renderPortabilityStatus('❌ Error al importar datos: ' + e.message, 'error');
+        } finally {
+            this.backupOperationInProgress = false;
+        }
+    },
+
+    renderPortabilityStatus(message, variant = 'default') {
+        const status = document.getElementById('portability-status');
+        if (!status) return;
+
+        status.textContent = message;
+        status.className = `settings-status is-${variant}`;
     },
 
     handleBackupTableClick(event) {

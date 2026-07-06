@@ -280,6 +280,59 @@ function initIpcHandlers(getMainWindow) {
             throw new Error('No hay número de teléfono válido.');
         }
     });
+
+    // Portability (Import/Export)
+    ipcMain.handle('data:export', async () => {
+        const mainWindow = getMainWindow();
+        if (!mainWindow || mainWindow.isDestroyed()) {
+            return null;
+        }
+
+        const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
+            title: 'Exportar todos los datos',
+            defaultPath: `FlashFix_Backup_${new Date().toISOString().slice(0, 10)}.zip`,
+            filters: [{ name: 'Respaldos ZIP', extensions: ['zip'] }]
+        });
+
+        if (canceled || !filePath) {
+            return { canceled: true };
+        }
+
+        return await backupService.exportDataToZip(filePath);
+    });
+
+    ipcMain.handle('data:import', async () => {
+        const mainWindow = getMainWindow();
+        if (!mainWindow || mainWindow.isDestroyed()) {
+            return null;
+        }
+
+        const confirmRes = await dialog.showMessageBox(mainWindow, {
+            type: 'warning',
+            title: 'Confirmar importación',
+            message: '¿Estás seguro de que deseas importar datos?',
+            detail: 'Esta acción reemplazará TODOS los datos actuales de la aplicación (base de datos, imágenes de evidencias y PDFs). Se creará un respaldo de seguridad de los datos actuales antes de proceder.',
+            buttons: ['Cancelar', 'Sí, importar todo'],
+            defaultId: 0,
+            cancelId: 0
+        });
+
+        if (confirmRes.response !== 1) {
+            return { canceled: true };
+        }
+
+        const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
+            title: 'Seleccionar archivo de datos (.zip)',
+            filters: [{ name: 'Respaldos ZIP', extensions: ['zip'] }],
+            properties: ['openFile']
+        });
+
+        if (canceled || filePaths.length === 0) {
+            return { canceled: true };
+        }
+
+        return await backupService.importDataFromZip(filePaths[0]);
+    });
 }
 
 module.exports = {

@@ -466,6 +466,28 @@
                     <div class="detail-card settings-card">
                         <div class="settings-header">
                             <div>
+                                <h3>Portabilidad de datos</h3>
+                                <p>Exporta toda la información (base de datos, imágenes de evidencia y comprobantes) en un archivo portable para moverlo a otra computadora, o importa un archivo previamente exportado.</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <div class="sale-cancel-actions settings-actions">
+                                <button type="button" class="btn btn-primary" id="btn-export-data">
+                                    <i class="fa-solid fa-file-export"></i> Exportar datos (.zip)
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="btn-import-data">
+                                    <i class="fa-solid fa-file-import"></i> Importar datos (.zip)
+                                </button>
+                            </div>
+
+                            <div class="settings-status" id="portability-status" aria-live="polite"></div>
+                        </div>
+                    </div>
+
+                    <div class="detail-card settings-card">
+                        <div class="settings-header">
+                            <div>
                                 <h3>Limpieza total de datos</h3>
                                 <p>Elimina toda la información de ventas y órdenes. Esta acción no se puede deshacer.
                                 </p>

@@ -44,6 +44,8 @@ contextBridge.exposeInMainWorld('api', {
         deleteBackup: (backupId) => ipcRenderer.invoke('backup:delete', backupId),
         pruneOldBackups: (maxBackups) => ipcRenderer.invoke('backup:prune', maxBackups),
         chooseDestination: () => ipcRenderer.invoke('backup:chooseDestination'),
+        exportData: () => ipcRenderer.invoke('data:export'),
+        importData: () => ipcRenderer.invoke('data:import'),
         onStatus: (callback) => ipcRenderer.on('backup:status', (_event, payload) => callback(payload))
     },
     files: {
