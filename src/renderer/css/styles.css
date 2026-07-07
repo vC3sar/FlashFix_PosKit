@@ -239,6 +239,73 @@ body {
     transform: none;
 }
 
+/* Dropdown sub-menu in sidebar */
+.nav-dropdown {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.dropdown-arrow {
+    margin-left: auto;
+    font-size: 10px;
+    transition: transform 0.2s ease;
+}
+
+.nav-dropdown.is-open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.dropdown-submenu {
+    display: none;
+    flex-direction: column;
+    padding-left: 15px;
+    margin-top: 2px;
+    gap: 4px;
+}
+
+.nav-dropdown.is-open .dropdown-submenu {
+    display: flex;
+}
+
+/* Collapsed sidebar adjustments */
+.sidebar.is-collapsed .dropdown-arrow {
+    display: none;
+}
+
+.sidebar.is-collapsed .dropdown-submenu {
+    padding-left: 0;
+}
+
+.sidebar.is-collapsed .dropdown-submenu .nav-item {
+    justify-content: center;
+}
+
+/* Responsive/mobile horizontal navbar support */
+@media (max-width: 768px) {
+    .nav-dropdown {
+        flex-direction: row;
+        width: auto;
+        margin-top: 0;
+    }
+    
+    .dropdown-arrow {
+        display: none !important;
+    }
+    
+    .dropdown-submenu {
+        display: flex !important;
+        flex-direction: row;
+        padding-left: 0;
+        margin-top: 0;
+        gap: 8px;
+    }
+    
+    #btn-toggle-otros {
+        display: none !important;
+    }
+}
+
 .sidebar.is-collapsed {
     width: 84px;
 }

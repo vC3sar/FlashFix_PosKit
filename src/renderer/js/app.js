@@ -88,6 +88,16 @@ const App = {
         document.querySelectorAll('.nav-item').forEach(el => {
             el.addEventListener('click', (e) => {
                 e.preventDefault();
+                
+                // Si es el botón de "Otros", alternar el estado del desplegable
+                if (e.currentTarget.id === 'btn-toggle-otros') {
+                    const dropdown = document.getElementById('nav-dropdown-otros');
+                    if (dropdown) {
+                        dropdown.classList.toggle('is-open');
+                    }
+                    return;
+                }
+
                 document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
                 e.currentTarget.classList.add('active');
                 
