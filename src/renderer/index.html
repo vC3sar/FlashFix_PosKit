@@ -668,26 +668,65 @@
                             </div>
 
                             <div class="detail-card status-card">
-                                <h3>Ajustar existencias manualmente</h3>
-                                <div class="payment-form" style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
-                                    <div class="form-row">
-                                        <div class="form-group half">
-                                            <label>Cantidad</label>
-                                            <input type="number" step="1" id="adj-product-qty" class="date-input" placeholder="0" min="1">
+                                <div class="tabs-sublevel" style="margin-bottom: 12px; gap: 8px;">
+                                    <button type="button" class="tab-sub-btn active" id="tab-adj-direct" style="padding: 6px 12px; font-size: 0.8rem; flex: 1;"><i class="fa-solid fa-calculator"></i> Ajuste Directo</button>
+                                    <button type="button" class="tab-sub-btn" id="tab-adj-audit" style="padding: 6px 12px; font-size: 0.8rem; flex: 1;"><i class="fa-solid fa-clipboard-check"></i> Comparar con Físico</button>
+                                </div>
+
+                                <!-- Formulario 1: Ajuste Directo -->
+                                <div id="adj-direct-content">
+                                    <h3>Ajustar existencias manualmente</h3>
+                                    <div class="payment-form" style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+                                        <div class="form-row">
+                                            <div class="form-group half">
+                                                <label>Cantidad</label>
+                                                <input type="number" step="1" id="adj-product-qty" class="date-input" placeholder="0" min="1">
+                                            </div>
+                                            <div class="form-group half">
+                                                <label>Tipo de Ajuste</label>
+                                                <select id="adj-product-type" class="select-input" style="min-height: 46px; background-position: right 14px center;">
+                                                    <option value="Entrada">Entrada (Sumar)</option>
+                                                    <option value="Salida">Salida (Restar)</option>
+                                                </select>
+                                            </div>
                                         </div>
-                                        <div class="form-group half">
-                                            <label>Tipo de Ajuste</label>
-                                            <select id="adj-product-type" class="select-input" style="min-height: 46px; background-position: right 14px center;">
-                                                <option value="Entrada">Entrada (Sumar)</option>
-                                                <option value="Salida">Salida (Restar)</option>
-                                            </select>
+                                        <div class="form-group">
+                                            <label>Concepto / Motivo</label>
+                                            <input type="text" id="adj-product-concept" class="date-input" placeholder="Ej. Compra de mercancía, merma, etc.">
                                         </div>
+                                        <button type="button" class="btn btn-success btn-block" id="btn-save-stock-adjustment"><i class="fa-solid fa-circle-check"></i> Aplicar Ajuste</button>
                                     </div>
-                                    <div class="form-group">
-                                        <label>Concepto / Motivo</label>
-                                        <input type="text" id="adj-product-concept" class="date-input" placeholder="Ej. Compra de mercancía, merma, etc.">
+                                </div>
+
+                                <!-- Formulario 2: Auditoría / Comparación -->
+                                <div id="adj-audit-content" style="display: none;">
+                                    <h3>Comparar con Stock Físico</h3>
+                                    <p class="date-meta" style="margin-bottom: 12px;">Compara la cantidad digital con la encontrada físicamente en la gaveta.</p>
+                                    
+                                    <div class="payment-form" style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+                                        <div class="sale-totals" style="margin-bottom: 0; background: rgba(0,0,0,0.05); padding: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                                            <span class="detail-summary-label" style="font-weight: 600;">Existencia en Sistema (Digital)</span>
+                                            <strong id="audit-digital-qty" style="color: var(--primary-color); font-size: 1.25rem;">0</strong>
+                                        </div>
+
+                                        <div class="form-row">
+                                            <div class="form-group half">
+                                                <label>Cantidad en Físico</label>
+                                                <input type="number" step="1" id="audit-physical-qty" class="date-input" placeholder="Ej. 5" min="0">
+                                            </div>
+                                            <div class="form-group half">
+                                                <label>Diferencia Resultante</label>
+                                                <input type="text" id="audit-diff-qty" class="date-input" style="background: rgba(0,0,0,0.02); font-weight: 700; color: var(--text-muted);" readonly placeholder="--">
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Concepto / Comentario</label>
+                                            <input type="text" id="audit-product-concept" class="date-input" value="Ajuste por auditoría física de stock" placeholder="Motivo del descuadre">
+                                        </div>
+
+                                        <button type="button" class="btn btn-warning btn-block" id="btn-save-audit-adjustment"><i class="fa-solid fa-scale-balanced"></i> Ajustar e Igualar a Físico</button>
                                     </div>
-                                    <button type="button" class="btn btn-success btn-block" id="btn-save-stock-adjustment"><i class="fa-solid fa-circle-check"></i> Aplicar Ajuste</button>
                                 </div>
                             </div>
                         </div>

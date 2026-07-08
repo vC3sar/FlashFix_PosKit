@@ -125,6 +125,105 @@ export const inventoryMethods = {
             });
         }
 
+        const tabAdjDirect = document.getElementById('tab-adj-direct');
+        const tabAdjAudit = document.getElementById('tab-adj-audit');
+        const adjDirectContent = document.getElementById('adj-direct-content');
+        const adjAuditContent = document.getElementById('adj-audit-content');
+
+        if (tabAdjDirect && tabAdjAudit && adjDirectContent && adjAuditContent) {
+            tabAdjDirect.addEventListener('click', () => {
+                tabAdjDirect.classList.add('active');
+                tabAdjAudit.classList.remove('active');
+                adjDirectContent.style.display = 'block';
+                adjAuditContent.style.display = 'none';
+            });
+
+            tabAdjAudit.addEventListener('click', () => {
+                tabAdjAudit.classList.add('active');
+                tabAdjDirect.classList.remove('active');
+                adjDirectContent.style.display = 'none';
+                adjAuditContent.style.display = 'block';
+                
+                const digitalText = document.getElementById('audit-digital-qty');
+                if (digitalText && this.currentProduct) {
+                    digitalText.textContent = this.currentProduct.stock;
+                }
+            });
+        }
+
+        const auditPhysicalInput = document.getElementById('audit-physical-qty');
+        if (auditPhysicalInput) {
+            auditPhysicalInput.addEventListener('input', () => {
+                const physicalVal = parseInt(auditPhysicalInput.value);
+                const digitalVal = this.currentProduct ? this.currentProduct.stock : 0;
+                const diffInput = document.getElementById('audit-diff-qty');
+                
+                if (isNaN(physicalVal)) {
+                    diffInput.value = '--';
+                    diffInput.style.color = 'var(--text-muted)';
+                    return;
+                }
+
+                const diff = physicalVal - digitalVal;
+                if (diff === 0) {
+                    diffInput.value = 'Sin diferencia (0)';
+                    diffInput.style.color = 'var(--success)';
+                } else if (diff > 0) {
+                    diffInput.value = `Sobrante (+${diff})`;
+                    diffInput.style.color = 'var(--success)';
+                } else {
+                    diffInput.value = `Faltante (${diff})`;
+                    diffInput.style.color = 'var(--danger)';
+                }
+            });
+        }
+
+        const btnSaveAudit = document.getElementById('btn-save-audit-adjustment');
+        if (btnSaveAudit) {
+            btnSaveAudit.addEventListener('click', async () => {
+                if (!this.currentProduct) return;
+                
+                const physicalInput = document.getElementById('audit-physical-qty');
+                const conceptInput = document.getElementById('audit-product-concept');
+                
+                const physicalVal = parseInt(physicalInput.value);
+                const digitalVal = this.currentProduct.stock;
+                const concept = conceptInput.value.trim() || 'Ajuste por auditoría física';
+
+                if (isNaN(physicalVal) || physicalVal < 0) {
+                    alert('Por favor introduce una cantidad física válida (mayor o igual a 0).');
+                    return;
+                }
+
+                const diff = physicalVal - digitalVal;
+                if (diff === 0) {
+                    alert('No hay diferencia de existencias a aplicar.');
+                    return;
+                }
+
+                const type = diff > 0 ? 'Entrada' : 'Salida';
+                const qty = Math.abs(diff);
+
+                try {
+                    await window.api.inventory.adjustStock(this.currentProduct.id, qty, type, concept);
+                    alert('Ajuste de inventario por auditoría aplicado con éxito.');
+                    
+                    // Resetear inputs de la pestaña
+                    physicalInput.value = '';
+                    const diffInput = document.getElementById('audit-diff-qty');
+                    if (diffInput) {
+                        diffInput.value = '--';
+                        diffInput.style.color = 'var(--text-muted)';
+                    }
+                    
+                    // Volver al ajuste directo por defecto y recargar datos
+                    await this.loadProductDetail(this.currentProduct.id);
+                } catch (err) {
+                    alert('Error al aplicar el ajuste: ' + err.message);
+                }
+            });
+        }
+
         const btnPrintDefaultQr = document.getElementById('btn-print-default-qr');
         if (btnPrintDefaultQr) {
             btnPrintDefaultQr.addEventListener('click', () => {
@@ -290,6 +389,35 @@ export const inventoryMethods = {
             document.getElementById('adj-product-qty').value = '';
             document.getElementById('adj-product-concept').value = '';
             document.getElementById('adj-product-type').value = 'Entrada';
+
+            // Restablecer pestaña de ajuste de stock y limpiar inputs
+            const tabAdjDirect = document.getElementById('tab-adj-direct');
+            const tabAdjAudit = document.getElementById('tab-adj-audit');
+            const adjDirectContent = document.getElementById('adj-direct-content');
+            const adjAuditContent = document.getElementById('adj-audit-content');
+            if (tabAdjDirect && tabAdjAudit && adjDirectContent && adjAuditContent) {
+                tabAdjDirect.classList.add('active');
+                tabAdjAudit.classList.remove('active');
+                adjDirectContent.style.display = 'block';
+                adjAuditContent.style.display = 'none';
+            }
+            
+            const auditDigitalQty = document.getElementById('audit-digital-qty');
+            if (auditDigitalQty) {
+                auditDigitalQty.textContent = product.stock;
+            }
+            
+            const physicalInput = document.getElementById('audit-physical-qty');
+            if (physicalInput) physicalInput.value = '';
+            const diffInput = document.getElementById('audit-diff-qty');
+            if (diffInput) {
+                diffInput.value = '--';
+                diffInput.style.color = 'var(--text-muted)';
+            }
+            const auditConceptInput = document.getElementById('audit-product-concept');
+            if (auditConceptInput) {
+                auditConceptInput.value = 'Ajuste por auditoría física de stock';
+            }
 
             // Generar código QR
             const qrImage = document.getElementById('product-qr-image');

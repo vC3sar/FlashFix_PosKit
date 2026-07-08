@@ -444,9 +444,9 @@ const App = {
             });
         });
 
-        document.querySelectorAll('.tab-sub-btn').forEach(btn => {
+        document.querySelectorAll('#view-dashboard .tab-sub-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.tab-sub-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('#view-dashboard .tab-sub-btn').forEach(b => b.classList.remove('active'));
                 e.currentTarget.classList.add('active');
                 const topType = e.currentTarget.dataset.top;
                 this.renderDashboardTops(topType);
