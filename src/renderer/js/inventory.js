@@ -96,6 +96,35 @@ export const inventoryMethods = {
             });
         }
 
+        const btnSegmentMain = document.getElementById('btn-segment-main');
+        const btnSegmentProduct = document.getElementById('btn-segment-product');
+        const mainQrContainer = document.getElementById('detail-server-main-qr-container');
+        const productQrContainer = document.getElementById('detail-server-product-qr-container');
+
+        if (btnSegmentMain && btnSegmentProduct && mainQrContainer && productQrContainer) {
+            btnSegmentMain.addEventListener('click', () => {
+                btnSegmentMain.classList.add('active');
+                btnSegmentProduct.classList.remove('active');
+                btnSegmentMain.style.background = 'var(--primary-color)';
+                btnSegmentMain.style.color = 'white';
+                btnSegmentProduct.style.background = 'transparent';
+                btnSegmentProduct.style.color = 'var(--text-muted)';
+                mainQrContainer.style.display = 'flex';
+                productQrContainer.style.display = 'none';
+            });
+
+            btnSegmentProduct.addEventListener('click', () => {
+                btnSegmentProduct.classList.add('active');
+                btnSegmentMain.classList.remove('active');
+                btnSegmentProduct.style.background = 'var(--primary-color)';
+                btnSegmentProduct.style.color = 'white';
+                btnSegmentMain.style.background = 'transparent';
+                btnSegmentMain.style.color = 'var(--text-muted)';
+                productQrContainer.style.display = 'flex';
+                mainQrContainer.style.display = 'none';
+            });
+        }
+
         const btnPrintDefaultQr = document.getElementById('btn-print-default-qr');
         if (btnPrintDefaultQr) {
             btnPrintDefaultQr.addEventListener('click', () => {
@@ -299,6 +328,7 @@ export const inventoryMethods = {
                 detailQrContent.style.display = 'block';
                 detailServerContent.style.display = 'none';
             }
+            this.resetServerQrSegment();
 
             // Mostrar vista
             this.showView('product-detail');
@@ -715,14 +745,14 @@ export const inventoryMethods = {
                     if (detailQrImage && qrDataUrl) detailQrImage.src = qrDataUrl;
                     
                     // Mostrar/Ocultar y asignar el QR del producto específico
-                    const prodQrContainer = document.getElementById('detail-server-product-qr-container');
                     const prodQrImage = document.getElementById('detail-server-product-qr-image');
-                    if (prodQrContainer && prodQrImage) {
+                    const segmentedControl = document.getElementById('detail-server-segmented-control');
+                    if (prodQrImage) {
                         if (productQrDataUrl) {
                             prodQrImage.src = productQrDataUrl;
-                            prodQrContainer.style.display = 'flex';
+                            if (segmentedControl) segmentedControl.style.display = 'flex';
                         } else {
-                            prodQrContainer.style.display = 'none';
+                            if (segmentedControl) segmentedControl.style.display = 'none';
                         }
                     }
 
@@ -750,6 +780,24 @@ export const inventoryMethods = {
             }
         } catch (e) {
             console.error('Error al actualizar estado de servidor:', e);
+        }
+    },
+
+    resetServerQrSegment() {
+        const btnSegmentMain = document.getElementById('btn-segment-main');
+        const btnSegmentProduct = document.getElementById('btn-segment-product');
+        const mainQrContainer = document.getElementById('detail-server-main-qr-container');
+        const productQrContainer = document.getElementById('detail-server-product-qr-container');
+
+        if (btnSegmentMain && btnSegmentProduct && mainQrContainer && productQrContainer) {
+            btnSegmentMain.classList.add('active');
+            btnSegmentProduct.classList.remove('active');
+            btnSegmentMain.style.background = 'var(--primary-color)';
+            btnSegmentMain.style.color = 'white';
+            btnSegmentProduct.style.background = 'transparent';
+            btnSegmentProduct.style.color = 'var(--text-muted)';
+            mainQrContainer.style.display = 'flex';
+            productQrContainer.style.display = 'none';
         }
     },
 

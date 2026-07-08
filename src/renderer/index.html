@@ -618,22 +618,26 @@
                                         </div>
 
                                         <!-- QRs del servidor para escaneo rápido con el celular -->
-                                        <div id="detail-server-qr-wrapper" style="display: none; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px;">
-                                            <span class="detail-summary-label" style="text-align: center; font-weight: 600;">Escanea con tu celular para abrir en el móvil</span>
+                                        <div id="detail-server-qr-wrapper" style="display: none; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; width: 100%;">
+                                            <span class="detail-summary-label" style="text-align: center; font-weight: 600; margin-bottom: 4px;">Escanea con tu celular para abrir en el móvil</span>
                                             
-                                            <div style="display: flex; gap: 20px; justify-content: center; width: 100%; flex-wrap: wrap;">
+                                            <!-- Control Segmentado Deslizable -->
+                                            <div class="segmented-control" id="detail-server-segmented-control" style="display: flex; background: rgba(0, 0, 0, 0.15); padding: 4px; border-radius: 8px; border: 1px solid var(--border-color); width: 100%; margin-bottom: 8px;">
+                                                <button type="button" class="segment-btn active" id="btn-segment-main" style="flex: 1; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: var(--primary-color); color: white; outline: none; font-family: inherit;">Página Principal</button>
+                                                <button type="button" class="segment-btn" id="btn-segment-product" style="flex: 1; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: transparent; color: var(--text-muted); outline: none; font-family: inherit;">Este Producto</button>
+                                            </div>
+                                            
+                                            <div style="display: flex; justify-content: center; width: 100%; min-height: 150px; align-items: center;">
                                                 <!-- QR 1: Buscador / Inicio -->
-                                                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
-                                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Página Principal</span>
-                                                    <div style="background: white; padding: 6px; border-radius: 8px; border: 1px solid var(--border-color); width: 130px; height: 130px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
+                                                <div id="detail-server-main-qr-container" style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                                    <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
                                                         <img id="detail-server-qr-image" style="max-width: 100%; max-height: 100%;" alt="QR del Servidor Principal">
                                                     </div>
                                                 </div>
 
                                                 <!-- QR 2: Este Producto Específico -->
-                                                <div id="detail-server-product-qr-container" style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
-                                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Este Producto</span>
-                                                    <div style="background: white; padding: 6px; border-radius: 8px; border: 1px solid var(--border-color); width: 130px; height: 130px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
+                                                <div id="detail-server-product-qr-container" style="display: none; flex-direction: column; align-items: center; gap: 8px;">
+                                                    <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
                                                         <img id="detail-server-product-qr-image" style="max-width: 100%; max-height: 100%;" alt="QR de este producto">
                                                     </div>
                                                 </div>
