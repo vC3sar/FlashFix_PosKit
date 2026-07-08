@@ -4,7 +4,104 @@ export const inventoryMethods = {
     selectedSaleProduct: null,
 
     initInventory() {
-        // Setup initial triggers if needed
+        const tabCatalog = document.getElementById('tab-btn-catalog');
+        const tabMobileServer = document.getElementById('tab-btn-mobile-server');
+        const catalogSection = document.getElementById('inventory-catalog-section');
+        const serverSection = document.getElementById('inventory-server-section');
+
+        if (tabCatalog && tabMobileServer && catalogSection && serverSection) {
+            tabCatalog.addEventListener('click', () => {
+                tabCatalog.classList.add('active');
+                tabMobileServer.classList.remove('active');
+                catalogSection.style.display = 'block';
+                serverSection.style.display = 'none';
+            });
+
+            tabMobileServer.addEventListener('click', async () => {
+                tabMobileServer.classList.add('active');
+                tabCatalog.classList.remove('active');
+                catalogSection.style.display = 'none';
+                serverSection.style.display = 'block';
+                await this.updateInventoryServerStatus();
+            });
+        }
+
+        const tabDetailQr = document.getElementById('tab-detail-qr');
+        const tabDetailServer = document.getElementById('tab-detail-server');
+        const detailQrContent = document.getElementById('detail-qr-tab-content');
+        const detailServerContent = document.getElementById('detail-server-tab-content');
+
+        if (tabDetailQr && tabDetailServer && detailQrContent && detailServerContent) {
+            tabDetailQr.addEventListener('click', () => {
+                tabDetailQr.classList.add('active');
+                tabDetailServer.classList.remove('active');
+                detailQrContent.style.display = 'block';
+                detailServerContent.style.display = 'none';
+            });
+
+            tabDetailServer.addEventListener('click', async () => {
+                tabDetailServer.classList.add('active');
+                tabDetailQr.classList.remove('active');
+                detailQrContent.style.display = 'none';
+                detailServerContent.style.display = 'block';
+                await this.updateInventoryServerStatus();
+            });
+        }
+
+        const btnStartServer = document.getElementById('btn-start-inventory-server');
+        if (btnStartServer) {
+            btnStartServer.addEventListener('click', async () => {
+                try {
+                    await window.api.inventoryServer.start();
+                    await this.updateInventoryServerStatus();
+                } catch (err) {
+                    alert('Error al iniciar el servidor móvil: ' + err.message);
+                }
+            });
+        }
+
+        const btnStopServer = document.getElementById('btn-stop-inventory-server');
+        if (btnStopServer) {
+            btnStopServer.addEventListener('click', async () => {
+                try {
+                    await window.api.inventoryServer.stop();
+                    await this.updateInventoryServerStatus();
+                } catch (err) {
+                    alert('Error al detener el servidor móvil: ' + err.message);
+                }
+            });
+        }
+
+        const btnDetailStart = document.getElementById('btn-detail-start-server');
+        if (btnDetailStart) {
+            btnDetailStart.addEventListener('click', async () => {
+                try {
+                    await window.api.inventoryServer.start();
+                    await this.updateInventoryServerStatus();
+                } catch (err) {
+                    alert('Error al iniciar el servidor móvil: ' + err.message);
+                }
+            });
+        }
+
+        const btnDetailStop = document.getElementById('btn-detail-stop-server');
+        if (btnDetailStop) {
+            btnDetailStop.addEventListener('click', async () => {
+                try {
+                    await window.api.inventoryServer.stop();
+                    await this.updateInventoryServerStatus();
+                } catch (err) {
+                    alert('Error al detener el servidor móvil: ' + err.message);
+                }
+            });
+        }
+
+        const btnPrintDefaultQr = document.getElementById('btn-print-default-qr');
+        if (btnPrintDefaultQr) {
+            btnPrintDefaultQr.addEventListener('click', () => {
+                this.printDefaultQr();
+            });
+        }
     },
 
     scheduleInventorySearch(delay = 250) {
@@ -68,7 +165,8 @@ export const inventoryMethods = {
                     <td>$${this.formatMoney(product.cost_price)}</td>
                     <td>$${this.formatMoney(product.sale_price)}</td>
                     <td>
-                        <button class="btn btn-sm btn-secondary" onclick="app.loadProductDetail(${product.id})"><i class="fa-solid fa-eye"></i></button>
+                        <button class="btn btn-sm btn-secondary" onclick="app.loadProductDetail(${product.id})" title="Ver detalle"><i class="fa-solid fa-eye"></i></button>
+                        <button class="btn btn-sm btn-success" onclick="app.addProductToSale(${product.id})" title="Vender / Agregar a venta" style="margin-left: 4px;"><i class="fa-solid fa-cart-plus"></i></button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -189,6 +287,18 @@ export const inventoryMethods = {
 
             // Cargar historial de movimientos
             await this.loadProductMovements(product.id);
+
+            // Restablecer pestaña por defecto (Código QR)
+            const tabDetailQr = document.getElementById('tab-detail-qr');
+            const tabDetailServer = document.getElementById('tab-detail-server');
+            const detailQrContent = document.getElementById('detail-qr-tab-content');
+            const detailServerContent = document.getElementById('detail-server-tab-content');
+            if (tabDetailQr && tabDetailServer && detailQrContent && detailServerContent) {
+                tabDetailQr.classList.add('active');
+                tabDetailServer.classList.remove('active');
+                detailQrContent.style.display = 'block';
+                detailServerContent.style.display = 'none';
+            }
 
             // Mostrar vista
             this.showView('product-detail');
@@ -489,5 +599,221 @@ export const inventoryMethods = {
                 list.hidden = true;
             }
         });
+    },
+
+    async addProductToSale(productId) {
+        try {
+            const product = await window.api.inventory.get(productId);
+            if (!product) return;
+
+            // Redirigir al formulario de nueva venta
+            this.showView('sale-form');
+
+            // Pre-llenar el formulario de conceptos
+            const descInput = document.getElementById('sale-item-description');
+            const priceInput = document.getElementById('sale-item-price');
+            const qtyInput = document.getElementById('sale-item-quantity');
+
+            if (descInput) {
+                descInput.value = product.name;
+                descInput.setAttribute('data-product-id', product.id);
+                this.selectedSaleProduct = product;
+            }
+            if (priceInput) {
+                priceInput.value = product.sale_price;
+            }
+            if (qtyInput) {
+                qtyInput.value = 1;
+                qtyInput.focus();
+                qtyInput.select();
+            }
+        } catch (err) {
+            console.error('Error al agregar producto a la venta:', err);
+        }
+    },
+
+    async updateInventoryServerStatus() {
+        try {
+            const status = await window.api.inventoryServer.getStatus();
+            
+            // Elementos de la pestaña de inventario general
+            const statusText = document.getElementById('inventory-server-status-text');
+            const urlBlock = document.getElementById('inventory-server-url-block');
+            const urlText = document.getElementById('inventory-server-url');
+            const qrWrapper = document.getElementById('inventory-server-qr-wrapper');
+            const qrImage = document.getElementById('inventory-server-qr-image');
+            const btnStart = document.getElementById('btn-start-inventory-server');
+            const btnStop = document.getElementById('btn-stop-inventory-server');
+            const warningBlock = document.getElementById('inventory-server-warning');
+
+            // Elementos de la pestaña de detalle de producto
+            const detailStatusText = document.getElementById('detail-server-status-text');
+            const detailUrlBlock = document.getElementById('detail-server-url-block');
+            const detailUrlText = document.getElementById('detail-server-url');
+            const detailQrWrapper = document.getElementById('detail-server-qr-wrapper');
+            const detailQrImage = document.getElementById('detail-server-qr-image');
+            const btnDetailStart = document.getElementById('btn-detail-start-server');
+            const btnDetailStop = document.getElementById('btn-detail-stop-server');
+            const detailWarningBlock = document.getElementById('detail-server-warning');
+
+            let qrDataUrl = '';
+            let productQrDataUrl = '';
+            if (status.active) {
+                try {
+                    qrDataUrl = await window.api.qr.generateGeneric(status.baseUrl);
+                } catch (e) {
+                    console.error('Error generando QR del servidor:', e);
+                }
+
+                if (this.currentProduct && this.currentProduct.code) {
+                    try {
+                        productQrDataUrl = await window.api.qr.generateGeneric(`${status.baseUrl}/sku/${encodeURIComponent(this.currentProduct.code)}`);
+                    } catch (e) {
+                        console.error('Error generando QR de producto para servidor:', e);
+                    }
+                }
+            }
+
+            // Actualizar sección del catálogo general
+            if (statusText) {
+                if (status.active) {
+                    statusText.textContent = 'Activo';
+                    statusText.className = 'badge status-listo-para-entregar';
+                    if (urlBlock) urlBlock.style.display = 'flex';
+                    if (urlText) urlText.textContent = status.baseUrl;
+                    if (qrImage && qrDataUrl) qrImage.src = qrDataUrl;
+                    if (qrWrapper) qrWrapper.style.display = 'flex';
+                    if (btnStart) btnStart.style.display = 'none';
+                    if (btnStop) btnStop.style.display = 'block';
+
+                    if (status.localIp === '127.0.0.1' || status.localIp === 'localhost') {
+                        if (warningBlock) {
+                            warningBlock.textContent = 'La app no detectó una IP local de red. Revisa WiFi, adaptador de red y firewall de Windows.';
+                            warningBlock.style.display = 'block';
+                        }
+                    } else {
+                        if (warningBlock) warningBlock.style.display = 'none';
+                    }
+                } else {
+                    statusText.textContent = 'Inactivo';
+                    statusText.className = 'badge status-cancelado';
+                    if (urlBlock) urlBlock.style.display = 'none';
+                    if (qrWrapper) qrWrapper.style.display = 'none';
+                    if (btnStart) btnStart.style.display = 'block';
+                    if (btnStop) btnStop.style.display = 'none';
+                    if (warningBlock) warningBlock.style.display = 'none';
+                }
+            }
+
+            // Actualizar sección de detalles de producto
+            if (detailStatusText) {
+                if (status.active) {
+                    detailStatusText.textContent = 'Activo';
+                    detailStatusText.className = 'badge status-listo-para-entregar';
+                    if (detailUrlBlock) detailUrlBlock.style.display = 'flex';
+                    if (detailUrlText) detailUrlText.textContent = status.baseUrl;
+                    if (detailQrImage && qrDataUrl) detailQrImage.src = qrDataUrl;
+                    
+                    // Mostrar/Ocultar y asignar el QR del producto específico
+                    const prodQrContainer = document.getElementById('detail-server-product-qr-container');
+                    const prodQrImage = document.getElementById('detail-server-product-qr-image');
+                    if (prodQrContainer && prodQrImage) {
+                        if (productQrDataUrl) {
+                            prodQrImage.src = productQrDataUrl;
+                            prodQrContainer.style.display = 'flex';
+                        } else {
+                            prodQrContainer.style.display = 'none';
+                        }
+                    }
+
+                    if (detailQrWrapper) detailQrWrapper.style.display = 'flex';
+                    if (btnDetailStart) btnDetailStart.style.display = 'none';
+                    if (btnDetailStop) btnDetailStop.style.display = 'block';
+
+                    if (status.localIp === '127.0.0.1' || status.localIp === 'localhost') {
+                        if (detailWarningBlock) {
+                            detailWarningBlock.textContent = 'La app no detectó una IP local de red. Revisa WiFi, adaptador de red y firewall de Windows.';
+                            detailWarningBlock.style.display = 'block';
+                        }
+                    } else {
+                        if (detailWarningBlock) detailWarningBlock.style.display = 'none';
+                    }
+                } else {
+                    detailStatusText.textContent = 'Inactivo';
+                    detailStatusText.className = 'badge status-cancelado';
+                    if (detailUrlBlock) detailUrlBlock.style.display = 'none';
+                    if (detailQrWrapper) detailQrWrapper.style.display = 'none';
+                    if (btnDetailStart) btnDetailStart.style.display = 'block';
+                    if (btnDetailStop) btnDetailStop.style.display = 'none';
+                    if (detailWarningBlock) detailWarningBlock.style.display = 'none';
+                }
+            }
+        } catch (e) {
+            console.error('Error al actualizar estado de servidor:', e);
+        }
+    },
+
+    printDefaultQr() {
+        const qrImgSrc = document.getElementById('product-qr-image-default').src;
+        if (!qrImgSrc) {
+            alert('El código QR por defecto no está cargado.');
+            return;
+        }
+
+        const printWindow = window.open('', '_blank', 'width=300,height=350');
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Etiqueta Gaveta Default</title>
+                <style>
+                    body {
+                        font-family: 'Helvetica Neue', Arial, sans-serif;
+                        text-align: center;
+                        padding: 10px;
+                        margin: 0;
+                        color: #111;
+                    }
+                    .label-card {
+                        border: 1px dashed #ccc;
+                        padding: 12px;
+                        border-radius: 8px;
+                        display: inline-block;
+                        background: #fff;
+                    }
+                    h2 {
+                        margin: 0 0 2px 0;
+                        font-size: 16px;
+                        font-weight: bold;
+                        letter-spacing: 0.5px;
+                    }
+                    .name {
+                        margin: 2px 0 10px 0;
+                        font-size: 11px;
+                        color: #555;
+                        max-width: 180px;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        display: inline-block;
+                    }
+                    img {
+                        width: 140px;
+                        height: 140px;
+                        display: block;
+                        margin: 0 auto;
+                    }
+                </style>
+            </head>
+            <body onload="window.print(); window.close();">
+                <div class="label-card">
+                    <h2>GAVETA FISICA</h2>
+                    <span class="name">Gaveta o Producto por Defecto</span>
+                    <img src="${qrImgSrc}" />
+                </div>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
     }
 };

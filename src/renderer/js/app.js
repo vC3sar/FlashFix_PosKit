@@ -82,6 +82,7 @@ const App = {
         this.loadAppSettings().catch(() => {});
         this.initReports();
         this.setupSalesAutocomplete();
+        this.initInventory();
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
         this.showView('overview');
@@ -487,6 +488,12 @@ const App = {
         const btnBackInventory = document.getElementById('btn-back-inventory');
         if (btnBackInventory) {
             btnBackInventory.addEventListener('click', () => this.showView('inventory'));
+        }
+        const btnDetailAddSale = document.getElementById('btn-detail-add-sale');
+        if (btnDetailAddSale) {
+            btnDetailAddSale.addEventListener('click', () => {
+                if (this.currentProduct) this.addProductToSale(this.currentProduct.id);
+            });
         }
         const btnEditProduct = document.getElementById('btn-edit-product');
         if (btnEditProduct) {

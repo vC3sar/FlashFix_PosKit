@@ -14,6 +14,7 @@ const evidencePhotoService = require('./evidence-photo.service');
 const statsService = require('./stats.service');
 const reportsService = require('./reports.service');
 const inventoryService = require('./inventory.service');
+const inventoryServerService = require('./inventory-server.service');
 
 /**
  * Inicializa todos los controladores de eventos IPC (Inter-Process Communication).
@@ -146,6 +147,19 @@ function initIpcHandlers(getMainWindow) {
 
     ipcMain.handle('inventory:adjustStock', (event, id, quantity, type, concept) => {
         return inventoryService.adjustStock(id, quantity, type, concept);
+    });
+
+    // Inventory Mobile Server
+    ipcMain.handle('inventoryServer:start', (event) => {
+        return inventoryServerService.startInventoryServer();
+    });
+
+    ipcMain.handle('inventoryServer:stop', (event) => {
+        return inventoryServerService.stopInventoryServer();
+    });
+
+    ipcMain.handle('inventoryServer:getStatus', (event) => {
+        return inventoryServerService.getInventoryServerStatus();
     });
 
     // Reports

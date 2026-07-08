@@ -38,6 +38,11 @@ contextBridge.exposeInMainWorld('api', {
         getMovements: (productId) => ipcRenderer.invoke('inventory:getMovements', productId),
         adjustStock: (id, quantity, type, concept) => ipcRenderer.invoke('inventory:adjustStock', id, quantity, type, concept)
     },
+    inventoryServer: {
+        start: () => ipcRenderer.invoke('inventoryServer:start'),
+        stop: () => ipcRenderer.invoke('inventoryServer:stop'),
+        getStatus: () => ipcRenderer.invoke('inventoryServer:getStatus')
+    },
     reports: {
         generate: (params) => ipcRenderer.invoke('reports:generate', params),
         exportPdf: (reportData) => ipcRenderer.invoke('reports:exportPdf', reportData)
