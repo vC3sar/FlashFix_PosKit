@@ -28,6 +28,16 @@ contextBridge.exposeInMainWorld('api', {
         openWhatsApp: (sale) => ipcRenderer.invoke('sales:openWhatsApp', sale),
         updateNote: (id, note) => ipcRenderer.invoke('sales:updateNote', id, note)
     },
+    inventory: {
+        list: (filters) => ipcRenderer.invoke('inventory:list', filters),
+        get: (id) => ipcRenderer.invoke('inventory:get', id),
+        getByCode: (code) => ipcRenderer.invoke('inventory:getByCode', code),
+        create: (data) => ipcRenderer.invoke('inventory:create', data),
+        update: (id, data) => ipcRenderer.invoke('inventory:update', id, data),
+        delete: (id) => ipcRenderer.invoke('inventory:delete', id),
+        getMovements: (productId) => ipcRenderer.invoke('inventory:getMovements', productId),
+        adjustStock: (id, quantity, type, concept) => ipcRenderer.invoke('inventory:adjustStock', id, quantity, type, concept)
+    },
     reports: {
         generate: (params) => ipcRenderer.invoke('reports:generate', params),
         exportPdf: (reportData) => ipcRenderer.invoke('reports:exportPdf', reportData)
@@ -69,7 +79,8 @@ contextBridge.exposeInMainWorld('api', {
         generate: (order) => ipcRenderer.invoke('pdf:generate', order)
     },
     qr: {
-        generate: (folio) => ipcRenderer.invoke('qr:generate', folio)
+        generate: (folio) => ipcRenderer.invoke('qr:generate', folio),
+        generateGeneric: (text) => ipcRenderer.invoke('qr:generateGeneric', text)
     },
     whatsapp: {
         open: (order, type) => ipcRenderer.invoke('whatsapp:open', order, type)

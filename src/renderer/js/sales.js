@@ -46,6 +46,7 @@ export const saleMethods = {
         const description = descriptionInput.value.trim();
         const quantity = parseFloat(quantityInput.value);
         const price = parseFloat(priceInput.value);
+        const productId = descriptionInput.getAttribute('data-product-id') ? parseInt(descriptionInput.getAttribute('data-product-id')) : null;
 
         if (!description || !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(price) || price < 0) {
             alert('Ingresa descripción, cantidad y precio válidos.');
@@ -54,6 +55,7 @@ export const saleMethods = {
 
         const lineTotal = quantity * price;
         this.saleCart.push({
+            product_id: productId,
             description,
             quantity,
             unit_price: price,
@@ -61,6 +63,7 @@ export const saleMethods = {
         });
 
         descriptionInput.value = '';
+        descriptionInput.removeAttribute('data-product-id');
         quantityInput.value = '1';
         priceInput.value = '';
         descriptionInput.focus();

@@ -7,6 +7,7 @@ import { saleMethods } from './sales.js';
 import { dashboardMethods } from './dashboard.js';
 import { settingsMethods } from './settings.js';
 import { reportsMethods } from './reports.js';
+import { inventoryMethods } from './inventory.js';
 
 const App = {
     currentOrder: null,
@@ -49,6 +50,7 @@ const App = {
     ...dashboardMethods,
     ...settingsMethods,
     ...reportsMethods,
+    ...inventoryMethods,
 
     init() {
         this.isDev = !!window.api.runtime?.isDev;
@@ -79,6 +81,7 @@ const App = {
         this.setupSystemThemeListener();
         this.loadAppSettings().catch(() => {});
         this.initReports();
+        this.setupSalesAutocomplete();
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
         this.showView('overview');
@@ -448,6 +451,61 @@ const App = {
                 this.renderDashboardTops(topType);
             });
         });
+
+        // Eventos de Inventario
+        const inventorySearchInput = document.getElementById('inventory-search-input');
+        if (inventorySearchInput) {
+            inventorySearchInput.addEventListener('input', () => this.scheduleInventorySearch());
+            inventorySearchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') this.loadInventory();
+            });
+        }
+        const inventoryCatFilter = document.getElementById('inventory-category-filter');
+        if (inventoryCatFilter) {
+            inventoryCatFilter.addEventListener('change', () => this.scheduleInventorySearch(0));
+        }
+        const inventoryStockFilter = document.getElementById('inventory-stock-filter');
+        if (inventoryStockFilter) {
+            inventoryStockFilter.addEventListener('change', () => this.scheduleInventorySearch(0));
+        }
+        const btnInventorySearch = document.getElementById('btn-inventory-search');
+        if (btnInventorySearch) {
+            btnInventorySearch.addEventListener('click', () => this.loadInventory());
+        }
+        const btnNewProduct = document.getElementById('btn-new-product');
+        if (btnNewProduct) {
+            btnNewProduct.addEventListener('click', () => this.newProduct());
+        }
+        const productForm = document.getElementById('product-form');
+        if (productForm) {
+            productForm.addEventListener('submit', (e) => this.saveProduct(e));
+        }
+        const btnCancelProductForm = document.getElementById('btn-cancel-product-form');
+        if (btnCancelProductForm) {
+            btnCancelProductForm.addEventListener('click', () => this.showView('inventory'));
+        }
+        const btnBackInventory = document.getElementById('btn-back-inventory');
+        if (btnBackInventory) {
+            btnBackInventory.addEventListener('click', () => this.showView('inventory'));
+        }
+        const btnEditProduct = document.getElementById('btn-edit-product');
+        if (btnEditProduct) {
+            btnEditProduct.addEventListener('click', () => {
+                if (this.currentProduct) this.editProduct(this.currentProduct);
+            });
+        }
+        const btnDeleteProduct = document.getElementById('btn-delete-product');
+        if (btnDeleteProduct) {
+            btnDeleteProduct.addEventListener('click', () => this.deleteCurrentProduct());
+        }
+        const btnPrintProductQr = document.getElementById('btn-print-product-qr');
+        if (btnPrintProductQr) {
+            btnPrintProductQr.addEventListener('click', () => this.printProductQr());
+        }
+        const btnSaveStockAdjustment = document.getElementById('btn-save-stock-adjustment');
+        if (btnSaveStockAdjustment) {
+            btnSaveStockAdjustment.addEventListener('click', () => this.applyStockAdjustment());
+        }
     },
 
     setupDevPanel() {
@@ -564,6 +622,12 @@ const App = {
             title = 'Nueva Venta';
         } else if (viewId === 'sale-detail') {
             title = 'Detalle de venta';
+        } else if (viewId === 'inventory') {
+            title = 'Inventario';
+        } else if (viewId === 'product-form') {
+            title = document.getElementById('form-product-id').value ? 'Editar Producto' : 'Nuevo Producto';
+        } else if (viewId === 'product-detail') {
+            title = 'Detalle de Producto';
         } else if (viewId === 'reports') {
             title = 'Reportes';
         } else if (viewId === 'settings') {
@@ -590,6 +654,8 @@ const App = {
             this.loadDashboardStats().catch(() => {});
         } else if (viewId === 'sales') {
             this.loadSales().catch(() => {});
+        } else if (viewId === 'inventory') {
+            this.loadInventory().catch(() => {});
         } else if (viewId === 'reports') {
             this.loadReport().catch(() => {});
         } else if (viewId === 'settings') {

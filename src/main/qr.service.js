@@ -26,6 +26,21 @@ async function generateOrderQR(folio) {
     }
 }
 
+async function generateGenericQR(text) {
+    try {
+        const qrDataUrl = await QRCode.toDataURL(text, {
+            errorCorrectionLevel: 'M',
+            margin: 2,
+            width: 200
+        });
+        return qrDataUrl;
+    } catch (err) {
+        console.error('Error generating generic QR', err);
+        return null;
+    }
+}
+
 module.exports = {
-    generateOrderQR
+    generateOrderQR,
+    generateGenericQR
 };

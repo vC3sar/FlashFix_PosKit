@@ -177,6 +177,37 @@ function createTables() {
         )
     `);
 
+    // Tabla inventory
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS inventory (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            code TEXT UNIQUE,
+            name TEXT NOT NULL,
+            description TEXT,
+            category TEXT,
+            stock REAL NOT NULL DEFAULT 0,
+            min_stock REAL NOT NULL DEFAULT 0,
+            cost_price REAL NOT NULL DEFAULT 0,
+            sale_price REAL NOT NULL DEFAULT 0,
+            location TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+    `);
+
+    // Tabla inventory_movements
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS inventory_movements (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            product_id INTEGER NOT NULL,
+            type TEXT NOT NULL,
+            quantity REAL NOT NULL,
+            concept TEXT,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (product_id) REFERENCES inventory(id) ON DELETE CASCADE
+        )
+    `);
+
     ensureColumn('evidence_photos', 'session_id', 'INTEGER');
     ensureColumn('evidence_photos', 'photo_type', 'TEXT');
     ensureColumn('evidence_photos', 'mime_type', 'TEXT');
@@ -189,6 +220,7 @@ function createTables() {
     ensureColumn('orders', 'archived_at', 'TEXT');
     ensureColumn('orders', 'trashed_at', 'TEXT');
     ensureColumn('orders', 'trash_until', 'TEXT');
+    ensureColumn('sale_items', 'product_id', 'INTEGER REFERENCES inventory(id) ON DELETE SET NULL');
 
     db.exec(`CREATE INDEX IF NOT EXISTS idx_evidence_sessions_order_active ON evidence_sessions(order_id, is_active)`);
     db.exec(`CREATE INDEX IF NOT EXISTS idx_evidence_sessions_token_hash ON evidence_sessions(token_hash)`);
@@ -197,6 +229,9 @@ function createTables() {
     db.exec(`CREATE INDEX IF NOT EXISTS idx_sales_folio ON sales(folio)`);
     db.exec(`CREATE INDEX IF NOT EXISTS idx_sales_created_at ON sales(created_at)`);
     db.exec(`CREATE INDEX IF NOT EXISTS idx_sale_items_sale ON sale_items(sale_id)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_inventory_code ON inventory(code)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_inventory_name ON inventory(name)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_inventory_movements_product ON inventory_movements(product_id)`);
 
     db.exec(`
         INSERT INTO order_payments (order_id, amount, note, created_at)

@@ -69,6 +69,7 @@ function normalizeSaleItems(items = []) {
         const description = String(item.description || '').trim();
         const quantity = normalizeQuantity(item.quantity);
         const unitPrice = normalizeMoney(item.unit_price);
+        const productId = item.product_id ? Number(item.product_id) : null;
 
         if (!description) {
             throw new Error('Cada concepto debe tener descripción.');
@@ -81,6 +82,7 @@ function normalizeSaleItems(items = []) {
         }
 
         return {
+            product_id: productId,
             description,
             quantity,
             unit_price: unitPrice,
@@ -199,11 +201,28 @@ function createSale(saleData = {}) {
         });
 
         const insertItem = db.prepare(`
-            INSERT INTO sale_items (sale_id, description, quantity, unit_price, line_total, created_at)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO sale_items (sale_id, description, quantity, unit_price, line_total, product_id, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
         `);
         for (const item of items) {
-            insertItem.run(info.lastInsertRowid, item.description, item.quantity, item.unit_price, item.line_total, now);
+            insertItem.run(info.lastInsertRowid, item.description, item.quantity, item.unit_price, item.line_total, item.product_id, now);
+
+            // Si el concepto está enlazado a un producto del inventario, descontar existencias y registrar movimiento
+            if (item.product_id) {
+                // Registrar movimiento de salida
+                db.prepare(`
+                    INSERT INTO inventory_movements (product_id, type, quantity, concept, created_at)
+                    VALUES (?, 'Salida', ?, ?, ?)
+                `).run(item.product_id, item.quantity, `Venta Folio ${folio}`, now);
+
+                // Descontar del inventario
+                db.prepare(`
+                    UPDATE inventory
+                    SET stock = stock - ?,
+                        updated_at = ?
+                    WHERE id = ?
+                `).run(item.quantity, now, item.product_id);
+            }
         }
 
         return info.lastInsertRowid;

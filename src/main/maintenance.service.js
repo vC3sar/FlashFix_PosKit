@@ -13,7 +13,8 @@ function getMaintenanceCounts() {
     const db = getDb();
     const orderCount = db.prepare('SELECT COUNT(*) AS count FROM orders').get()?.count || 0;
     const saleCount = db.prepare('SELECT COUNT(*) AS count FROM sales').get()?.count || 0;
-    return { orders: orderCount, sales: saleCount };
+    const productCount = db.prepare('SELECT COUNT(*) AS count FROM inventory').get()?.count || 0;
+    return { orders: orderCount, sales: saleCount, inventory: productCount };
 }
 
 function clearOrdersAndSalesData() {
@@ -30,8 +31,10 @@ function clearOrdersAndSalesData() {
         db.prepare('DELETE FROM evidence_photos').run();
         db.prepare('DELETE FROM evidence_sessions').run();
         db.prepare('DELETE FROM orders').run();
+        db.prepare('DELETE FROM inventory_movements').run();
+        db.prepare('DELETE FROM inventory').run();
 
-        db.prepare("DELETE FROM sqlite_sequence WHERE name IN ('sales', 'sale_items', 'orders', 'order_payments', 'evidence_photos', 'evidence_sessions')").run();
+        db.prepare("DELETE FROM sqlite_sequence WHERE name IN ('sales', 'sale_items', 'orders', 'order_payments', 'evidence_photos', 'evidence_sessions', 'inventory', 'inventory_movements')").run();
     });
 
     transaction();

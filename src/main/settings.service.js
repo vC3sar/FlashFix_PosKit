@@ -128,6 +128,7 @@ module.exports = {
     getSettingValue,
     setSettingValue,
     getAppSettings,
+    updateAppSettings,
     getBackupSettings,
     updateBackupSettings,
     normalizeBooleanSetting,

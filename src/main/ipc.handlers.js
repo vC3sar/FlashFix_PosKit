@@ -13,6 +13,7 @@ const evidenceSessionService = require('./evidence-session.service');
 const evidencePhotoService = require('./evidence-photo.service');
 const statsService = require('./stats.service');
 const reportsService = require('./reports.service');
+const inventoryService = require('./inventory.service');
 
 /**
  * Inicializa todos los controladores de eventos IPC (Inter-Process Communication).
@@ -112,6 +113,39 @@ function initIpcHandlers(getMainWindow) {
 
     ipcMain.handle('sales:updateNote', (event, id, note) => {
         return salesService.updateSaleNote(id, note);
+    });
+
+    // Inventory
+    ipcMain.handle('inventory:list', (event, filters) => {
+        return inventoryService.listProducts(filters);
+    });
+
+    ipcMain.handle('inventory:get', (event, id) => {
+        return inventoryService.getProductById(id);
+    });
+
+    ipcMain.handle('inventory:getByCode', (event, code) => {
+        return inventoryService.getProductByCode(code);
+    });
+
+    ipcMain.handle('inventory:create', (event, data) => {
+        return inventoryService.createProduct(data);
+    });
+
+    ipcMain.handle('inventory:update', (event, id, data) => {
+        return inventoryService.updateProduct(id, data);
+    });
+
+    ipcMain.handle('inventory:delete', (event, id) => {
+        return inventoryService.deleteProduct(id);
+    });
+
+    ipcMain.handle('inventory:getMovements', (event, productId) => {
+        return inventoryService.getProductMovements(productId);
+    });
+
+    ipcMain.handle('inventory:adjustStock', (event, id, quantity, type, concept) => {
+        return inventoryService.adjustStock(id, quantity, type, concept);
     });
 
     // Reports
@@ -285,6 +319,10 @@ function initIpcHandlers(getMainWindow) {
     // QR
     ipcMain.handle('qr:generate', async (event, folio) => {
         return await qrService.generateOrderQR(folio);
+    });
+
+    ipcMain.handle('qr:generateGeneric', async (event, text) => {
+        return await qrService.generateGenericQR(text);
     });
 
     // WhatsApp
