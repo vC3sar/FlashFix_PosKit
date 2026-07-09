@@ -340,6 +340,9 @@ body {
     .badge.status-entregado,
     .badge.status-en-garantía,
     .badge.status-cancelado,
+    .badge.status-inventory-ok,
+    .badge.status-inventory-low,
+    .badge.status-inventory-out,
     .badge.warranty-vigente,
     .badge.warranty-vencida,
     .badge.warranty-sin,
@@ -373,14 +376,17 @@ body {
     .badge.status-listo-para-entregar,
     .badge.status-entregado,
     .badge.status-en-garantía,
-    .badge.warranty-vigente {
+    .badge.warranty-vigente,
+    .badge.status-inventory-ok {
         background: rgba(52, 211, 153, 0.14);
         color: #a7f3d0;
     }
 
     .badge.status-cancelado,
     .badge.warranty-vencida,
-    .badge.warranty-papelera {
+    .badge.warranty-papelera,
+    .badge.status-inventory-low,
+    .badge.status-inventory-out {
         background: rgba(251, 113, 133, 0.14);
         color: #fecdd3;
     }

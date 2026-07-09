@@ -1,0 +1,79 @@
+<div id="view-product-form" class="view">
+    <form id="product-form" class="modern-form">
+        <input type="hidden" id="form-product-id">
+
+        <div class="form-grid">
+            <!-- Sección: Datos Generales -->
+            <div class="form-section">
+                <h3><i class="fa-solid fa-box"></i> Datos Generales</h3>
+                <div class="form-group">
+                    <label>Nombre del Producto / Refacción</label>
+                    <input type="text" id="f-product-name" required
+                        placeholder="Ej. Pantalla iPhone 11 OEM">
+                </div>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label>Código / SKU</label>
+                        <input type="text" id="f-product-code" placeholder="Opcional (se autogenera)">
+                    </div>
+                    <div class="form-group half">
+                        <label>Categoría</label>
+                        <select id="f-product-category">
+                            <option value="Refacciones">Refacciones</option>
+                            <option value="Accesorios">Accesorios</option>
+                            <option value="Herramientas">Herramientas</option>
+                            <option value="Servicios">Servicios</option>
+                            <option value="Otros">Otros</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Ubicación física en Taller</label>
+                    <input type="text" id="f-product-location" placeholder="Ej. Gaveta A-12, Estante 2">
+                </div>
+            </div>
+
+            <!-- Sección: Inventario y Precios -->
+            <div class="form-section">
+                <h3><i class="fa-solid fa-calculator"></i> Existencias y Costos</h3>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label id="lbl-product-stock">Existencia Inicial</label>
+                        <input type="number" step="1" id="f-product-stock" value="0" min="0">
+                    </div>
+                    <div class="form-group half">
+                        <label>Stock Mínimo (Alerta)</label>
+                        <input type="number" step="1" id="f-product-min-stock" value="1" min="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label>Precio Costo ($)</label>
+                        <input type="number" step="1" id="f-product-cost-price" value="0" min="0">
+                    </div>
+                    <div class="form-group half">
+                        <label>Precio Venta ($)</label>
+                        <input type="number" step="1" id="f-product-sale-price" value="0" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección: Descripción -->
+            <div class="form-section full-width">
+                <h3><i class="fa-solid fa-align-left"></i> Descripción / Detalles</h3>
+                <div class="form-group">
+                    <label>Descripción detallada</label>
+                    <textarea id="f-product-description" rows="3"
+                        placeholder="Ej. Calidad original, compatible con modelos A2111, A2223..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="btn btn-secondary"
+                id="btn-cancel-product-form">Cancelar</button>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Guardar
+                Producto</button>
+        </div>
+    </form>
+</div>

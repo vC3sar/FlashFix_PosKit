@@ -1,0 +1,163 @@
+<div id="view-reports" class="view">
+    <div class="detail-header">
+        <div>
+            <h2 class="sale-register-title"><i class="fa-solid fa-chart-line"></i> Reportes</h2>
+            <span class="badge sale-register-badge"><i class="fa-solid fa-file-invoice-dollar"></i>
+                Finanzas & Operaciones</span>
+        </div>
+        <div class="detail-actions">
+            <button type="button" class="btn btn-pdf" id="btn-export-report-pdf"><i
+                    class="fa-solid fa-file-pdf"></i> Exportar PDF</button>
+        </div>
+    </div>
+
+    <!-- Filtros del reporte -->
+    <div class="detail-card" style="margin-bottom: 20px;">
+        <div class="form-grid"
+            style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; align-items: flex-end;">
+            <div class="form-group">
+                <label>Tipo de Reporte</label>
+                <select id="report-type" class="date-input" style="width: 100%;">
+                    <option value="consolidated">Consolidado (Ventas y Órdenes)</option>
+                    <option value="sales">Solo Ventas</option>
+                    <option value="orders">Solo Órdenes / Taller</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Fecha Inicio</label>
+                <input type="date" id="report-start-date" class="date-input" style="width: 100%;">
+            </div>
+            <div class="form-group">
+                <label>Fecha Fin</label>
+                <input type="date" id="report-end-date" class="date-input" style="width: 100%;">
+            </div>
+            <div class="form-group" style="display: flex; gap: 8px;">
+                <button type="button" class="btn btn-primary" id="btn-generate-report"
+                    style="flex: 1; height: 38px;"><i class="fa-solid fa-rotate"></i> Generar</button>
+            </div>
+        </div>
+
+        <!-- Atajos rápidos de fecha -->
+        <div class="report-date-shortcuts"
+            style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut"
+                data-range="today">Hoy</button>
+            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut"
+                data-range="week">Esta semana</button>
+            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut"
+                data-range="month">Este mes</button>
+            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut"
+                data-range="last30">Últimos 30 días</button>
+        </div>
+    </div>
+
+    <!-- KPIs del reporte -->
+    <div class="dashboard-kpis-grid" style="margin-bottom: 25px;">
+        <div class="kpi-card" id="kpi-report-caja">
+            <div class="kpi-icon" style="background: var(--success-soft); color: var(--success);"><i
+                    class="fa-solid fa-cash-register"></i></div>
+            <div class="kpi-info">
+                <span class="kpi-label">Ingreso de Caja</span>
+                <h2 class="kpi-value" id="val-report-caja">$0.00</h2>
+                <span class="kpi-subtext" id="sub-report-caja">Ventas + Abonos</span>
+            </div>
+        </div>
+        <div class="kpi-card" id="kpi-report-sales">
+            <div class="kpi-icon" style="background: var(--primary-soft); color: var(--primary-color);">
+                <i class="fa-solid fa-shopping-bag"></i>
+            </div>
+            <div class="kpi-info">
+                <span class="kpi-label">Ventas Completadas</span>
+                <h2 class="kpi-value" id="val-report-sales">$0.00</h2>
+                <span class="kpi-subtext" id="sub-report-sales">0 transacciones</span>
+            </div>
+        </div>
+        <div class="kpi-card" id="kpi-report-orders-pay">
+            <div class="kpi-icon" style="background: var(--info-soft); color: var(--info);"><i
+                    class="fa-solid fa-hand-holding-dollar"></i></div>
+            <div class="kpi-info">
+                <span class="kpi-label">Abonos Recibidos</span>
+                <h2 class="kpi-value" id="val-report-orders-pay">$0.00</h2>
+                <span class="kpi-subtext" id="sub-report-orders-pay">0 cobros</span>
+            </div>
+        </div>
+        <div class="kpi-card" id="kpi-report-orders-qty">
+            <div class="kpi-icon" style="background: var(--accent-soft); color: var(--accent-color);"><i
+                    class="fa-solid fa-wrench"></i></div>
+            <div class="kpi-info">
+                <span class="kpi-label">Órdenes Nuevas</span>
+                <h2 class="kpi-value" id="val-report-orders-qty">0</h2>
+                <span class="kpi-subtext" id="sub-report-orders-qty">Saldo pendiente: $0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tablas detalladas -->
+    <!-- Contenedor Ventas -->
+    <div id="report-sales-section" class="detail-card" style="margin-bottom: 25px;" hidden>
+        <h3
+            style="margin-bottom: 12px; font-size: var(--font-size-md); font-weight: 600; color: var(--text-color);">
+            <i class="fa-solid fa-cart-shopping"></i> Listado de Ventas
+        </h3>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Folio</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Total</th>
+                        <th>Método</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="reports-sales-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Contenedor Órdenes -->
+    <div id="report-orders-section" class="detail-card" style="margin-bottom: 25px;" hidden>
+        <h3
+            style="margin-bottom: 12px; font-size: var(--font-size-md); font-weight: 600; color: var(--text-color);">
+            <i class="fa-solid fa-wrench"></i> Órdenes de Servicio Creadas
+        </h3>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Folio</th>
+                        <th>Cliente</th>
+                        <th>Equipo</th>
+                        <th>Estado</th>
+                        <th>Costo Total</th>
+                        <th>Saldo</th>
+                    </tr>
+                </thead>
+                <tbody id="reports-orders-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Contenedor Abonos -->
+    <div id="report-payments-section" class="detail-card" style="margin-bottom: 25px;" hidden>
+        <h3
+            style="margin-bottom: 12px; font-size: var(--font-size-md); font-weight: 600; color: var(--text-color);">
+            <i class="fa-solid fa-receipt"></i> Abonos y Anticipos en Período
+        </h3>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Folio Orden</th>
+                        <th>Fecha Cobro</th>
+                        <th>Cliente</th>
+                        <th>Método</th>
+                        <th>Monto</th>
+                    </tr>
+                </thead>
+                <tbody id="reports-payments-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>

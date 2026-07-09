@@ -1,0 +1,38 @@
+<div id="view-sales" class="view">
+    <div class="sales-toolbar">
+        <div class="search-bar-container sales-searchbar">
+            <div class="sales-search-field">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="sales-search-input"
+                    placeholder="Buscar por folio, cliente, teléfono, método o estado..."
+                    class="search-input">
+            </div>
+            <select id="sales-status-filter" class="select-input">
+                <option value="">Todos los estados</option>
+                <option value="Completada">Completadas</option>
+                <option value="Cancelada">Canceladas</option>
+            </select>
+            <button id="btn-sales-search" class="btn btn-secondary"><i class="fa-solid fa-search"></i>
+                Buscar</button>
+        </div>
+        <button id="btn-new-sale" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Nueva
+            venta</button>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Folio</th>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Total</th>
+                    <th>Método</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="sales-tbody"></tbody>
+        </table>
+    </div>
+</div>

@@ -52,9 +52,12 @@ const App = {
     ...reportsMethods,
     ...inventoryMethods,
 
-    init() {
+    async init() {
         this.isDev = !!window.api.runtime?.isDev;
         this.applyThemeMode(this.getStoredThemeMode());
+        
+        // Cargar vistas modulares de HTML
+        await this.loadViews();
         
         // Cargar últimos estados guardados
         this.currentChartType = localStorage.getItem('currentChartType') || 'line';
@@ -86,6 +89,39 @@ const App = {
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
         this.showView('overview');
+    },
+
+    async loadViews() {
+        const views = [
+            'overview',
+            'dashboard',
+            'sales',
+            'inventory',
+            'reports',
+            'settings',
+            'order-form',
+            'order-detail',
+            'product-form',
+            'product-detail',
+            'sale-form',
+            'sale-detail'
+        ];
+        const container = document.getElementById('views-container');
+        if (!container) return;
+
+        for (const view of views) {
+            try {
+                const response = await fetch(`views/${view}.html`);
+                if (!response.ok) {
+                    console.error(`Error al cargar vista ${view}: ${response.statusText}`);
+                    continue;
+                }
+                const html = await response.text();
+                container.insertAdjacentHTML('beforeend', html);
+            } catch (err) {
+                console.error(`Error al fetch de vista ${view}:`, err);
+            }
+        }
     },
 
     bindEvents() {

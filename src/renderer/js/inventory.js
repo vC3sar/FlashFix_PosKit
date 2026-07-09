@@ -282,14 +282,14 @@ export const inventoryMethods = {
                 const tr = document.createElement('tr');
                 
                 // Determinar badge de existencia
-                let stockBadgeClass = 'badge status-listo-para-entregar';
+                let stockBadgeClass = 'badge status-inventory-ok';
                 let stockLabel = String(product.stock);
 
                 if (product.stock === 0) {
-                    stockBadgeClass = 'badge status-cancelado';
+                    stockBadgeClass = 'badge status-inventory-out';
                     stockLabel = 'Agotado';
                 } else if (product.stock <= product.min_stock) {
-                    stockBadgeClass = 'badge status-en-revisión';
+                    stockBadgeClass = 'badge status-inventory-low';
                     stockLabel = `${product.stock} (Bajo)`;
                 }
 
@@ -400,13 +400,13 @@ export const inventoryMethods = {
             if (badge) {
                 if (product.stock === 0) {
                     badge.textContent = 'Sin Existencias';
-                    badge.className = 'badge status-cancelado';
+                    badge.className = 'badge status-inventory-out';
                 } else if (product.stock <= product.min_stock) {
                     badge.textContent = 'Existencia Baja';
-                    badge.className = 'badge status-en-revisión';
+                    badge.className = 'badge status-inventory-low';
                 } else {
                     badge.textContent = 'Stock OK';
-                    badge.className = 'badge status-listo-para-entregar';
+                    badge.className = 'badge status-inventory-ok';
                 }
             }
 

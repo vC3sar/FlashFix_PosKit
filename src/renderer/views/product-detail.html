@@ -1,0 +1,287 @@
+<div id="view-product-detail" class="view">
+    <div class="detail-header">
+        <div>
+            <h2 id="d-product-code">P-0000</h2>
+            <span id="d-product-stock-badge" class="badge">---</span>
+        </div>
+        <div class="detail-actions">
+            <button type="button" class="btn btn-secondary" id="btn-back-inventory"><i
+                    class="fa-solid fa-arrow-left"></i> Volver</button>
+            <button type="button" class="btn btn-success" id="btn-detail-add-sale"><i
+                    class="fa-solid fa-cart-plus"></i> Vender</button>
+            <button type="button" class="btn btn-primary" id="btn-edit-product"><i
+                    class="fa-solid fa-pen"></i> Editar</button>
+            <button type="button" class="btn btn-danger" id="btn-delete-product"><i
+                    class="fa-solid fa-trash"></i> Eliminar</button>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <!-- Columna Izquierda: Información y QR -->
+        <div class="detail-column detail-column-left">
+            <div class="detail-card info-card">
+                <h3>Información General</h3>
+                <div class="detail-summary-grid">
+                    <div class="detail-summary-item location-highlight">
+                        <span class="detail-summary-label"><i class="fa-solid fa-tag"></i> Nombre</span>
+                        <strong id="d-product-name">--</strong>
+                    </div>
+                    <div class="detail-summary-item">
+                        <span class="detail-summary-label"><i class="fa-solid fa-layer-group"></i>
+                            Categoría</span>
+                        <strong id="d-product-category">--</strong>
+                    </div>
+                    <div class="detail-summary-item location-highlight">
+                        <span class="detail-summary-label"><i class="fa-solid fa-map-pin"></i>
+                            Ubicación</span>
+                        <strong id="d-product-location">--</strong>
+                    </div>
+                    <div class="detail-summary-item">
+                        <span class="detail-summary-label"><i class="fa-solid fa-align-left"></i>
+                            Descripción</span>
+                        <strong id="d-product-description">--</strong>
+                    </div>
+                </div>
+                <div class="detail-summary-meta">
+                    <span class="detail-summary-label"><i class="fa-solid fa-clock"></i> Creado
+                        el</span>
+                    <strong id="d-product-created-at">--</strong>
+                </div>
+            </div>
+
+            <!-- Tarjeta con pestañas: QR del producto y Servidor Móvil -->
+            <div class="detail-card">
+                <div class="tabs-sublevel" style="margin-bottom: 15px;">
+                    <button type="button" class="tab-sub-btn active" id="tab-detail-qr"><i
+                            class="fa-solid fa-qrcode"></i> Código QR</button>
+                    <button type="button" class="tab-sub-btn" id="tab-detail-server"><i
+                            class="fa-solid fa-server"></i> Servidor Móvil</button>
+                </div>
+
+                <div id="detail-qr-tab-content">
+                    <h3>Código QR para Gaveta</h3>
+                    <p class="date-meta" style="margin-bottom: 12px;">Imprime o guarda este código para
+                        identificar la gaveta o producto físico.</p>
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div id="product-qr-container"
+                            style="background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); width: 170px; height: 170px; display: flex; align-items: center; justify-content: center;">
+                            <img id="product-qr-image"
+                                style="max-width: 100%; max-height: 100%; display: none;"
+                                alt="QR del producto">
+                            <div id="product-qr-placeholder"
+                                style="color: var(--text-muted); font-size: var(--font-size-xs);">
+                                Generando QR...</div>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-secondary" id="btn-print-product-qr"><i
+                                    class="fa-solid fa-print"></i> Imprimir QR</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="detail-server-tab-content" style="display: none;">
+                    <h3>Servidor de Almacén Móvil</h3>
+                    <p class="date-meta" style="margin-bottom: 12px;">Activa una web local para buscar
+                        piezas e identificar gavetas escaneando sus códigos QR desde tu celular.</p>
+                    <div style="display: flex; flex-direction: column; gap: 16px; margin: 15px 0;">
+                        <div class="payment-form"
+                            style="display: flex; flex-direction: column; gap: 12px;">
+                            <div
+                                style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                <span class="detail-summary-label">Estado del Servidor</span>
+                                <strong id="detail-server-status-text"
+                                    class="badge status-cancelado">Inactivo</strong>
+                            </div>
+                            <div id="detail-server-url-block"
+                                style="display: none; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                <span class="detail-summary-label">Enlace Móvil</span>
+                                <strong style="color: var(--primary-light); font-size: 0.95rem;"
+                                    id="detail-server-url">http://--:--</strong>
+                            </div>
+                        </div>
+
+                        <!-- QRs del servidor para escaneo rápido con el celular -->
+                        <div id="detail-server-qr-wrapper"
+                            style="display: none; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; width: 100%;">
+                            <span class="detail-summary-label"
+                                style="text-align: center; font-weight: 600; margin-bottom: 4px;">Escanea
+                                con tu celular para abrir en el móvil</span>
+
+                            <!-- Control Segmentado Deslizable -->
+                            <div class="segmented-control" id="detail-server-segmented-control"
+                                style="display: flex; background: rgba(0, 0, 0, 0.15); padding: 4px; border-radius: 8px; border: 1px solid var(--border-color); width: 100%; margin-bottom: 8px;">
+                                <button type="button" class="segment-btn active" id="btn-segment-main"
+                                    style="flex: 1; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: var(--primary-color); color: white; outline: none; font-family: inherit;">Página
+                                    Principal</button>
+                                <button type="button" class="segment-btn" id="btn-segment-product"
+                                    style="flex: 1; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: transparent; color: var(--text-muted); outline: none; font-family: inherit;">Este
+                                    Producto</button>
+                            </div>
+
+                            <div
+                                style="display: flex; justify-content: center; width: 100%; min-height: 150px; align-items: center;">
+                                <!-- QR 1: Buscador / Inicio -->
+                                <div id="detail-server-main-qr-container"
+                                    style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                    <div
+                                        style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
+                                        <img id="detail-server-qr-image"
+                                            style="max-width: 100%; max-height: 100%;"
+                                            alt="QR del Servidor Principal">
+                                    </div>
+                                </div>
+
+                                <!-- QR 2: Detalle del Producto Directo -->
+                                <div id="detail-server-product-qr-container"
+                                    style="display: none; flex-direction: column; align-items: center; gap: 8px;">
+                                    <div
+                                        style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
+                                        <img id="detail-server-product-qr-image"
+                                            style="max-width: 100%; max-height: 100%;"
+                                            alt="QR de este producto">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn btn-success btn-block"
+                                id="btn-detail-start-server" style="flex: 1;"><i
+                                    class="fa-solid fa-play"></i> Iniciar Servidor</button>
+                            <button type="button" class="btn btn-danger btn-block"
+                                id="btn-detail-stop-server" style="flex: 1; display: none;"><i
+                                    class="fa-solid fa-stop"></i> Detener Servidor</button>
+                        </div>
+
+                        <div id="detail-server-warning" class="dev-warning"
+                            style="display: none; margin-top: 5px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Existencias y Ajuste Manual -->
+        <div class="detail-column detail-column-right">
+            <div class="detail-card">
+                <h3>Existencias y Precios</h3>
+                <div class="sale-totals" style="margin-bottom: 0;">
+                    <div><span>Existencia Actual</span><strong
+                            style="font-size: 1.5rem; color: var(--primary-color);"
+                            id="d-product-stock">0</strong></div>
+                    <div><span>Stock Mínimo</span><strong id="d-product-min-stock">0</strong></div>
+                    <div><span>Precio Costo</span><strong>$<span
+                                id="d-product-cost-price">0.00</span></strong></div>
+                    <div><span>Precio Venta</span><strong>$<span
+                                id="d-product-sale-price">0.00</span></strong></div>
+                    <div><span>Valor en Inventario</span><strong>$<span
+                                id="d-product-inventory-value">0.00</span></strong></div>
+                    <div><span>Margen</span><strong><span
+                                id="d-product-profit-margin">0</span>%</strong></div>
+                </div>
+            </div>
+
+            <div class="detail-card status-card">
+                <div class="tabs-sublevel" style="margin-bottom: 12px; gap: 8px;">
+                    <button type="button" class="tab-sub-btn active" id="tab-adj-direct"
+                        style="padding: 6px 12px; font-size: 0.8rem; flex: 1;"><i
+                            class="fa-solid fa-calculator"></i> Ajuste Directo</button>
+                    <button type="button" class="tab-sub-btn" id="tab-adj-audit"
+                        style="padding: 6px 12px; font-size: 0.8rem; flex: 1;"><i
+                            class="fa-solid fa-clipboard-check"></i> Comparar con Físico</button>
+                </div>
+
+                <!-- Formulario 1: Ajuste Directo -->
+                <div id="adj-direct-content">
+                    <h3>Ajustar existencias manualmente</h3>
+                    <div class="payment-form"
+                        style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label>Cantidad</label>
+                                <input type="number" step="1" id="adj-product-qty" class="date-input"
+                                    placeholder="0" min="1">
+                            </div>
+                            <div class="form-group half">
+                                <label>Tipo de Ajuste</label>
+                                <select id="adj-product-type" class="select-input"
+                                    style="min-height: 46px; background-position: right 14px center;">
+                                    <option value="Entrada">Entrada (Sumar)</option>
+                                    <option value="Salida">Salida (Restar)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Concepto / Motivo</label>
+                            <input type="text" id="adj-product-concept" class="date-input"
+                                placeholder="Ej. Compra de mercancía, merma, etc.">
+                        </div>
+                        <button type="button" class="btn btn-success btn-block"
+                            id="btn-save-stock-adjustment"><i class="fa-solid fa-circle-check"></i>
+                            Aplicar Ajuste</button>
+                    </div>
+                </div>
+
+                <!-- Formulario 2: Auditoría / Comparación -->
+                <div id="adj-audit-content" style="display: none;">
+                    <h3>Comparar con Stock Físico</h3>
+                    <p class="date-meta" style="margin-bottom: 12px;">Compara la cantidad digital con la
+                        encontrada físicamente en la gaveta.</p>
+
+                    <div class="payment-form"
+                        style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+                        <div class="sale-totals"
+                            style="margin-bottom: 0; background: rgba(0,0,0,0.05); padding: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                            <span class="detail-summary-label" style="font-weight: 600;">Existencia en
+                                Sistema (Digital)</span>
+                            <strong id="audit-digital-qty"
+                                style="color: var(--primary-color); font-size: 1.25rem;">0</strong>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label>Cantidad en Físico</label>
+                                <input type="number" step="1" id="audit-physical-qty" class="date-input"
+                                    placeholder="Ej. 5" min="0">
+                            </div>
+                            <div class="form-group half">
+                                <label>Diferencia Resultante</label>
+                                <input type="text" id="audit-diff-qty" class="date-input"
+                                    style="background: rgba(0,0,0,0.02); font-weight: 700; color: var(--text-muted);"
+                                    readonly placeholder="--">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Concepto / Comentario</label>
+                            <input type="text" id="audit-product-concept" class="date-input"
+                                value="Ajuste por auditoría física de stock"
+                                placeholder="Motivo del descuadre">
+                        </div>
+
+                        <button type="button" class="btn btn-warning btn-block"
+                            id="btn-save-audit-adjustment"><i class="fa-solid fa-scale-balanced"></i>
+                            Ajustar e Igualar a Físico</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fila Inferior: Historial de Movimientos -->
+        <div class="detail-card" style="grid-column: 1 / -1;">
+            <h3>Historial de Movimientos</h3>
+            <div class="table-container" style="max-height: 250px;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Cantidad</th>
+                            <th>Concepto / Motivo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="product-movements-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,188 @@
+<div id="view-settings" class="view">
+    <div class="detail-header">
+        <div>
+            <h2 class="sale-register-title"><i class="fa-solid fa-gear"></i> Configuraciones</h2>
+            <span class="badge sale-register-badge"><i class="fa-solid fa-triangle-exclamation"></i>
+                Producción</span>
+        </div>
+    </div>
+    <div class="detail-card settings-card">
+        <div class="settings-header">
+            <div>
+                <h3>Apariencia</h3>
+                <p>Elige entre tema claro, oscuro o sigue la preferencia del sistema.</p>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="form-group settings-theme-field">
+                <label for="settings-theme-mode">Tema visual</label>
+                <select id="settings-theme-mode" class="select-input">
+                    <option value="system">Sistema</option>
+                    <option value="light">Claro</option>
+                    <option value="dark">Oscuro</option>
+                </select>
+            </div>
+
+            <div class="sale-cancel-actions settings-actions">
+                <button type="button" class="btn btn-primary" id="btn-save-theme-mode"><i
+                        class="fa-solid fa-palette"></i> Guardar tema</button>
+            </div>
+
+            <div class="settings-status" id="settings-theme-status" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <div class="detail-card settings-card">
+        <div class="settings-header">
+            <div>
+                <h3>Identidad del negocio</h3>
+                <p>Cambia el nombre que aparece en la barra lateral, tickets, PDFs y mensajes.</p>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="form-group settings-business-field">
+                <label>Nombre del negocio</label>
+                <input type="text" id="settings-business-name" class="date-input"
+                    placeholder="ReparaCell Cabada">
+            </div>
+
+            <div class="sale-cancel-actions settings-actions">
+                <button type="button" class="btn btn-primary" id="btn-save-business-name"><i
+                        class="fa-solid fa-floppy-disk"></i> Guardar nombre</button>
+            </div>
+
+            <div class="settings-status" id="settings-business-status" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <div class="detail-card settings-card backup-card">
+        <div class="settings-header">
+            <div>
+                <h3>Respaldo de datos</h3>
+                <p>Genera copias completas de la base, evidencia y PDFs. Puedes usar una carpeta
+                    interna o una ruta personalizada.</p>
+            </div>
+        </div>
+
+        <div class="settings-section backup-section">
+            <div class="form-group backup-destination-field">
+                <label>Carpeta de destino</label>
+                <div class="backup-path-row">
+                    <input type="text" id="backup-destination" class="date-input" readonly>
+                    <button type="button" class="btn btn-secondary" id="btn-choose-backup-folder">
+                        <i class="fa-solid fa-folder-open"></i> Elegir carpeta
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="btn-reset-backup-folder">
+                        <i class="fa-solid fa-rotate-left"></i> Usar predeterminada
+                    </button>
+                </div>
+                <small class="detail-note-help" id="backup-default-path-note"></small>
+            </div>
+
+            <div class="backup-options-grid">
+                <div class="form-group">
+                    <label for="backup-max-backups">Máximo de backups a conservar</label>
+                    <input type="number" id="backup-max-backups" class="date-input" min="1" step="1"
+                        value="10">
+                </div>
+
+                <div class="form-group">
+                    <label for="backup-last-auto-at">Último backup automático</label>
+                    <input type="text" id="backup-last-auto-at" class="date-input" readonly>
+                </div>
+
+                <div class="form-group backup-toggle-field">
+                    <label class="backup-toggle">
+                        <input type="checkbox" id="backup-auto-enabled">
+                        <span>Backup automático activado</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="sale-cancel-actions backup-actions">
+                <button type="button" class="btn btn-primary" id="btn-backup-now"><i
+                        class="fa-solid fa-floppy-disk"></i> Hacer backup ahora</button>
+                <button type="button" class="btn btn-secondary" id="btn-refresh-backups"><i
+                        class="fa-solid fa-rotate"></i> Actualizar lista</button>
+            </div>
+
+            <div class="settings-status" id="backup-status" aria-live="polite"></div>
+        </div>
+
+        <div class="table-container backup-table-container">
+            <table class="data-table backup-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Carpeta</th>
+                        <th>Tamaño</th>
+                        <th>Tipo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="backups-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="detail-card settings-card">
+        <div class="settings-header">
+            <div>
+                <h3>Portabilidad de datos</h3>
+                <p>Exporta toda la información (base de datos, imágenes de evidencia y comprobantes) en
+                    un archivo portable para moverlo a otra computadora, o importa un archivo
+                    previamente exportado.</p>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="sale-cancel-actions settings-actions">
+                <button type="button" class="btn btn-primary" id="btn-export-data">
+                    <i class="fa-solid fa-file-export"></i> Exportar datos (.zip)
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-import-data">
+                    <i class="fa-solid fa-file-import"></i> Importar datos (.zip)
+                </button>
+            </div>
+
+            <div class="settings-status" id="portability-status" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <div class="detail-card settings-card">
+        <div class="settings-header">
+            <div>
+                <h3>Limpieza total de datos</h3>
+                <p>Elimina toda la información de ventas y órdenes. Esta acción no se puede deshacer.
+                </p>
+            </div>
+        </div>
+
+        <div class="settings-warning">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <div>
+                <strong>Acción destructiva</strong>
+                <p>Borra ventas, conceptos, órdenes, abonos, evidencia y archivos generados
+                    relacionados.</p>
+            </div>
+        </div>
+
+        <p class="settings-meta" id="settings-meta">Cargando estado actual...</p>
+
+        <div class="form-group settings-confirm-group">
+            <label>Escribe <code>BORRAR TODO</code> para habilitar la limpieza</label>
+            <input type="text" id="settings-clear-confirm" class="date-input" placeholder="BORRAR TODO">
+        </div>
+
+        <div class="sale-cancel-actions">
+            <button type="button" class="btn btn-danger" id="btn-clear-sales-orders" disabled><i
+                    class="fa-solid fa-broom"></i> Limpiar ventas y órdenes</button>
+            <button type="button" class="btn btn-secondary" id="btn-refresh-settings-status"><i
+                    class="fa-solid fa-rotate"></i> Actualizar estado</button>
+        </div>
+
+        <div class="settings-status" id="settings-status" aria-live="polite"></div>
+    </div>
+</div>
