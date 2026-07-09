@@ -224,12 +224,21 @@ export const inventoryMethods = {
             });
         }
 
-        const btnPrintDefaultQr = document.getElementById('btn-print-default-qr');
-        if (btnPrintDefaultQr) {
-            btnPrintDefaultQr.addEventListener('click', () => {
-                this.printDefaultQr();
-            });
-        }
+
+        // Eventos para cerrar el modal de QR Web
+        const webQrModal = document.getElementById('product-web-qr-modal');
+        const closeWebQrModal = () => {
+            if (webQrModal) webQrModal.setAttribute('hidden', '');
+        };
+
+        const btnCloseWebQrBackdrop = document.getElementById('btn-close-product-qr-modal-backdrop');
+        if (btnCloseWebQrBackdrop) btnCloseWebQrBackdrop.addEventListener('click', closeWebQrModal);
+
+        const btnCloseWebQrX = document.getElementById('btn-close-product-qr-modal-x');
+        if (btnCloseWebQrX) btnCloseWebQrX.addEventListener('click', closeWebQrModal);
+
+        const btnCloseWebQrBtn = document.getElementById('btn-close-product-qr-modal');
+        if (btnCloseWebQrBtn) btnCloseWebQrBtn.addEventListener('click', closeWebQrModal);
     },
 
     scheduleInventorySearch(delay = 250) {
@@ -285,7 +294,7 @@ export const inventoryMethods = {
                 }
 
                 tr.innerHTML = `
-                    <td><strong>${product.code}</strong></td>
+                    <td><button class="btn-link-code" onclick="app.showProductWebQr('${product.code}', event)" title="Ver QR Web"><strong>${product.code}</strong></button></td>
                     <td>${product.name}</td>
                     <td>${product.category}</td>
                     <td>${product.location || '--'}</td>
@@ -369,6 +378,22 @@ export const inventoryMethods = {
             document.getElementById('d-product-min-stock').textContent = product.min_stock;
             document.getElementById('d-product-cost-price').textContent = this.formatMoney(product.cost_price);
             document.getElementById('d-product-sale-price').textContent = this.formatMoney(product.sale_price);
+
+            // Calcular y poblar valor de inventario y margen de ganancia
+            const inventoryValue = (product.stock || 0) * (product.cost_price || 0);
+            let profitMargin = 0;
+            if (product.cost_price && product.cost_price > 0) {
+                profitMargin = Math.floor(((product.sale_price - product.cost_price) / product.cost_price) * 100);
+            }
+            
+            const invValEl = document.getElementById('d-product-inventory-value');
+            if (invValEl) {
+                invValEl.textContent = this.formatMoney(inventoryValue);
+            }
+            const marginEl = document.getElementById('d-product-profit-margin');
+            if (marginEl) {
+                marginEl.textContent = profitMargin;
+            }
 
             // Determinar badge de existencia en detalle
             const badge = document.getElementById('d-product-stock-badge');
@@ -658,7 +683,7 @@ export const inventoryMethods = {
                     }
                 </style>
             </head>
-            <body onload="window.print(); window.close();">
+            <body onload="setTimeout(() => { window.print(); setTimeout(() => { window.close(); }, 150); }, 300);">
                 <div class="label-card">
                     <h2>${this.currentProduct.code}</h2>
                     <span class="name">${this.currentProduct.name}</span>
@@ -929,67 +954,84 @@ export const inventoryMethods = {
         }
     },
 
-    printDefaultQr() {
-        const qrImgSrc = document.getElementById('product-qr-image-default').src;
-        if (!qrImgSrc) {
-            alert('El código QR por defecto no está cargado.');
-            return;
+
+    async showProductWebQr(productCode, event) {
+        if (event) {
+            event.stopPropagation();
+            event.preventDefault();
         }
 
-        const printWindow = window.open('', '_blank', 'width=300,height=350');
-        printWindow.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>Etiqueta Gaveta Default</title>
-                <style>
-                    body {
-                        font-family: 'Helvetica Neue', Arial, sans-serif;
-                        text-align: center;
-                        padding: 10px;
-                        margin: 0;
-                        color: #111;
-                    }
-                    .label-card {
-                        border: 1px dashed #ccc;
-                        padding: 12px;
-                        border-radius: 8px;
-                        display: inline-block;
-                        background: #fff;
-                    }
-                    h2 {
-                        margin: 0 0 2px 0;
-                        font-size: 16px;
-                        font-weight: bold;
-                        letter-spacing: 0.5px;
-                    }
-                    .name {
-                        margin: 2px 0 10px 0;
-                        font-size: 11px;
-                        color: #555;
-                        max-width: 180px;
-                        white-space: nowrap;
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                        display: inline-block;
-                    }
-                    img {
-                        width: 140px;
-                        height: 140px;
-                        display: block;
-                        margin: 0 auto;
-                    }
-                </style>
-            </head>
-            <body onload="window.print(); window.close();">
-                <div class="label-card">
-                    <h2>GAVETA FISICA</h2>
-                    <span class="name">Gaveta o Producto por Defecto</span>
-                    <img src="${qrImgSrc}" />
-                </div>
-            </body>
-            </html>
-        `);
-        printWindow.document.close();
+        try {
+            // Obtener el producto para saber su nombre y confirmar existencia
+            const products = await window.api.inventory.list({ search: productCode });
+            const product = products.find(p => p.code === productCode);
+            if (!product) {
+                alert('No se encontró información del producto.');
+                return;
+            }
+
+            // Obtener estado del servidor móvil
+            let serverStatus = await window.api.inventoryServer.getStatus();
+            
+            // Si el servidor no está activo, intentar iniciarlo automáticamente
+            const warningEl = document.getElementById('product-web-qr-status-warning');
+            if (warningEl) {
+                warningEl.style.display = 'none';
+            }
+
+            if (!serverStatus.active) {
+                try {
+                    serverStatus = await window.api.inventoryServer.start();
+                    // Actualizar el estado en otros lados si corresponde
+                    await this.updateInventoryServerStatus();
+                } catch (startErr) {
+                    console.error('No se pudo iniciar el servidor móvil automáticamente:', startErr);
+                }
+            }
+
+            // Generar la URL y el QR
+            let qrUrl = '';
+            let qrDataUrl = '';
+            
+            if (serverStatus.active && serverStatus.baseUrl) {
+                qrUrl = `${serverStatus.baseUrl}/sku/${encodeURIComponent(product.code)}`;
+                qrDataUrl = await window.api.qr.generateGeneric(qrUrl);
+                if (warningEl) {
+                    warningEl.style.display = 'none';
+                }
+            } else {
+                // Fallback si no está activo y falló el inicio
+                const fallbackIp = serverStatus.localIp || '127.0.0.1';
+                const fallbackPort = serverStatus.port || 3860;
+                qrUrl = `http://${fallbackIp}:${fallbackPort}/sku/${encodeURIComponent(product.code)}`;
+                qrDataUrl = await window.api.qr.generateGeneric(qrUrl);
+                if (warningEl) {
+                    warningEl.textContent = 'Aviso: El servidor móvil está INACTIVO. Inícialo en la pestaña de Servidor Móvil para abrir este enlace.';
+                    warningEl.style.display = 'block';
+                    warningEl.className = 'dev-warning status-cancelado';
+                }
+            }
+
+            // Actualizar datos del modal
+            document.getElementById('product-web-qr-image').src = qrDataUrl;
+            document.getElementById('product-web-qr-code-text').textContent = product.code;
+            document.getElementById('product-web-qr-name-text').textContent = product.name;
+            
+            const urlLink = document.getElementById('product-web-qr-url');
+            if (urlLink) {
+                urlLink.textContent = qrUrl;
+                urlLink.href = qrUrl;
+            }
+
+            // Mostrar el modal quitando el atributo hidden
+            const modal = document.getElementById('product-web-qr-modal');
+            if (modal) {
+                modal.removeAttribute('hidden');
+            }
+
+        } catch (err) {
+            console.error('Error al mostrar QR web del producto:', err);
+            alert('Error al generar el acceso web: ' + err.message);
+        }
     }
 };

@@ -840,14 +840,51 @@ body {
     padding: 12px 14px;
     background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
     border: 1px solid var(--border-color);
+    border-left: 3px solid rgba(15, 91, 220, 0.15);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     min-width: 0;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.detail-summary-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(15, 91, 220, 0.35);
+}
+
+.detail-summary-item.location-highlight {
+    border-left: 4px solid #d97706;
+    background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: var(--border-color) var(--border-color) var(--border-color) #d97706;
+}
+
+.detail-summary-item.location-highlight:hover {
+    border-color: #d97706;
+}
+
+.location-highlight .detail-summary-label {
+    color: #b45309;
+}
+.location-highlight i {
+    color: #d97706;
+    margin-right: 6px;
+}
+.location-highlight strong {
+    color: #78350f !important;
+    font-size: 1.05rem;
 }
 
 .detail-summary-item strong {
     word-break: break-word;
     font-size: 0.95rem;
+}
+
+.detail-summary-label i {
+    margin-right: 6px;
+    opacity: 0.75;
+    width: 14px;
+    text-align: center;
 }
 
 .detail-summary-meta {
@@ -859,12 +896,22 @@ body {
     border-radius: var(--radius-lg);
     background: #f8fafc;
     border: 1px solid var(--border-color);
+    border-left: 3px solid rgba(15, 91, 220, 0.15);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.detail-summary-meta:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(15, 91, 220, 0.35);
+    background-color: #f1f5f9;
 }
 
 .detail-summary-meta strong {
     word-break: break-word;
     font-size: 0.95rem;
 }
+
 
 .detail-cost-strip {
     display: grid;
@@ -3717,4 +3764,23 @@ body {
 .suggestion-price {
     font-weight: bold;
     color: var(--text-main);
+}
+
+.btn-link-code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--primary-color);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    outline: none;
+    text-align: left;
+    transition: color 0.15s ease;
+}
+
+.btn-link-code:hover {
+    color: var(--primary-hover);
 }

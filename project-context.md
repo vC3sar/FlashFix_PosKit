@@ -39,18 +39,28 @@ The content is organized as follows:
 # Directory Structure
 ```
 .gitignore
+docs/architecture_diagram.png
+docs/qr_sync_flow.png
+docs/tech_stack.png
+flashfix_banner.png
 package.json
+README.md
+src/main/backup.service.js
 src/main/database.js
 src/main/evidence-photo.service.js
 src/main/evidence-server.service.js
 src/main/evidence-session.service.js
 src/main/files.service.js
+src/main/inventory-server.service.js
+src/main/inventory.service.js
+src/main/ipc.handlers.js
 src/main/main.js
 src/main/maintenance.service.js
 src/main/orders.service.js
 src/main/pdf-layout.js
 src/main/pdf.service.js
 src/main/qr.service.js
+src/main/reports.service.js
 src/main/sales.service.js
 src/main/settings.service.js
 src/main/stats.service.js
@@ -63,49 +73,24 @@ src/renderer/css/styles.dark.css
 src/renderer/evidence.html
 src/renderer/index.html
 src/renderer/js/app.js
+src/renderer/js/backups.js
+src/renderer/js/charts.js
+src/renderer/js/dashboard.js
 src/renderer/js/evidence.js
+src/renderer/js/evidenceCapture.js
+src/renderer/js/formatters.js
+src/renderer/js/inventory.js
+src/renderer/js/orders.js
+src/renderer/js/reports.js
+src/renderer/js/sales.js
+src/renderer/js/settings.js
+src/renderer/warehouse.html
 ```
 
 # Files
 
-## File: .gitignore
-```
-/data
-/node_modules
-/package-lock.json
-```
-
-## File: package.json
-```json
-{
-  "name": "flashfix-toolkit",
-  "version": "1.0.0",
-  "description": "",
-  "main": "src/main/main.js",
-  "scripts": {
-    "start": "set \"ELECTRON_RUN_AS_NODE=\" && electron .",
-    "postinstall": "npm rebuild better-sqlite3 --runtime=electron --target=41.6.1 --dist-url=https://electronjs.org/headers",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "better-sqlite3": "^12.10.0",
-    "dayjs": "^1.11.21",
-    "electron": "41.6.1",
-    "express": "^5.2.1",
-    "image-size": "^2.0.2",
-    "multer": "^2.1.1",
-    "nanoid": "^5.1.11",
-    "pdfkit": "^0.18.0",
-    "qrcode": "^1.5.4"
-  }
-}
-```
-
 ## File: src/main/evidence-session.service.js
-```javascript
+````javascript
 function sha256(value)
 ⋮----
 function getEvidenceSessionMinutes()
@@ -135,19 +120,58 @@ function validateSessionToken(orderId, token)
 function closeSession(sessionId, orderId)
 ⋮----
 function closeLatestSession(orderId)
-```
+````
 
-## File: src/main/maintenance.service.js
-```javascript
-function normalizeMoney(value)
+## File: src/main/inventory-server.service.js
+````javascript
+function getLocalIPv4()
 ⋮----
-function getMaintenanceCounts()
+function buildBaseUrl(port)
 ⋮----
-function clearOrdersAndSalesData()
-```
+async function startInventoryServer(options =
+⋮----
+// API to fetch a single product details by its SKU/Code
+⋮----
+const attemptListen = (portToUse) =>
+⋮----
+function stopInventoryServer()
+⋮----
+function getInventoryServerStatus()
+````
+
+## File: src/main/inventory.service.js
+````javascript
+function getNextProductCode()
+⋮----
+function listProducts(filters =
+⋮----
+function getProductById(id)
+⋮----
+function getProductByCode(code)
+⋮----
+function createProduct(productData =
+⋮----
+// Verificar si el código ya existe
+⋮----
+// Registrar movimiento inicial si hay existencias
+⋮----
+function updateProduct(id, productData =
+⋮----
+// El stock se maneja con movimientos, pero si viene un ajuste directo:
+⋮----
+// Si hay una diferencia de existencias en el formulario, registrar el movimiento correspondiente
+⋮----
+function deleteProduct(id)
+⋮----
+function adjustStock(id, quantity, type, concept)
+⋮----
+// Si es salida, verificar que no quede negativo (opcional pero recomendado)
+⋮----
+function getProductMovements(productId)
+````
 
 ## File: src/main/pdf-layout.js
-```javascript
+````javascript
 function safeText(value, fallback = 'N/A')
 ⋮----
 function formatDate(value, pattern = 'DD/MM/YYYY HH:mm', fallback = 'N/A')
@@ -177,15 +201,1069 @@ function drawCallout(doc,
 function drawFlowTextSection(doc,
 ⋮----
 function drawFooter(doc, leftText, rightText = '')
+````
+
+## File: src/main/reports.service.js
+````javascript
+function normalizeMoney(value)
+⋮----
+function formatMoney(value)
+⋮----
+function getReportData(params =
+⋮----
+async function generateReportPdf(reportData)
+````
+
+## File: src/renderer/js/backups.js
+````javascript
+renderBackupStatus(message, variant = 'default')
+⋮----
+getBackupModeLabel(mode)
+⋮----
+async loadBackupSettings()
+⋮----
+renderBackupSettings()
+⋮----
+async saveBackupPreferences()
+⋮----
+async chooseBackupFolder()
+⋮----
+async resetBackupFolder()
+⋮----
+async createBackupNow()
+⋮----
+async exportData()
+⋮----
+async importData()
+⋮----
+renderPortabilityStatus(message, variant = 'default')
+⋮----
+handleBackupTableClick(event)
+⋮----
+showBackupRestoreModal(backupId, backupName)
+⋮----
+hideBackupRestoreModal()
+⋮----
+async confirmRestoreBackup()
+⋮----
+async deleteBackup(backupId, backupName)
+````
+
+## File: src/renderer/js/charts.js
+````javascript
+renderDashboardChart(days = 15)
+⋮----
+showChartTooltip(idx, p)
+⋮----
+moveChartTooltip(idx)
+⋮----
+hideChartTooltip()
+⋮----
+highlightPieSegment(method, highlight)
+````
+
+## File: src/renderer/js/dashboard.js
+````javascript
+async loadDashboardStats()
+⋮----
+renderDashboardPayments()
+⋮----
+renderDashboardStatus()
+⋮----
+renderDashboardWarranties()
+⋮----
+// Determinar color del badge según los días restantes
+⋮----
+renderDashboardReadyToDeliver()
+⋮----
+renderDashboardTops(type = 'marcas')
+⋮----
+getDashboardItemIcon(name, type)
+⋮----
+// Brand logo matching
+⋮----
+getDashboardDate(order)
+````
+
+## File: src/renderer/js/evidenceCapture.js
+````javascript
+clearEvidencePolling()
+⋮----
+startEvidencePolling()
+⋮----
+getEvidenceStatusClass(status)
+⋮----
+getEvidencePhotoLabel(photo)
+⋮----
+setEvidenceBadge(el, status)
+⋮----
+setQrPlaceholder(message, visible)
+⋮----
+isEvidenceViewerOpen()
+⋮----
+openEvidenceViewer(index)
+⋮----
+closeEvidenceViewer()
+⋮----
+showPreviousEvidencePhoto()
+⋮----
+showNextEvidencePhoto()
+⋮----
+renderEvidenceViewer()
+⋮----
+async startEvidenceCapture()
+⋮----
+async closeEvidenceCapture()
+⋮----
+async openEvidenceFolder()
+⋮----
+async deleteEvidencePhoto(photoId)
+⋮----
+async refreshEvidenceInfo(keepQr = true)
+⋮----
+async copyCurrentCaptureUrl()
+⋮----
+async openCurrentCaptureUrl()
+⋮----
+renderEvidenceInfo(info)
+⋮----
+renderEvidenceFallback(message = 'Sin sesión activa')
+⋮----
+renderDevPanel(info)
+````
+
+## File: src/renderer/js/formatters.js
+````javascript
+toDatetimeLocalValue(value)
+⋮----
+const pad = (number)
+⋮----
+fromDatetimeLocalValue(value)
+⋮----
+formatDateTimeShort(value)
+⋮----
+formatMoney(value)
+⋮----
+formatCompactMoney(value)
+⋮----
+formatBackupSize(bytes)
+⋮----
+formatBackupDate(value)
+````
+
+## File: src/renderer/js/orders.js
+````javascript
+renderOrderLifecycleActions(order)
+⋮----
+scheduleOrderSearch(delay = 250)
+⋮----
+async loadOrders()
+⋮----
+async saveOrder()
+⋮----
+async loadOrderDetail(id)
+⋮----
+editOrder(order)
+⋮----
+async saveOrderDates()
+⋮----
+getCurrentBalance()
+⋮----
+renderPayments()
+⋮----
+renderPaymentRow(row, payment)
+⋮----
+renderPaymentEditor(row, payment)
+⋮----
+async savePaymentEdit(paymentId, row)
+⋮----
+async refreshCurrentOrderPayments()
+⋮----
+async addPayment()
+⋮----
+async payOffOrder()
+⋮----
+renderWarrantyRefreshState(order)
+⋮----
+async refreshWarranty()
+⋮----
+async archiveCurrentOrder()
+⋮----
+async trashCurrentOrder()
+⋮----
+async restoreCurrentOrder()
+⋮----
+viewOrderDetailFromDashboard(orderId)
+````
+
+## File: src/renderer/js/reports.js
+````javascript
+initReports()
+⋮----
+setQuickDateRange(rangeType)
+⋮----
+async loadReport()
+⋮----
+renderReport(data)
+⋮----
+// 1. KPI Caja
+⋮----
+// Renderizar tabla abonos
+⋮----
+async exportReportPdf()
+````
+
+## File: src/renderer/js/settings.js
+````javascript
+normalizeThemeMode(mode)
+⋮----
+getStoredThemeMode()
+⋮----
+getEffectiveThemeMode(mode)
+⋮----
+setupSystemThemeListener()
+⋮----
+const handleChange = () =>
+⋮----
+applyThemeMode(mode, options =
+⋮----
+async loadAppSettings()
+⋮----
+applyBusinessName(name)
+⋮----
+async loadSettings()
+⋮----
+renderSettingsBusinessStatus(message, variant = 'default')
+⋮----
+renderSettingsThemeStatus(message, variant = 'default')
+⋮----
+async saveBusinessName()
+⋮----
+async saveThemeMode()
+⋮----
+updateSettingsClearButtonState()
+⋮----
+renderSettingsStatus(message, variant = 'default')
+⋮----
+async clearSalesAndOrdersData()
+````
+
+## File: src/renderer/warehouse.html
+````html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almacén Móvil - ReparaCell</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --surface-color: #161f30;
+            --surface-hover: #1e293b;
+            --primary-color: #3b82f6;
+            --primary-light: #60a5fa;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(148, 163, 184, 0.12);
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: 0 10px 30px rgba(0,0,0,0.3);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 30px;
+        }
+        header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            padding: 20px 16px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .header-title span {
+            color: var(--primary-light);
+        }
+        main {
+            flex: 1;
+            padding: 16px;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        /* Search Section */
+        .search-container {
+            position: relative;
+            display: flex;
+            gap: 8px;
+        }
+        .search-input-wrapper {
+            position: relative;
+            flex: 1;
+        }
+        .search-input-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 12px 12px 42px;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+            background-color: var(--surface-hover);
+        }
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: center;
+        }
+        .btn:active {
+            transform: scale(0.95);
+            background-color: #2563eb;
+        }
+        .btn-secondary {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+        .btn-secondary:active {
+            background-color: var(--surface-hover);
+        }
+        /* Results & Detail Section */
+        .card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .product-card:active {
+            background-color: var(--surface-hover);
+            transform: translateY(-2px);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .product-sku {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary-light);
+            background-color: rgba(59, 130, 246, 0.15);
+            padding: 4px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+        .badge-ok {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+        .badge-low {
+            background-color: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+        .badge-out {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+        .product-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 12px;
+            margin-top: 4px;
+            font-size: 0.9rem;
+        }
+        .product-location {
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .product-price {
+            font-weight: 700;
+            color: var(--text-main);
+            font-size: 1.05rem;
+        }
+        /* Detail view elements */
+        .detail-view {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .detail-title-section {
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+        .detail-title-section h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .detail-box {
+            background-color: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px;
+        }
+        .detail-box-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .detail-box-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .detail-box-value.stock-large {
+            font-size: 1.6rem;
+            color: var(--primary-light);
+        }
+        .detail-description {
+            grid-column: 1 / -1;
+        }
+        .detail-description p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-top: 4px;
+        }
+        .loading-container {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+        .loading-container i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        .empty-container {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+        .empty-container i {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            color: var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-title">
+            <i class="fa-solid fa-boxes-stacked"></i> ReparaCell <span>Almacén</span>
+        </div>
+    </header>
+    <main>
+        <div id="search-section" class="view-panel">
+            <div class="search-container">
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="query-input" class="search-input" placeholder="Buscar por código, nombre..." autocomplete="off">
+                </div>
+                <button type="button" class="btn" id="btn-search"><i class="fa-solid fa-search"></i> Buscar</button>
+                <button type="button" class="btn btn-secondary" id="btn-show-all" title="Ver todo el listado"><i class="fa-solid fa-list"></i> Ver Todo</button>
+            </div>
+            <div style="margin-top: 16px;" id="results-container">
+            </div>
+        </div>
+        <div id="detail-section" class="view-panel" style="display: none;">
+            <div class="card detail-view">
+                <div class="detail-title-section">
+                    <span class="product-sku" id="det-sku">SKU</span>
+                    <h2 id="det-name">Nombre de Producto</h2>
+                    <span class="badge" id="det-stock-badge">Stock Status</span>
+                </div>
+                <div class="detail-grid">
+                    <div class="detail-box">
+                        <div class="detail-box-label">Ubicación Gaveta</div>
+                        <div class="detail-box-value" id="det-location">--</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-box-label">Categoría</div>
+                        <div class="detail-box-value" id="det-category">--</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-box-label">Existencia Física</div>
+                        <div class="detail-box-value stock-large" id="det-stock">0</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-box-label">Precio al Público</div>
+                        <div class="detail-box-value" style="color: var(--success);" id="det-price">$0.00</div>
+                    </div>
+                    <div class="detail-box detail-description">
+                        <div class="detail-box-label">Descripción</div>
+                        <p id="det-description">--</p>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-secondary" id="btn-back-list">
+                    <i class="fa-solid fa-arrow-left"></i> Volver al listado
+                </button>
+            </div>
+        </div>
+    </main>
+    <script>
+        const searchSection = document.getElementById('search-section');
+        const detailSection = document.getElementById('detail-section');
+        const resultsContainer = document.getElementById('results-container');
+        const queryInput = document.getElementById('query-input');
+        const btnSearch = document.getElementById('btn-search');
+        const btnBackList = document.getElementById('btn-back-list');
+        const btnShowAll = document.getElementById('btn-show-all');
+        // Escuchar tecla Enter
+        queryInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') performSearch();
+        });
+        btnSearch.addEventListener('click', performSearch);
+        btnBackList.addEventListener('click', showSearchList);
+        if (btnShowAll) {
+            btnShowAll.addEventListener('click', () => {
+                queryInput.value = '';
+                performSearch();
+            });
+        }
+        // Al iniciar, comprobar ruta directa de SKU /sku/:code
+        window.addEventListener('DOMContentLoaded', () => {
+            const pathParts = window.location.pathname.split('/');
+            const skuIndex = pathParts.indexOf('sku');
+            if (skuIndex !== -1 && pathParts[skuIndex + 1]) {
+                const skuCode = decodeURIComponent(pathParts[skuIndex + 1]);
+                loadSkuDetail(skuCode);
+            } else {
+                performSearch(); // Carga por defecto todos
+            }
+        });
+        function showSearchList() {
+            detailSection.style.display = 'none';
+            searchSection.style.display = 'block';
+            // Restaurar URL limpia sin cambiar historial de recarga
+            history.pushState(null, '', '/');
+            // Si el contenedor de resultados está vacío o no se ha buscado, cargar todo
+            if (!resultsContainer.children.length || resultsContainer.querySelector('.loading-container') || resultsContainer.querySelector('.empty-container')) {
+                performSearch();
+            }
+        }
+        async function performSearch() {
+            const query = queryInput.value.trim();
+            resultsContainer.innerHTML = `
+                <div class="loading-container">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                    <p>Buscando en almacén...</p>
+                </div>
+            `;
+            try {
+                const response = await fetch(`/api/products?search=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                if (!data.ok || !data.products || data.products.length === 0) {
+                    resultsContainer.innerHTML = `
+                        <div class="empty-container">
+                            <i class="fa-solid fa-box-open"></i>
+                            <p>No se encontraron productos.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                resultsContainer.innerHTML = '';
+                data.products.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = 'card product-card';
+                    let badgeClass = 'badge-ok';
+                    let badgeText = 'Stock OK';
+                    if (p.stock === 0) {
+                        badgeClass = 'badge-out';
+                        badgeText = 'Agotado';
+                    } else if (p.stock <= p.min_stock) {
+                        badgeClass = 'badge-low';
+                        badgeText = 'Stock Bajo';
+                    }
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <div>
+                                <span class="product-sku">${p.code}</span>
+                                <div class="product-name">${p.name}</div>
+                            </div>
+                            <span class="badge ${badgeClass}">${badgeText}</span>
+                        </div>
+                        <div class="product-meta-row">
+                            <span class="product-location"><i class="fa-solid fa-location-dot"></i> ${p.location || 'Sin ubicación'}</span>
+                            <span class="product-price">$${p.sale_price.toFixed(2)}</span>
+                        </div>
+                    `;
+                    card.addEventListener('click', () => showProductDetail(p));
+                    resultsContainer.appendChild(card);
+                });
+            } catch (err) {
+                console.error(err);
+                resultsContainer.innerHTML = `
+                    <div class="empty-container" style="color: var(--danger);">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <p>Error de conexión con el servidor local.</p>
+                    </div>
+                `;
+            }
+        }
+        async function loadSkuDetail(code) {
+            resultsContainer.innerHTML = '';
+            searchSection.style.display = 'none';
+            detailSection.style.display = 'block';
+            detailSection.innerHTML = `
+                <div class="card detail-view" style="text-align: center; padding: 40px;">
+                    <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 2rem; color: var(--primary-color); margin-bottom: 12px;"></i>
+                    <p style="color: var(--text-muted);">Cargando información del código ${code}...</p>
+                </div>
+            `;
+            try {
+                const response = await fetch(`/api/products/code/${encodeURIComponent(code)}`);
+                const data = await response.json();
+                if (!data.ok || !data.product) {
+                    detailSection.innerHTML = `
+                        <div class="card detail-view" style="text-align: center; padding: 40px;">
+                            <i class="fa-solid fa-triangle-exclamation" style="font-size: 2.5rem; color: var(--danger); margin-bottom: 12px;"></i>
+                            <h3 style="margin-bottom: 8px;">Código no encontrado</h3>
+                            <p style="color: var(--text-muted); margin-bottom: 20px;">El código de gaveta "${code}" no existe en el inventario.</p>
+                            <button type="button" class="btn btn-secondary" onclick="showSearchList()">
+                                <i class="fa-solid fa-arrow-left"></i> Ir al buscador
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+                // Restaurar estructura original de detalle
+                detailSection.innerHTML = `
+                    <div class="card detail-view">
+                        <div class="detail-title-section">
+                            <span class="product-sku" id="det-sku"></span>
+                            <h2 id="det-name"></h2>
+                            <span class="badge" id="det-stock-badge"></span>
+                        </div>
+                        <div class="detail-grid">
+                            <div class="detail-box">
+                                <div class="detail-box-label">Ubicación Gaveta</div>
+                                <div class="detail-box-value" id="det-location"></div>
+                            </div>
+                            <div class="detail-box">
+                                <div class="detail-box-label">Categoría</div>
+                                <div class="detail-box-value" id="det-category"></div>
+                            </div>
+                            <div class="detail-box">
+                                <div class="detail-box-label">Existencia Física</div>
+                                <div class="detail-box-value stock-large" id="det-stock"></div>
+                            </div>
+                            <div class="detail-box">
+                                <div class="detail-box-label">Precio al Público</div>
+                                <div class="detail-box-value" style="color: var(--success);" id="det-price"></div>
+                            </div>
+                            <div class="detail-box detail-description">
+                                <div class="detail-box-label">Descripción</div>
+                                <p id="det-description"></p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-secondary" onclick="showSearchList()">
+                            <i class="fa-solid fa-arrow-left"></i> Volver al listado
+                        </button>
+                    </div>
+                `;
+                showProductDetail(data.product);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+        function showProductDetail(p) {
+            searchSection.style.display = 'none';
+            detailSection.style.display = 'block';
+            document.getElementById('det-sku').textContent = p.code;
+            document.getElementById('det-name').textContent = p.name;
+            document.getElementById('det-location').textContent = p.location || 'Sin ubicación';
+            document.getElementById('det-category').textContent = p.category;
+            document.getElementById('det-stock').textContent = p.stock;
+            document.getElementById('det-price').textContent = `$${p.sale_price.toFixed(2)}`;
+            document.getElementById('det-description').textContent = p.description || 'Sin descripción';
+            const badge = document.getElementById('det-stock-badge');
+            badge.className = 'badge';
+            if (p.stock === 0) {
+                badge.classList.add('badge-out');
+                badge.textContent = 'Agotado';
+            } else if (p.stock <= p.min_stock) {
+                badge.classList.add('badge-low');
+                badge.textContent = 'Stock Bajo';
+            } else {
+                badge.classList.add('badge-ok');
+                badge.textContent = 'Stock OK';
+            }
+            // Cambiar URL para reflejar la ruta del SKU sin recargar
+            history.pushState(null, '', `/sku/${encodeURIComponent(p.code)}`);
+        }
+    </script>
+</body>
+</html>
+````
+
+## File: .gitignore
+````
+/data
+/node_modules
+/package-lock.json
+/backups
+````
+
+## File: package.json
+````json
+{
+  "name": "flashfix-toolkit",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "set \"ELECTRON_RUN_AS_NODE=\" && electron .",
+    "postinstall": "npm rebuild better-sqlite3 --runtime=electron --target=41.6.1 --dist-url=https://electronjs.org/headers",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "adm-zip": "^0.5.18",
+    "better-sqlite3": "^12.10.0",
+    "dayjs": "^1.11.21",
+    "electron": "41.6.1",
+    "express": "^5.2.1",
+    "image-size": "^2.0.2",
+    "multer": "^2.1.1",
+    "nanoid": "^5.1.11",
+    "pdfkit": "^0.18.0",
+    "qrcode": "^1.5.4"
+  }
+}
+````
+
+## File: README.md
+````markdown
+<div align="center">
+
+![FlashFix Toolkit Banner](./flashfix_banner.png)
+
+# FlashFix Toolkit · ReparaCell Manager
+
+**Gestión profesional para talleres de reparación de dispositivos móviles**
+
+[![Electron](https://img.shields.io/badge/Electron-41.6.1-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://electronjs.org)
+[![Node.js](https://img.shields.io/badge/Node.js-v16%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
+[![SQLite](https://img.shields.io/badge/SQLite-better--sqlite3-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://github.com/WiseLibs/better-sqlite3)
+[![Express](https://img.shields.io/badge/Express-v5-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
+[![License](https://img.shields.io/badge/Licencia-ISC-blue?style=for-the-badge)](./LICENSE)
+[![Version](https://img.shields.io/badge/Versión-1.0.0-6366f1?style=for-the-badge)](#)
+
+</div>
+
+---
+
+## ¿Qué es FlashFix Toolkit?
+
+**FlashFix Toolkit** es una aplicación de escritorio integral para la administración, control y diagnóstico de talleres de reparación de celulares, tablets y laptops. Funciona **100% offline** y sin suscripciones: todos los datos se almacenan localmente en una base de datos SQLite embebida.
+
+> 💡 Diseñada para técnicos que necesitan rapidez, confiabilidad y una interfaz que no estorbe el flujo de trabajo.
+
+---
+
+## ✨ Módulos del Sistema
+
+| Módulo | Descripción | Ícono |
+|---|---|---|
+| **Visión General** | Dashboard con KPIs financieros, gráficas interactivas y alertas tempranas | 📊 |
+| **Órdenes de Servicio** | Registro completo por folio, ciclo de vida y control de pagos | 🔧 |
+| **Ventas de Mostrador** | Punto de venta con soporte de múltiples métodos de pago y descuentos | 💰 |
+| **Evidencias Fotográficas** | Captura inalámbrica desde tu teléfono vía código QR, en tiempo real | 📲 |
+| **WhatsApp & PDF** | Envío de estatus automático y generación de tickets profesionales | 📨 |
+| **Configuraciones** | Temas claro/oscuro, copias de seguridad automáticas y ajustes generales | ⚙️ |
+
+---
+
+## 🔍 Características por Módulo
+
+<details>
+<summary><strong>📊 Visión General (Dashboard Analítico)</strong></summary>
+
+- **KPIs en tiempo real**: Caja total del día, Saldo por cobrar, Equipos en taller y Garantías activas.
+- **Gráfica de rendimiento diario**: Ingresos vs. equipos ingresados/entregados (bar + line chart SVG).
+- **Distribución de caja**: Desglose de métodos de pago (Efectivo, Tarjeta, Transferencia, Mixto).
+- **Alertas operativas**: Tablas con garantías próximas a vencer y equipos listos para entregar.
+- **Tops**: Marcas, modelos y tipos de falla más frecuentes del período.
+
+</details>
+
+<details>
+<summary><strong>🔧 Control de Órdenes</strong></summary>
+
+- Registro por folio único auto-generado, marca, modelo, IMEI/Serie y falla reportada.
+- Control financiero: costo total, abono inicial, abonos adicionales y saldo restante.
+- **Ciclo de vida** con 7 estados: `Recibido → En revisión → En reparación → Listo → Entregado → Garantía → Cancelado`.
+- Historial completo: papelera, archivado y recuperación de registros.
+- Historial de pagos con edición inline y registro de método de cobro.
+
+</details>
+
+<details>
+<summary><strong>💰 Caja de Ventas (POS)</strong></summary>
+
+- Registro de productos y servicios complementarios (micas, accesorios, express).
+- Soporte para descuento global y cálculo de cambio automático.
+- Múltiples métodos de pago y posibilidad de pagos mixtos.
+- Impresión de ticket en PDF con diseño de recibo profesional.
+
+</details>
+
+<details>
+<summary><strong>📲 Servidor de Evidencias (QR Sync)</strong></summary>
+
+- La app levanta un servidor Express local en el puerto `3850`.
+- Genera un código QR dinámico con token de sesión temporal.
+- El técnico escanea el QR con su celular y toma fotos con la cámara nativa del navegador.
+- Las fotos se sincronizan al instante en la pantalla de escritorio (sin cables ni correos).
+- Las imágenes se guardan en disco y se vinculan a la orden de servicio correspondiente.
+
+</details>
+
+<details>
+<summary><strong>🛡️ Backups y Temas</strong></summary>
+
+- Backup automático al iniciar y cerrar la aplicación en formato `.zip`.
+- Ruta de backup configurable y límite de almacenamiento con autolimpieza de copias antiguas.
+- **Tres temas**: Modo Claro, Modo Oscuro (neón futurista) y Sincronizar con el Sistema.
+
+</details>
+
+---
+
+## 🏗️ Arquitectura del Sistema
+
+![Diagrama de Arquitectura](./docs/architecture_diagram.png)
+
+La aplicación sigue una arquitectura en capas basada en **Servicios de Dominio** y un **Enrutador IPC centralizado**, separando la capa de presentación del proceso de sistema.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                     RENDERER PROCESS                         │
+│        HTML5  ·  Vanilla JS Modular  ·  CSS3 Temático        │
+└───────────────────────────┬──────────────────────────────────┘
+                            │  contextBridge / ipcRenderer
+                            ▼
+┌──────────────────────────────────────────────────────────────┐
+│                   MAIN PROCESS  (Node.js)                    │
+│          main.js  ──►  ipc.handlers.js  (IPC Router)         │
+└──────┬─────────────────────┬────────────────────┬───────────┘
+       │                     │                    │
+       ▼                     ▼                    ▼
+┌─────────────┐    ┌──────────────────┐   ┌───────────────────┐
+│  SERVICIOS  │    │  BASE DE DATOS   │   │  SERVIDOR LOCAL   │
+│ orders      │    │  SQLite          │   │  Express :3850    │
+│ sales       │    │  better-sqlite3  │   │  Multer Upload    │
+│ stats       │    │  Portable /data/ │   │  QR + Token Auth  │
+│ backup      │    └──────────────────┘   └───────────────────┘
+│ pdf · qr   │
+└─────────────┘
 ```
 
-## File: src/main/qr.service.js
-```javascript
-async function generateOrderQR(folio)
+### 📡 Flujo de Captura de Evidencias (QR Sync)
+
+![QR Sync Flow](./docs/qr_sync_flow.png)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    Técnico->>App Escritorio: Iniciar captura de evidencia
+    App Escritorio->>Express Server: Abrir sesión con token temporal
+    Express Server->>App Escritorio: Devolver URL de red local
+    App Escritorio->>Pantalla: Mostrar código QR animado
+    Técnico->>Teléfono: Escanear QR con cámara
+    Teléfono->>Express Server: Cargar portal web de carga
+    Técnico->>Teléfono: Capturar fotos (cámara nativa)
+    Teléfono->>Express Server: POST multipart/form-data (Multer)
+    Express Server->>Disco: Guardar imágenes + Actualizar SQLite
+    Express Server->>App Escritorio: Notificar nueva foto (polling)
+    App Escritorio->>Pantalla: Mostrar imágenes en tiempo real
 ```
+
+---
+
+## 📦 Stack Tecnológico
+
+![Tech Stack](./docs/tech_stack.png)
+
+| Tecnología | Versión | Rol en la App |
+|---|---|---|
+| [**Electron**](https://electronjs.org) | 41.6.1 | Runtime de escritorio multiplataforma |
+| [**better-sqlite3**](https://github.com/WiseLibs/better-sqlite3) | ^12.10.0 | Base de datos local embebida, portable |
+| [**Express**](https://expressjs.com) | ^5.2.1 | Servidor HTTP interno para carga de fotos |
+| [**Multer**](https://github.com/expressjs/multer) | ^2.1.1 | Middleware para subida de archivos multipart |
+| [**pdfkit**](http://pdfkit.org) | ^0.18.0 | Generación de tickets y recibos en PDF |
+| [**qrcode**](https://github.com/soldair/node-qrcode) | ^1.5.4 | Generador de QR dinámicos en buffer |
+| [**dayjs**](https://day.js.org) | ^1.11.21 | Manipulación y formato de fechas |
+| [**nanoid**](https://github.com/ai/nanoid) | ^5.1.11 | Generación de tokens únicos de sesión |
+
+---
+
+## 🚀 Instalación y Desarrollo
+
+### Requisitos Previos
+
+```
+Node.js  ≥ v16.0.0
+npm      ≥ v8.0.0
+```
+
+### Pasos de Instalación
+
+```bash
+# 1. Clona el repositorio
+git clone <url-del-repositorio>
+cd flashfix-toolkit
+
+# 2. Instala las dependencias
+npm install
+
+# 3. Recompila la base de datos nativa para Electron
+#    (necesario solo la primera vez o al cambiar versión de Electron)
+npm run postinstall
+```
+
+### Ejecutar en Desarrollo
+
+```bash
+npm start
+```
+
+> La aplicación se abrirá con las herramientas de desarrollo (`DevTools`) habilitadas. Puedes recargar la interfaz en cualquier momento con `Ctrl + R`.
+
+### Estructura de Archivos
+
+```
+flashfix-toolkit/
+├── src/
+│   ├── main/
+│   │   ├── main.js                  # Punto de entrada de Electron
+│   │   ├── ipc.handlers.js          # Enrutador centralizado de IPC
+│   │   ├── orders.service.js        # Lógica de órdenes de servicio
+│   │   ├── sales.service.js         # Lógica de ventas
+│   │   ├── stats.service.js         # Consultas del dashboard
+│   │   ├── backup.service.js        # Copias de seguridad ZIP
+│   │   ├── evidence-server.service.js # Servidor Express + QR
+│   │   ├── pdf.service.js           # Generación de PDFs
+│   │   └── qr.service.js            # Generación de códigos QR
+│   └── renderer/
+│       ├── index.html               # Shell principal de la app
+│       ├── js/                      # Módulos JS del frontend
+│       └── css/
+│           ├── styles.css           # Tema claro
+│           └── styles.dark.css      # Tema oscuro
+├── data/                            # Base de datos SQLite (portable)
+├── backups/                         # Copias de seguridad ZIP
+├── docs/                            # Recursos gráficos de documentación
+└── package.json
+```
+
+---
+
+<div align="center">
+
+**Hecho con ❤️ para talleres de reparación que merecen herramientas profesionales**
+
+</div>
+````
 
 ## File: src/main/files.service.js
-```javascript
+````javascript
 function setFilesDataPath(path)
 ⋮----
 function getDataPath()
@@ -209,53 +1287,33 @@ function getEvidencePhotos(orderId)
 function deleteEvidencePhoto(photoId)
 ⋮----
 function deleteOrderArtifacts(folio)
-```
+````
 
-## File: src/main/settings.service.js
-```javascript
-function normalizeThemeMode(value)
-⋮----
-function getSettingValue(key, fallback = '')
-⋮----
-function setSettingValue(key, value)
-⋮----
-function getAppSettings()
-⋮----
-function updateAppSettings(updates =
-```
-
-## File: src/main/sales.service.js
-```javascript
+## File: src/main/maintenance.service.js
+````javascript
 function normalizeMoney(value)
 ⋮----
-function normalizeQuantity(value)
+function getMaintenanceCounts()
 ⋮----
-function formatMoney(value)
+function clearOrdersAndSalesData()
+````
+
+## File: src/main/qr.service.js
+````javascript
+async function generateOrderQR(folio)
 ⋮----
-function getNextSaleFolio(now = dayjs())
-⋮----
-function normalizeSaleItems(items = [])
-⋮----
-function getSaleById(id)
-⋮----
-function listSales(filters =
-⋮----
-function createSale(saleData =
-⋮----
-function cancelSale(id, reason)
-⋮----
-async function generateSaleTicket(sale)
-```
+async function generateGenericQR(text)
+````
 
 ## File: src/main/stats.service.js
-```javascript
+````javascript
 function normalizeMoney(value)
 ⋮----
 async function getDashboardStats()
-```
+````
 
 ## File: src/renderer/css/evidence.dark.css
-```css
+````css
 :root {
 ⋮----
 html {
@@ -297,10 +1355,128 @@ body {
 .photo-card.focus-next .file-button {
 ⋮----
 .error-state {
-```
+````
+
+## File: src/renderer/js/sales.js
+````javascript
+getSaleSubtotal()
+⋮----
+getSaleDiscount()
+⋮----
+getSaleTotal()
+⋮----
+resetSaleForm()
+⋮----
+updateSalePaymentFields()
+⋮----
+addSaleCartItem()
+⋮----
+removeSaleCartItem(index)
+⋮----
+renderSaleCart()
+⋮----
+async loadSales()
+⋮----
+async completeSale()
+⋮----
+async loadSaleDetail(id)
+⋮----
+renderSaleDetail()
+⋮----
+async generateSaleTicket()
+⋮----
+async openSaleWhatsApp()
+⋮----
+async cancelCurrentSale()
+⋮----
+isSaleCancelModalOpen()
+⋮----
+showSaleCancelPanel()
+⋮----
+hideSaleCancelPanel()
+⋮----
+async confirmCancelCurrentSale()
+⋮----
+scheduleSalesSearch(delay = 250)
+⋮----
+showSaleNoteEditBox()
+⋮----
+hideSaleNoteEditBox()
+⋮----
+async saveSaleNoteUpdate()
+````
+
+## File: src/main/backup.service.js
+````javascript
+function ensureDir(dir)
+⋮----
+function normalizePath(value)
+⋮----
+function isPathInside(parentDir, childDir)
+⋮----
+function getDataPath()
+⋮----
+function getUserDataRoot()
+⋮----
+function getDefaultBackupRoot()
+⋮----
+function getEffectiveBackupRoot(settings = getBackupSettings())
+⋮----
+function normalizeMaxBackups(value)
+⋮----
+function formatBackupFolderTimestamp(date = new Date())
+⋮----
+function formatHumanDate(value)
+⋮----
+function formatBytes(bytes = 0)
+⋮----
+async function getDirectorySize(dir)
+⋮----
+async function copyEntry(sourcePath, destinationPath)
+⋮----
+async function copyFolderContents(sourceDataPath, destinationPath, options =
+⋮----
+async function readBackupManifest(backupDir)
+⋮----
+async function writeBackupManifest(backupDir, manifest)
+⋮----
+function safeBackupDirPath(backupRoot, backupId)
+⋮----
+async function buildBackupRecord(backupRoot, backupId)
+⋮----
+async function performBackupSnapshot(
+⋮----
+function runExclusive(task)
+⋮----
+function getBackupSettings()
+⋮----
+function updateBackupSettings(updates =
+⋮----
+async function listBackups()
+⋮----
+async function deleteBackup(backupId)
+⋮----
+async function pruneOldBackups(maxBackups = DEFAULT_MAX_BACKUPS)
+⋮----
+async function createBackup(options =
+⋮----
+function shouldSkipAutoBackup(settings)
+⋮----
+async function maybeRunStartupBackup()
+⋮----
+async function runAutomaticBackup(reason = 'shutdown')
+⋮----
+async function restoreBackup(backupId)
+⋮----
+const restoreDirectory = async (targetDir, sourceDir) =>
+⋮----
+async function exportDataToZip(destinationFilePath)
+⋮----
+async function importDataFromZip(zipFilePath)
+````
 
 ## File: src/main/evidence-photo.service.js
-```javascript
+````javascript
 function slugify(value)
 ⋮----
 function getPhotoTypeDefinitions(deviceType)
@@ -335,10 +1511,31 @@ function saveEvidencePhoto(
 function deleteEvidencePhoto(photoId)
 ⋮----
 function buildPhotoRowsWithAbsolutePath(rows)
-```
+````
+
+## File: src/main/settings.service.js
+````javascript
+function normalizeThemeMode(value)
+⋮----
+function normalizeBooleanSetting(value, fallback = DEFAULT_BACKUP_AUTO_ENABLED)
+⋮----
+function normalizePositiveInteger(value, fallback = DEFAULT_BACKUP_MAX)
+⋮----
+function getSettingValue(key, fallback = '')
+⋮----
+function setSettingValue(key, value)
+⋮----
+function getAppSettings()
+⋮----
+function getBackupSettings()
+⋮----
+function updateAppSettings(updates =
+⋮----
+function updateBackupSettings(updates =
+````
 
 ## File: src/renderer/js/evidence.js
-```javascript
+````javascript
 const onThemeChange = ()
 ⋮----
 function getQueryParam(name)
@@ -384,10 +1581,51 @@ function renderMeta(meta)
 async function loadMeta(isRefresh = false)
 ⋮----
 function setup()
-```
+````
+
+## File: src/renderer/js/inventory.js
+````javascript
+initInventory()
+⋮----
+scheduleInventorySearch(delay = 250)
+⋮----
+async loadInventory()
+⋮----
+async saveProduct(event)
+⋮----
+async loadProductDetail(id)
+⋮----
+async loadProductMovements(productId)
+⋮----
+async applyStockAdjustment()
+⋮----
+editProduct(product)
+⋮----
+// Asegurar que el campo de Código/SKU esté habilitado para edición
+⋮----
+newProduct()
+⋮----
+// Asegurar que el campo de Código/SKU esté habilitado
+⋮----
+async deleteCurrentProduct()
+⋮----
+printProductQr()
+⋮----
+setupSalesAutocomplete()
+⋮----
+async addProductToSale(productId)
+⋮----
+async updateInventoryServerStatus()
+⋮----
+// Actualizar sección del catálogo general
+⋮----
+resetServerQrSegment()
+⋮----
+printDefaultQr()
+````
 
 ## File: src/main/evidence-server.service.js
-```javascript
+````javascript
 function getRendererDir()
 ⋮----
 function getEvidencePagePath()
@@ -427,19 +1665,49 @@ function getCaptureSnapshotForOrder(orderId)
 async function getCaptureInfoForOrder(orderId)
 ⋮----
 async function openCaptureSession(orderId)
-```
+````
+
+## File: src/main/ipc.handlers.js
+````javascript
+function initIpcHandlers(getMainWindow)
+````
 
 ## File: src/main/pdf.service.js
-```javascript
+````javascript
 function getWarrantyTermsText(order)
 ⋮----
 function getWorkDoneText(order)
 ⋮----
 async function generatePdf(order)
-```
+````
+
+## File: src/main/sales.service.js
+````javascript
+function normalizeMoney(value)
+⋮----
+function normalizeQuantity(value)
+⋮----
+function formatMoney(value)
+⋮----
+function getNextSaleFolio(now = dayjs())
+⋮----
+function normalizeSaleItems(items = [])
+⋮----
+function getSaleById(id)
+⋮----
+function listSales(filters =
+⋮----
+function createSale(saleData =
+⋮----
+function cancelSale(id, reason)
+⋮----
+async function generateSaleTicket(sale)
+⋮----
+function updateSaleNote(id, note)
+````
 
 ## File: src/renderer/css/evidence.css
-```css
+````css
 :root {
 ⋮----
 * {
@@ -577,10 +1845,10 @@ button,
 .error-state {
 ⋮----
 .muted {
-```
+````
 
 ## File: src/renderer/evidence.html
-```html
+````html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -670,10 +1938,10 @@ button,
     <script src="/js/evidence.js"></script>
 </body>
 </html>
-```
+````
 
 ## File: src/main/whatsapp.service.js
-```javascript
+````javascript
 function generateWhatsAppLink(order, type = "received")
 ⋮----
 // Limpiar: dejar solo números
@@ -681,10 +1949,10 @@ function generateWhatsAppLink(order, type = "received")
 // Si tiene 10 dígitos (formato México clásico), anteponer 52
 ⋮----
 function generateSaleWhatsAppLink(sale)
-```
+````
 
 ## File: src/main/database.js
-```javascript
+````javascript
 function initDatabase(userDataPath)
 ⋮----
 function createTables()
@@ -692,10 +1960,57 @@ function createTables()
 function ensureColumn(tableName, columnName, columnDefinition)
 ⋮----
 function getDb()
-```
+⋮----
+function closeDatabase()
+````
+
+## File: src/main/orders.service.js
+````javascript
+function normalizePhone(value)
+⋮----
+function normalizeMoney(value)
+⋮----
+function calculateRemainingBalance(totalCost, paidAmount)
+⋮----
+function createOrder(orderData)
+⋮----
+// Fetch default warranty terms if not provided
+⋮----
+function updateOrder(id, orderData)
+⋮----
+function getOrderById(id)
+⋮----
+function getOrderByFolio(folio)
+⋮----
+function listPaymentsForOrder(orderId)
+⋮----
+function recalculateOrderPaymentTotals(orderId, now = dayjs().toISOString())
+⋮----
+function addPayment(orderId, paymentData =
+⋮----
+function updatePayment(orderId, paymentId, paymentData =
+⋮----
+function payOffOrder(orderId)
+⋮----
+function listOrders(filters =
+⋮----
+function calculateWarrantyStatus(order)
+⋮----
+function deliverOrder(id)
+⋮----
+function archiveOrder(id)
+⋮----
+function trashOrder(id)
+⋮----
+function restoreOrder(id)
+⋮----
+function refreshWarrantyForOrder(id)
+⋮----
+function purgeExpiredTrash()
+````
 
 ## File: src/renderer/css/styles.dark.css
-```css
+````css
 :root {
 ⋮----
 html,
@@ -730,15 +2045,27 @@ body {
 ⋮----
 .btn:disabled {
 ⋮----
+.nav-item::before {
+⋮----
 .nav-item:hover {
 ⋮----
+.nav-item:hover i {
+⋮----
 .nav-item.active {
+⋮----
+.nav-item.active i {
+⋮----
+.nav-item.active::before {
 ⋮----
 .search-input,
 ⋮----
 .select-input {
 ⋮----
 .status-select {
+⋮----
+.backup-toggle {
+⋮----
+.backup-toggle:hover {
 ⋮----
 .select-input option,
 ⋮----
@@ -903,9 +2230,27 @@ body {
 ⋮----
 .kpi-card {
 ⋮----
+#kpi-caja { background-image: radial-gradient(circle at 100% 0%, rgba(59, 130, 246, 0.07), transparent 65%), linear-gradient(180deg, rgba(32, 36, 45, 0.95) 0%, rgba(24, 27, 34, 0.96) 100%); }
+#kpi-saldo { background-image: radial-gradient(circle at 100% 0%, rgba(251, 191, 36, 0.07), transparent 65%), linear-gradient(180deg, rgba(32, 36, 45, 0.95) 0%, rgba(24, 27, 34, 0.96) 100%); }
+#kpi-trabajos { background-image: radial-gradient(circle at 100% 0%, rgba(96, 165, 250, 0.07), transparent 65%), linear-gradient(180deg, rgba(32, 36, 45, 0.95) 0%, rgba(24, 27, 34, 0.96) 100%); }
+#kpi-garantias { background-image: radial-gradient(circle at 100% 0%, rgba(52, 211, 153, 0.07), transparent 65%), linear-gradient(180deg, rgba(32, 36, 45, 0.95) 0%, rgba(24, 27, 34, 0.96) 100%); }
+⋮----
 .kpi-card:hover {
 ⋮----
-.btn-chart-toggle.active {
+#kpi-caja:hover { box-shadow: 0 12px 36px rgba(37, 99, 235, 0.22); }
+#kpi-saldo:hover { box-shadow: 0 12px 36px rgba(251, 191, 36, 0.22); }
+#kpi-trabajos:hover { box-shadow: 0 12px 36px rgba(96, 165, 250, 0.22); }
+#kpi-garantias:hover { box-shadow: 0 12px 36px rgba(52, 211, 153, 0.22); }
+⋮----
+#kpi-caja .kpi-icon {
+⋮----
+#kpi-saldo .kpi-icon {
+⋮----
+#kpi-trabajos .kpi-icon {
+⋮----
+#kpi-garantias .kpi-icon {
+⋮----
+.btn-chart-toggle.active, .btn-chart-type.active, .btn-payment-view.active {
 ⋮----
 .top-item {
 ⋮----
@@ -918,10 +2263,43 @@ body {
 .chart-tooltip-frame {
 ⋮----
 .chart-tooltip-title {
-```
+⋮----
+.autocomplete-suggestions {
+⋮----
+.autocomplete-suggestion-item {
+⋮----
+.autocomplete-suggestion-item:hover {
+⋮----
+.suggestion-name,
+⋮----
+.suggestion-code {
+⋮----
+.suggestion-stock.stock-ok {
+⋮----
+.suggestion-stock.stock-low {
+⋮----
+.suggestion-stock.stock-out {
+````
+
+## File: src/main/main.js
+````javascript
+const notifyBackupStatus = (message, variant = 'info') =>
+⋮----
+const toggleDevTools = (window) =>
+⋮----
+const buildContextMenuForSelection = (params) =>
+⋮----
+const buildDevelopmentMenu = (window) =>
+⋮----
+click: ()
+⋮----
+const createWindow = () =>
+⋮----
+const cleanupRuntime = () =>
+````
 
 ## File: src/preload/preload.js
-```javascript
+````javascript
 list: (filters)
 get: (id)
 create: (data)
@@ -939,12 +2317,38 @@ restore: (id)
 cancel: (id, reason)
 generateTicket: (sale)
 openWhatsApp: (sale)
+updateNote: (id, note)
+⋮----
+getByCode: (code)
+⋮----
+delete: (id)
+getMovements: (productId)
+adjustStock: (id, quantity, type, concept)
+⋮----
+start: ()
+stop: ()
+getStatus: ()
+⋮----
+generate: (params)
+exportPdf: (reportData)
 ⋮----
 getCounts: ()
 clearOrdersAndSales: ()
 ⋮----
 getAppSettings: ()
 update: (updates)
+⋮----
+getSettings: ()
+updateSettings: (updates)
+createBackup: ()
+listBackups: ()
+restoreBackup: (backupId)
+deleteBackup: (backupId)
+pruneOldBackups: (maxBackups)
+chooseDestination: ()
+exportData: ()
+importData: ()
+onStatus: (callback)
 ⋮----
 uploadEvidence: (orderId, folio, type)
 getEvidence: (orderId)
@@ -959,74 +2363,17 @@ openFolder: (orderId)
 generate: (order)
 ⋮----
 generate: (folio)
+generateGeneric: (text)
 ⋮----
 open: (order, type)
 ⋮----
 getDashboardStats: ()
 ⋮----
 openExternal: (url)
-```
-
-## File: src/main/orders.service.js
-```javascript
-function normalizePhone(value)
-⋮----
-function normalizeMoney(value)
-⋮----
-function calculateRemainingBalance(totalCost, paidAmount)
-⋮----
-function createOrder(orderData)
-⋮----
-// Fetch default warranty terms if not provided
-⋮----
-function updateOrder(id, orderData)
-⋮----
-function getOrderById(id)
-⋮----
-function getOrderByFolio(folio)
-⋮----
-function listPaymentsForOrder(orderId)
-⋮----
-function recalculateOrderPaymentTotals(orderId, now = dayjs().toISOString())
-⋮----
-function addPayment(orderId, paymentData =
-⋮----
-function updatePayment(orderId, paymentId, paymentData =
-⋮----
-function payOffOrder(orderId)
-⋮----
-function listOrders(filters =
-⋮----
-function calculateWarrantyStatus(order)
-⋮----
-function deliverOrder(id)
-⋮----
-function archiveOrder(id)
-⋮----
-function trashOrder(id)
-⋮----
-function restoreOrder(id)
-⋮----
-function refreshWarrantyForOrder(id)
-⋮----
-function purgeExpiredTrash()
-```
-
-## File: src/main/main.js
-```javascript
-const toggleDevTools = (window) =>
-⋮----
-const buildContextMenuForSelection = (params) =>
-⋮----
-const buildDevelopmentMenu = (window) =>
-⋮----
-click: ()
-⋮----
-const createWindow = () =>
-```
+````
 
 ## File: src/renderer/index.html
-```html
+````html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1043,13 +2390,11 @@ const createWindow = () =>
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="sidebar-brand">
-                    <i class="fa-solid fa-wrench"></i>
+                    <div class="brand-icon-wrapper">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
                     <h2 id="sidebar-business-name">ReparaCell Cabada</h2>
                 </div>
-                <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-label="Contraer menú"
-                    title="Contraer menú">
-                    <i class="fa-solid fa-angles-left"></i>
-                </button>
             </div>
             <nav class="sidebar-nav">
                 <a href="#" class="nav-item active" data-view="overview">
@@ -1064,6 +2409,10 @@ const createWindow = () =>
                     <i class="fa-solid fa-cart-shopping"></i>
                     <span>Ventas</span>
                 </a>
+                <a href="#" class="nav-item" data-view="inventory">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span>Inventario</span>
+                </a>
                 <a href="#" class="nav-item" data-view="order-form">
                     <i class="fa-solid fa-plus-circle"></i>
                     <span>Nueva Orden</span>
@@ -1072,6 +2421,19 @@ const createWindow = () =>
                     <i class="fa-solid fa-circle-plus"></i>
                     <span>Nueva Venta</span>
                 </a>
+                <div class="nav-dropdown" id="nav-dropdown-otros">
+                    <a href="#" class="nav-item" id="btn-toggle-otros">
+                        <i class="fa-solid fa-ellipsis"></i>
+                        <span>Otros</span>
+                        <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                    </a>
+                    <div class="dropdown-submenu" id="otros-submenu">
+                        <a href="#" class="nav-item" data-view="reports">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Reportes</span>
+                        </a>
+                    </div>
+                </div>
                 <a href="#" class="nav-item" data-view="settings">
                     <i class="fa-solid fa-gear"></i>
                     <span>Configuraciones</span>
@@ -1080,7 +2442,13 @@ const createWindow = () =>
         </aside>
         <main class="main-content">
             <header class="topbar">
-                <h1 id="page-title">Ordenes</h1>
+                <div class="topbar-left">
+                    <button type="button" id="sidebar-toggle" class="sidebar-toggle" aria-label="Contraer menú"
+                        title="Contraer menú">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <h1 id="page-title">Ordenes</h1>
+                </div>
                 <div class="topbar-actions">
                     <span id="clock">--:--</span>
                 </div>
@@ -1129,9 +2497,19 @@ const createWindow = () =>
                                         <h3><i class="fa-solid fa-chart-column"></i> Rendimiento Diario</h3>
                                         <p>Evolución de ingresos y trabajos registrados</p>
                                     </div>
-                                    <div class="chart-controls">
-                                        <button class="btn btn-sm btn-chart-toggle active" data-days="15">15 días</button>
-                                        <button class="btn btn-sm btn-chart-toggle" data-days="30">30 días</button>
+                                    <div class="chart-controls-group">
+                                        <div class="chart-controls">
+                                            <button type="button" class="btn btn-sm btn-chart-type active" data-type="line" title="Gráfico de Líneas">
+                                                <i class="fa-solid fa-chart-line"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-chart-type" data-type="bar" title="Gráfico de Barras">
+                                                <i class="fa-solid fa-chart-bar"></i>
+                                            </button>
+                                        </div>
+                                        <div class="chart-controls">
+                                            <button type="button" class="btn btn-sm btn-chart-toggle active" data-days="15">15 días</button>
+                                            <button type="button" class="btn btn-sm btn-chart-toggle" data-days="30">30 días</button>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="chart-legend">
@@ -1148,7 +2526,17 @@ const createWindow = () =>
                         </div>
                         <div class="dashboard-col col-5">
                             <div class="detail-card distribution-card">
-                                <h3><i class="fa-solid fa-wallet"></i> Métodos de Pago (Ventas)</h3>
+                                <div class="distribution-header">
+                                    <h3><i class="fa-solid fa-wallet"></i> Métodos de Pago (Ventas)</h3>
+                                    <div class="chart-controls">
+                                        <button type="button" class="btn btn-sm btn-payment-view active" data-view="list" title="Vista de Barras">
+                                            <i class="fa-solid fa-list-ul"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-payment-view" data-view="pie" title="Vista de Pastel">
+                                            <i class="fa-solid fa-chart-pie"></i>
+                                        </button>
+                                    </div>
+                                </div>
                                 <div class="payment-methods-distribution" id="payment-methods-list">
                                 </div>
                                 <hr class="detail-separator">
@@ -1244,6 +2632,10 @@ const createWindow = () =>
                             <option value="En garantía">En garantía</option>
                             <option value="Cancelado">Cancelado</option>
                         </select>
+                        <select id="sort-order-filter" class="select-input">
+                            <option value="DESC">Más recientes primero</option>
+                            <option value="ASC">Más antiguos primero</option>
+                        </select>
                         <button id="btn-search" class="btn btn-primary"><i class="fa-solid fa-search"></i>
                             Buscar</button>
                     </div>
@@ -1302,6 +2694,480 @@ const createWindow = () =>
                         </table>
                     </div>
                 </div>
+                <div id="view-inventory" class="view">
+                    <div class="tabs-sublevel" style="margin-bottom: 20px;">
+                        <button class="tab-sub-btn active" id="tab-btn-catalog"><i class="fa-solid fa-boxes-stacked"></i> Catálogo</button>
+                        <button class="tab-sub-btn" id="tab-btn-mobile-server"><i class="fa-solid fa-server"></i> Servidor Móvil & Etiquetas</button>
+                    </div>
+                    <div id="inventory-catalog-section">
+                        <div class="sales-toolbar">
+                            <div class="search-bar-container sales-searchbar">
+                                <div class="sales-search-field">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="inventory-search-input"
+                                        placeholder="Buscar por código, nombre, descripción o ubicación..."
+                                        class="search-input">
+                                </div>
+                                <select id="inventory-category-filter" class="select-input">
+                                    <option value="">Todas las categorías</option>
+                                    <option value="Refacciones">Refacciones</option>
+                                    <option value="Accesorios">Accesorios</option>
+                                    <option value="Herramientas">Herramientas</option>
+                                    <option value="Servicios">Servicios</option>
+                                    <option value="Otros">Otros</option>
+                                </select>
+                                <select id="inventory-stock-filter" class="select-input">
+                                    <option value="">Todos los niveles</option>
+                                    <option value="low">Stock Bajo</option>
+                                    <option value="out">Sin Existencias (Agotados)</option>
+                                    <option value="alert">Alertas (Bajo o Agotado)</option>
+                                </select>
+                                <button id="btn-inventory-search" class="btn btn-secondary"><i class="fa-solid fa-search"></i>
+                                    Buscar</button>
+                            </div>
+                            <button id="btn-new-product" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Nuevo
+                                producto</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Nombre</th>
+                                        <th>Categoría</th>
+                                        <th>Ubicación</th>
+                                        <th>Existencia</th>
+                                        <th>Costo</th>
+                                        <th>P. Venta</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventory-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="inventory-server-section" style="display: none;">
+                        <div class="detail-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                            <div class="detail-card">
+                                <h3>Código QR para Gaveta (Ejemplo por Defecto)</h3>
+                                <p class="date-meta" style="margin-bottom: 12px;">Imprime o guarda este código para identificar la gaveta o producto físico.</p>
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 15px 0;">
+                                    <div id="product-qr-container-default" style="background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); width: 170px; height: 170px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
+                                        <img id="product-qr-image-default" style="max-width: 100%; max-height: 100%; display: block;" alt="QR del producto" src="data:image/png;base64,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">
+                                    </div>
+                                    <button type="button" class="btn btn-secondary" id="btn-print-default-qr"><i class="fa-solid fa-print"></i> Imprimir QR por Defecto</button>
+                                </div>
+                            </div>
+                            <div class="detail-card" id="card-inventory-server-status">
+                                <h3>Servidor de Inventario Móvil</h3>
+                                <p class="date-meta" style="margin-bottom: 12px;">Activa una web local temporal para buscar piezas e identificar gavetas escaneando sus códigos QR desde tu celular.</p>
+                                <div style="display: flex; flex-direction: column; gap: 16px; margin: 15px 0;">
+                                    <div class="payment-form" style="display: flex; flex-direction: column; gap: 12px;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                            <span class="detail-summary-label">Estado del Servidor</span>
+                                            <strong id="inventory-server-status-text" class="badge status-cancelado">Inactivo</strong>
+                                        </div>
+                                        <div id="inventory-server-url-block" style="display: none; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                            <span class="detail-summary-label">Enlace Móvil</span>
+                                            <strong style="color: var(--primary-light); font-size: 0.95rem;" id="inventory-server-url">http://--:--</strong>
+                                        </div>
+                                    </div>
+                                    <div id="inventory-server-qr-wrapper" style="display: none; flex-direction: column; align-items: center; gap: 8px;">
+                                        <span class="detail-summary-label">Escanea con tu celular para abrir</span>
+                                        <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center;">
+                                            <img id="inventory-server-qr-image" style="max-width: 100%; max-height: 100%;" alt="QR del Servidor">
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; gap: 10px;">
+                                        <button type="button" class="btn btn-success btn-block" id="btn-start-inventory-server" style="flex: 1;"><i class="fa-solid fa-play"></i> Iniciar Servidor</button>
+                                        <button type="button" class="btn btn-danger btn-block" id="btn-stop-inventory-server" style="flex: 1; display: none;"><i class="fa-solid fa-stop"></i> Detener Servidor</button>
+                                    </div>
+                                    <div id="inventory-server-warning" class="dev-warning" style="display: none; margin-top: 5px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="view-product-form" class="view">
+                    <form id="product-form" class="modern-form">
+                        <input type="hidden" id="form-product-id">
+                        <div class="form-grid">
+                            <div class="form-section">
+                                <h3><i class="fa-solid fa-box"></i> Datos Generales</h3>
+                                <div class="form-group">
+                                    <label>Nombre del Producto / Refacción</label>
+                                    <input type="text" id="f-product-name" required placeholder="Ej. Pantalla iPhone 11 OEM">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group half">
+                                        <label>Código / SKU</label>
+                                        <input type="text" id="f-product-code" placeholder="Opcional (se autogenera)">
+                                    </div>
+                                    <div class="form-group half">
+                                        <label>Categoría</label>
+                                        <select id="f-product-category">
+                                            <option value="Refacciones">Refacciones</option>
+                                            <option value="Accesorios">Accesorios</option>
+                                            <option value="Herramientas">Herramientas</option>
+                                            <option value="Servicios">Servicios</option>
+                                            <option value="Otros">Otros</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Ubicación física en Taller</label>
+                                    <input type="text" id="f-product-location" placeholder="Ej. Gaveta A-12, Estante 2">
+                                </div>
+                            </div>
+                            <div class="form-section">
+                                <h3><i class="fa-solid fa-calculator"></i> Existencias y Costos</h3>
+                                <div class="form-row">
+                                    <div class="form-group half">
+                                        <label id="lbl-product-stock">Existencia Inicial</label>
+                                        <input type="number" step="1" id="f-product-stock" value="0" min="0">
+                                    </div>
+                                    <div class="form-group half">
+                                        <label>Stock Mínimo (Alerta)</label>
+                                        <input type="number" step="1" id="f-product-min-stock" value="1" min="0">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group half">
+                                        <label>Precio Costo ($)</label>
+                                        <input type="number" step="1" id="f-product-cost-price" value="0" min="0">
+                                    </div>
+                                    <div class="form-group half">
+                                        <label>Precio Venta ($)</label>
+                                        <input type="number" step="1" id="f-product-sale-price" value="0" min="0">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-section full-width">
+                                <h3><i class="fa-solid fa-align-left"></i> Descripción / Detalles</h3>
+                                <div class="form-group">
+                                    <label>Descripción detallada</label>
+                                    <textarea id="f-product-description" rows="3" placeholder="Ej. Calidad original, compatible con modelos A2111, A2223..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" id="btn-cancel-product-form">Cancelar</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Guardar Producto</button>
+                        </div>
+                    </form>
+                </div>
+                <div id="view-product-detail" class="view">
+                    <div class="detail-header">
+                        <div>
+                            <h2 id="d-product-code">P-0000</h2>
+                            <span id="d-product-stock-badge" class="badge">---</span>
+                        </div>
+                        <div class="detail-actions">
+                            <button type="button" class="btn btn-secondary" id="btn-back-inventory"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+                            <button type="button" class="btn btn-success" id="btn-detail-add-sale"><i class="fa-solid fa-cart-plus"></i> Vender</button>
+                            <button type="button" class="btn btn-primary" id="btn-edit-product"><i class="fa-solid fa-pen"></i> Editar</button>
+                            <button type="button" class="btn btn-danger" id="btn-delete-product"><i class="fa-solid fa-trash"></i> Eliminar</button>
+                        </div>
+                    </div>
+                    <div class="detail-grid">
+                        <div class="detail-column detail-column-left">
+                            <div class="detail-card info-card">
+                                <h3>Información General</h3>
+                                <div class="detail-summary-grid">
+                                    <div class="detail-summary-item">
+                                        <span class="detail-summary-label">Nombre</span>
+                                        <strong id="d-product-name">--</strong>
+                                    </div>
+                                    <div class="detail-summary-item">
+                                        <span class="detail-summary-label">Categoría</span>
+                                        <strong id="d-product-category">--</strong>
+                                    </div>
+                                    <div class="detail-summary-item location-highlight">
+                                        <span class="detail-summary-label"><i class="fa-solid fa-map-pin"></i> Ubicación</span>
+                                        <strong id="d-product-location">--</strong>
+                                    </div>
+                                    <div class="detail-summary-item">
+                                        <span class="detail-summary-label">Descripción</span>
+                                        <strong id="d-product-description">--</strong>
+                                    </div>
+                                </div>
+                                <div class="detail-summary-meta">
+                                    <span class="detail-summary-label">Creado el</span>
+                                    <strong id="d-product-created-at">--</strong>
+                                </div>
+                            </div>
+                            <div class="detail-card">
+                                <div class="tabs-sublevel" style="margin-bottom: 15px;">
+                                    <button type="button" class="tab-sub-btn active" id="tab-detail-qr"><i class="fa-solid fa-qrcode"></i> Código QR</button>
+                                    <button type="button" class="tab-sub-btn" id="tab-detail-server"><i class="fa-solid fa-server"></i> Servidor Móvil</button>
+                                </div>
+                                <div id="detail-qr-tab-content">
+                                    <h3>Código QR para Gaveta</h3>
+                                    <p class="date-meta" style="margin-bottom: 12px;">Imprime o guarda este código para identificar la gaveta o producto físico.</p>
+                                    <div style="display: flex; align-items: center; gap: 20px;">
+                                        <div id="product-qr-container" style="background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); width: 170px; height: 170px; display: flex; align-items: center; justify-content: center;">
+                                            <img id="product-qr-image" style="max-width: 100%; max-height: 100%; display: none;" alt="QR del producto">
+                                            <div id="product-qr-placeholder" style="color: var(--text-muted); font-size: var(--font-size-xs);">Generando QR...</div>
+                                        </div>
+                                        <div>
+                                            <button type="button" class="btn btn-secondary" id="btn-print-product-qr"><i class="fa-solid fa-print"></i> Imprimir QR</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="detail-server-tab-content" style="display: none;">
+                                    <h3>Servidor de Almacén Móvil</h3>
+                                    <p class="date-meta" style="margin-bottom: 12px;">Activa una web local para buscar piezas e identificar gavetas escaneando sus códigos QR desde tu celular.</p>
+                                    <div style="display: flex; flex-direction: column; gap: 16px; margin: 15px 0;">
+                                        <div class="payment-form" style="display: flex; flex-direction: column; gap: 12px;">
+                                            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                                <span class="detail-summary-label">Estado del Servidor</span>
+                                                <strong id="detail-server-status-text" class="badge status-cancelado">Inactivo</strong>
+                                            </div>
+                                            <div id="detail-server-url-block" style="display: none; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                                <span class="detail-summary-label">Enlace Móvil</span>
+                                                <strong style="color: var(--primary-light); font-size: 0.95rem;" id="detail-server-url">http://--:--</strong>
+                                            </div>
+                                        </div>
+                                        <div id="detail-server-qr-wrapper" style="display: none; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; width: 100%;">
+                                            <span class="detail-summary-label" style="text-align: center; font-weight: 600; margin-bottom: 4px;">Escanea con tu celular para abrir en el móvil</span>
+                                            <div class="segmented-control" id="detail-server-segmented-control" style="display: flex; background: rgba(0, 0, 0, 0.15); padding: 4px; border-radius: 8px; border: 1px solid var(--border-color); width: 100%; margin-bottom: 8px;">
+                                                <button type="button" class="segment-btn active" id="btn-segment-main" style="flex: 1; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: var(--primary-color); color: white; outline: none; font-family: inherit;">Página Principal</button>
+                                                <button type="button" class="segment-btn" id="btn-segment-product" style="flex: 1; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: transparent; color: var(--text-muted); outline: none; font-family: inherit;">Este Producto</button>
+                                            </div>
+                                            <div style="display: flex; justify-content: center; width: 100%; min-height: 150px; align-items: center;">
+                                                <div id="detail-server-main-qr-container" style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                                    <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
+                                                        <img id="detail-server-qr-image" style="max-width: 100%; max-height: 100%;" alt="QR del Servidor Principal">
+                                                    </div>
+                                                </div>
+                                                <div id="detail-server-product-qr-container" style="display: none; flex-direction: column; align-items: center; gap: 8px;">
+                                                    <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
+                                                        <img id="detail-server-product-qr-image" style="max-width: 100%; max-height: 100%;" alt="QR de este producto">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style="display: flex; gap: 10px;">
+                                            <button type="button" class="btn btn-success btn-block" id="btn-detail-start-server" style="flex: 1;"><i class="fa-solid fa-play"></i> Iniciar Servidor</button>
+                                            <button type="button" class="btn btn-danger btn-block" id="btn-detail-stop-server" style="flex: 1; display: none;"><i class="fa-solid fa-stop"></i> Detener Servidor</button>
+                                        </div>
+                                        <div id="detail-server-warning" class="dev-warning" style="display: none; margin-top: 5px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-column detail-column-right">
+                            <div class="detail-card">
+                                <h3>Existencias y Precios</h3>
+                                <div class="sale-totals" style="margin-bottom: 0;">
+                                    <div><span>Existencia Actual</span><strong style="font-size: 1.5rem; color: var(--primary-color);" id="d-product-stock">0</strong></div>
+                                    <div><span>Stock Mínimo</span><strong id="d-product-min-stock">0</strong></div>
+                                    <div><span>Precio Costo</span><strong>$<span id="d-product-cost-price">0.00</span></strong></div>
+                                    <div><span>Precio Venta</span><strong>$<span id="d-product-sale-price">0.00</span></strong></div>
+                                    <div><span>Valor en Inventario</span><strong>$<span id="d-product-inventory-value">0.00</span></strong></div>
+                                    <div><span>Margen</span><strong><span id="d-product-profit-margin">0</span>%</strong></div>
+                                </div>
+                            </div>
+                            <div class="detail-card status-card">
+                                <div class="tabs-sublevel" style="margin-bottom: 12px; gap: 8px;">
+                                    <button type="button" class="tab-sub-btn active" id="tab-adj-direct" style="padding: 6px 12px; font-size: 0.8rem; flex: 1;"><i class="fa-solid fa-calculator"></i> Ajuste Directo</button>
+                                    <button type="button" class="tab-sub-btn" id="tab-adj-audit" style="padding: 6px 12px; font-size: 0.8rem; flex: 1;"><i class="fa-solid fa-clipboard-check"></i> Comparar con Físico</button>
+                                </div>
+                                <div id="adj-direct-content">
+                                    <h3>Ajustar existencias manualmente</h3>
+                                    <div class="payment-form" style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+                                        <div class="form-row">
+                                            <div class="form-group half">
+                                                <label>Cantidad</label>
+                                                <input type="number" step="1" id="adj-product-qty" class="date-input" placeholder="0" min="1">
+                                            </div>
+                                            <div class="form-group half">
+                                                <label>Tipo de Ajuste</label>
+                                                <select id="adj-product-type" class="select-input" style="min-height: 46px; background-position: right 14px center;">
+                                                    <option value="Entrada">Entrada (Sumar)</option>
+                                                    <option value="Salida">Salida (Restar)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Concepto / Motivo</label>
+                                            <input type="text" id="adj-product-concept" class="date-input" placeholder="Ej. Compra de mercancía, merma, etc.">
+                                        </div>
+                                        <button type="button" class="btn btn-success btn-block" id="btn-save-stock-adjustment"><i class="fa-solid fa-circle-check"></i> Aplicar Ajuste</button>
+                                    </div>
+                                </div>
+                                <div id="adj-audit-content" style="display: none;">
+                                    <h3>Comparar con Stock Físico</h3>
+                                    <p class="date-meta" style="margin-bottom: 12px;">Compara la cantidad digital con la encontrada físicamente en la gaveta.</p>
+                                    <div class="payment-form" style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+                                        <div class="sale-totals" style="margin-bottom: 0; background: rgba(0,0,0,0.05); padding: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                                            <span class="detail-summary-label" style="font-weight: 600;">Existencia en Sistema (Digital)</span>
+                                            <strong id="audit-digital-qty" style="color: var(--primary-color); font-size: 1.25rem;">0</strong>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group half">
+                                                <label>Cantidad en Físico</label>
+                                                <input type="number" step="1" id="audit-physical-qty" class="date-input" placeholder="Ej. 5" min="0">
+                                            </div>
+                                            <div class="form-group half">
+                                                <label>Diferencia Resultante</label>
+                                                <input type="text" id="audit-diff-qty" class="date-input" style="background: rgba(0,0,0,0.02); font-weight: 700; color: var(--text-muted);" readonly placeholder="--">
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Concepto / Comentario</label>
+                                            <input type="text" id="audit-product-concept" class="date-input" value="Ajuste por auditoría física de stock" placeholder="Motivo del descuadre">
+                                        </div>
+                                        <button type="button" class="btn btn-warning btn-block" id="btn-save-audit-adjustment"><i class="fa-solid fa-scale-balanced"></i> Ajustar e Igualar a Físico</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-card" style="grid-column: 1 / -1;">
+                            <h3>Historial de Movimientos</h3>
+                            <div class="table-container" style="max-height: 250px;">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Tipo</th>
+                                            <th>Cantidad</th>
+                                            <th>Concepto / Motivo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="product-movements-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="view-reports" class="view">
+                    <div class="detail-header">
+                        <div>
+                            <h2 class="sale-register-title"><i class="fa-solid fa-chart-line"></i> Reportes</h2>
+                            <span class="badge sale-register-badge"><i class="fa-solid fa-file-invoice-dollar"></i> Finanzas & Operaciones</span>
+                        </div>
+                        <div class="detail-actions">
+                            <button type="button" class="btn btn-pdf" id="btn-export-report-pdf"><i class="fa-solid fa-file-pdf"></i> Exportar PDF</button>
+                        </div>
+                    </div>
+                    <div class="detail-card" style="margin-bottom: 20px;">
+                        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; align-items: flex-end;">
+                            <div class="form-group">
+                                <label>Tipo de Reporte</label>
+                                <select id="report-type" class="date-input" style="width: 100%;">
+                                    <option value="consolidated">Consolidado (Ventas y Órdenes)</option>
+                                    <option value="sales">Solo Ventas</option>
+                                    <option value="orders">Solo Órdenes / Taller</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Fecha Inicio</label>
+                                <input type="date" id="report-start-date" class="date-input" style="width: 100%;">
+                            </div>
+                            <div class="form-group">
+                                <label>Fecha Fin</label>
+                                <input type="date" id="report-end-date" class="date-input" style="width: 100%;">
+                            </div>
+                            <div class="form-group" style="display: flex; gap: 8px;">
+                                <button type="button" class="btn btn-primary" id="btn-generate-report" style="flex: 1; height: 38px;"><i class="fa-solid fa-rotate"></i> Generar</button>
+                            </div>
+                        </div>
+                        <div class="report-date-shortcuts" style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px;">
+                            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut" data-range="today">Hoy</button>
+                            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut" data-range="week">Esta semana</button>
+                            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut" data-range="month">Este mes</button>
+                            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut" data-range="last30">Últimos 30 días</button>
+                        </div>
+                    </div>
+                    <div class="dashboard-kpis-grid" style="margin-bottom: 25px;">
+                        <div class="kpi-card" id="kpi-report-caja">
+                            <div class="kpi-icon" style="background: var(--success-soft); color: var(--success);"><i class="fa-solid fa-cash-register"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Ingreso de Caja</span>
+                                <h2 class="kpi-value" id="val-report-caja">$0.00</h2>
+                                <span class="kpi-subtext" id="sub-report-caja">Ventas + Abonos</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card" id="kpi-report-sales">
+                            <div class="kpi-icon" style="background: var(--primary-soft); color: var(--primary-color);"><i class="fa-solid fa-shopping-bag"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Ventas Completadas</span>
+                                <h2 class="kpi-value" id="val-report-sales">$0.00</h2>
+                                <span class="kpi-subtext" id="sub-report-sales">0 transacciones</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card" id="kpi-report-orders-pay">
+                            <div class="kpi-icon" style="background: var(--info-soft); color: var(--info);"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Abonos Recibidos</span>
+                                <h2 class="kpi-value" id="val-report-orders-pay">$0.00</h2>
+                                <span class="kpi-subtext" id="sub-report-orders-pay">0 cobros</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card" id="kpi-report-orders-qty">
+                            <div class="kpi-icon" style="background: var(--accent-soft); color: var(--accent-color);"><i class="fa-solid fa-wrench"></i></div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Órdenes Nuevas</span>
+                                <h2 class="kpi-value" id="val-report-orders-qty">0</h2>
+                                <span class="kpi-subtext" id="sub-report-orders-qty">Saldo pendiente: $0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="report-sales-section" class="detail-card" style="margin-bottom: 25px;" hidden>
+                        <h3 style="margin-bottom: 12px; font-size: var(--font-size-md); font-weight: 600; color: var(--text-color);"><i class="fa-solid fa-cart-shopping"></i> Listado de Ventas</h3>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Folio</th>
+                                        <th>Fecha</th>
+                                        <th>Cliente</th>
+                                        <th>Total</th>
+                                        <th>Método</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reports-sales-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="report-orders-section" class="detail-card" style="margin-bottom: 25px;" hidden>
+                        <h3 style="margin-bottom: 12px; font-size: var(--font-size-md); font-weight: 600; color: var(--text-color);"><i class="fa-solid fa-wrench"></i> Órdenes de Servicio Creadas</h3>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Folio</th>
+                                        <th>Cliente</th>
+                                        <th>Equipo</th>
+                                        <th>Estado</th>
+                                        <th>Costo Total</th>
+                                        <th>Saldo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reports-orders-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="report-payments-section" class="detail-card" style="margin-bottom: 25px;" hidden>
+                        <h3 style="margin-bottom: 12px; font-size: var(--font-size-md); font-weight: 600; color: var(--text-color);"><i class="fa-solid fa-receipt"></i> Abonos y Anticipos en Período</h3>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Folio Orden</th>
+                                        <th>Fecha Cobro</th>
+                                        <th>Cliente</th>
+                                        <th>Método</th>
+                                        <th>Monto</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reports-payments-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
                 <div id="view-settings" class="view">
                     <div class="detail-header">
                         <div>
@@ -1353,6 +3219,87 @@ const createWindow = () =>
                             <div class="settings-status" id="settings-business-status" aria-live="polite"></div>
                         </div>
                     </div>
+                    <div class="detail-card settings-card backup-card">
+                        <div class="settings-header">
+                            <div>
+                                <h3>Respaldo de datos</h3>
+                                <p>Genera copias completas de la base, evidencia y PDFs. Puedes usar una carpeta
+                                    interna o una ruta personalizada.</p>
+                            </div>
+                        </div>
+                        <div class="settings-section backup-section">
+                            <div class="form-group backup-destination-field">
+                                <label>Carpeta de destino</label>
+                                <div class="backup-path-row">
+                                    <input type="text" id="backup-destination" class="date-input" readonly>
+                                    <button type="button" class="btn btn-secondary" id="btn-choose-backup-folder">
+                                        <i class="fa-solid fa-folder-open"></i> Elegir carpeta
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="btn-reset-backup-folder">
+                                        <i class="fa-solid fa-rotate-left"></i> Usar predeterminada
+                                    </button>
+                                </div>
+                                <small class="detail-note-help" id="backup-default-path-note"></small>
+                            </div>
+                            <div class="backup-options-grid">
+                                <div class="form-group">
+                                    <label for="backup-max-backups">Máximo de backups a conservar</label>
+                                    <input type="number" id="backup-max-backups" class="date-input" min="1" step="1"
+                                        value="10">
+                                </div>
+                                <div class="form-group">
+                                    <label for="backup-last-auto-at">Último backup automático</label>
+                                    <input type="text" id="backup-last-auto-at" class="date-input" readonly>
+                                </div>
+                                <div class="form-group backup-toggle-field">
+                                    <label class="backup-toggle">
+                                        <input type="checkbox" id="backup-auto-enabled">
+                                        <span>Backup automático activado</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="sale-cancel-actions backup-actions">
+                                <button type="button" class="btn btn-primary" id="btn-backup-now"><i
+                                        class="fa-solid fa-floppy-disk"></i> Hacer backup ahora</button>
+                                <button type="button" class="btn btn-secondary" id="btn-refresh-backups"><i
+                                        class="fa-solid fa-rotate"></i> Actualizar lista</button>
+                            </div>
+                            <div class="settings-status" id="backup-status" aria-live="polite"></div>
+                        </div>
+                        <div class="table-container backup-table-container">
+                            <table class="data-table backup-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Carpeta</th>
+                                        <th>Tamaño</th>
+                                        <th>Tipo</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="backups-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="detail-card settings-card">
+                        <div class="settings-header">
+                            <div>
+                                <h3>Portabilidad de datos</h3>
+                                <p>Exporta toda la información (base de datos, imágenes de evidencia y comprobantes) en un archivo portable para moverlo a otra computadora, o importa un archivo previamente exportado.</p>
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <div class="sale-cancel-actions settings-actions">
+                                <button type="button" class="btn btn-primary" id="btn-export-data">
+                                    <i class="fa-solid fa-file-export"></i> Exportar datos (.zip)
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="btn-import-data">
+                                    <i class="fa-solid fa-file-import"></i> Importar datos (.zip)
+                                </button>
+                            </div>
+                            <div class="settings-status" id="portability-status" aria-live="polite"></div>
+                        </div>
+                    </div>
                     <div class="detail-card settings-card">
                         <div class="settings-header">
                             <div>
@@ -1401,18 +3348,19 @@ const createWindow = () =>
                         <div class="detail-card sale-entry-card">
                             <h3>Agregar concepto</h3>
                             <div class="sale-item-form">
-                                <div class="form-group sale-description-field">
+                                <div class="form-group sale-description-field" style="position: relative;">
                                     <label>Descripción del producto o servicio</label>
                                     <input type="text" id="sale-item-description"
-                                        placeholder="Ej. Cargador, mica, servicio express">
+                                        placeholder="Ej. Cargador, mica, servicio express" autocomplete="off">
+                                    <div id="sale-autocomplete-list" class="autocomplete-suggestions" hidden></div>
                                 </div>
                                 <div class="form-group">
                                     <label>Cantidad</label>
-                                    <input type="number" step="0.001" min="0.001" id="sale-item-quantity" value="1">
+                                    <input type="number" step="1" min="1" id="sale-item-quantity" class="date-input" value="1">
                                 </div>
                                 <div class="form-group">
                                     <label>Precio unitario</label>
-                                    <input type="number" step="0.01" min="0" id="sale-item-price" value="0">
+                                    <input type="number" step="1" min="0" id="sale-item-price" class="date-input" placeholder="0">
                                 </div>
                                 <button type="button" class="btn btn-primary" id="btn-add-sale-item"><i
                                         class="fa-solid fa-plus"></i> Agregar al carrito</button>
@@ -1448,11 +3396,11 @@ const createWindow = () =>
                                     </div>
                                     <div class="form-group" id="sale-cash-received-group">
                                         <label>Monto recibido</label>
-                                        <input type="number" step="0.01" min="0" id="sale-cash-received" value="0">
+                                        <input type="number" step="1" min="0" id="sale-cash-received" class="date-input" placeholder="0">
                                     </div>
                                     <div class="form-group">
                                         <label>Descuento</label>
-                                        <input type="number" step="0.01" min="0" id="sale-discount" value="0">
+                                        <input type="number" step="1" min="0" id="sale-discount" class="date-input" placeholder="0">
                                     </div>
                                 </div>
                             </div>
@@ -1515,7 +3463,19 @@ const createWindow = () =>
                                         <strong id="sale-detail-payment">--</strong>
                                     </div>
                                 </div>
-                                <p class="date-meta"><strong>Nota:</strong> <span id="sale-detail-note">--</span></p>
+                                <p class="date-meta" style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                    <strong>Nota:</strong> <span id="sale-detail-note">--</span>
+                                    <button type="button" class="btn btn-sm btn-link" id="btn-edit-sale-note" title="Editar nota" style="padding: 0; color: var(--primary-color); background: none; border: none; cursor: pointer; display: inline-flex; align-items: center;">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                </p>
+                                <div id="sale-detail-note-edit-box" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;" hidden>
+                                    <textarea id="sale-detail-note-input" rows="2" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-color); font-family: inherit; font-size: var(--font-size-sm); resize: vertical; outline: none;"></textarea>
+                                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                                        <button type="button" class="btn btn-sm btn-secondary" id="btn-cancel-sale-note-edit" style="padding: 4px 10px; font-size: var(--font-size-xs);">Cancelar</button>
+                                        <button type="button" class="btn btn-sm btn-primary" id="btn-save-sale-note" style="padding: 4px 10px; font-size: var(--font-size-xs);">Guardar</button>
+                                    </div>
+                                </div>
                                 <p class="date-meta" id="sale-cancel-reason-line" hidden><strong>Motivo de
                                         cancelación:</strong> <span id="sale-detail-cancel-reason">--</span></p>
                             </div>
@@ -1620,11 +3580,11 @@ const createWindow = () =>
                                 <div class="form-row">
                                     <div class="form-group third">
                                         <label>Costo Total ($)</label>
-                                        <input type="number" step="0.01" id="f-total_cost" value="0">
+                                        <input type="number" step="1" id="f-total_cost" value="0">
                                     </div>
                                     <div class="form-group third">
                                         <label>Anticipo ($)</label>
-                                        <input type="number" step="0.01" id="f-advance_payment" value="0">
+                                        <input type="number" step="1" id="f-advance_payment" value="0">
                                     </div>
                                     <div class="form-group third">
                                         <label>Días de Garantía</label>
@@ -1924,6 +3884,37 @@ const createWindow = () =>
             </div>
         </div>
     </div>
+    <div class="sale-cancel-modal" id="backup-restore-modal" hidden>
+        <div class="sale-cancel-backdrop" data-close-backup-restore-modal></div>
+        <div class="sale-cancel-dialog" role="dialog" aria-modal="true" aria-labelledby="backup-restore-title">
+            <div class="sale-cancel-header">
+                <div>
+                    <p class="sale-cancel-eyebrow">Restaurar respaldo</p>
+                    <h3 id="backup-restore-title">Confirmar restauración</h3>
+                    <p class="sale-cancel-help">La restauración sobrescribirá los datos actuales. Se hará una copia
+                        de seguridad previa antes de continuar.</p>
+                </div>
+                <button type="button" class="btn btn-icon btn-secondary sale-cancel-close"
+                    id="btn-dismiss-restore-backup" aria-label="Cerrar restauración">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="sale-cancel-body">
+                <p class="backup-restore-warning">
+                    Vas a restaurar: <strong id="backup-restore-name">---</strong>
+                </p>
+                <p class="backup-restore-details" id="backup-restore-details">
+                    La app se recargará automáticamente al terminar.
+                </p>
+            </div>
+            <div class="sale-cancel-actions">
+                <button type="button" class="btn btn-danger" id="btn-confirm-restore-backup"><i
+                        class="fa-solid fa-rotate-left"></i> Restaurar</button>
+                <button type="button" class="btn btn-secondary" id="btn-dismiss-restore-backup-bottom"><i
+                        class="fa-solid fa-xmark"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
     <div class="sale-cancel-modal" id="sale-cancel-modal" hidden>
         <div class="sale-cancel-backdrop" data-close-sale-cancel-modal></div>
         <div class="sale-cancel-dialog" role="dialog" aria-modal="true" aria-labelledby="sale-cancel-title">
@@ -1953,246 +3944,13 @@ const createWindow = () =>
             </div>
         </div>
     </div>
-    <script src="js/app.js"></script>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>
-```
-
-## File: src/renderer/js/app.js
-```javascript
-init()
-⋮----
-bindEvents()
-⋮----
-setupDevPanel()
-⋮----
-updateClock()
-⋮----
-setupSidebarCollapse()
-⋮----
-setSidebarCollapsed(collapsed, persist = true)
-⋮----
-toggleSidebarCollapse()
-⋮----
-showView(viewId)
-⋮----
-clearEvidencePolling()
-⋮----
-startEvidencePolling()
-⋮----
-getBadgeClass(status)
-⋮----
-getEvidenceStatusClass(status)
-⋮----
-getEvidencePhotoLabel(photo)
-⋮----
-getWarrantyBadgeClass(status)
-⋮----
-normalizeThemeMode(mode)
-⋮----
-getStoredThemeMode()
-⋮----
-getEffectiveThemeMode(mode)
-⋮----
-setupSystemThemeListener()
-⋮----
-const handleChange = () =>
-⋮----
-applyThemeMode(mode, options =
-⋮----
-async loadAppSettings()
-⋮----
-applyBusinessName(name)
-⋮----
-async loadSettings()
-⋮----
-renderSettingsBusinessStatus(message, variant = 'default')
-⋮----
-renderSettingsThemeStatus(message, variant = 'default')
-⋮----
-async saveBusinessName()
-⋮----
-async saveThemeMode()
-⋮----
-updateSettingsClearButtonState()
-⋮----
-renderSettingsStatus(message, variant = 'default')
-⋮----
-async clearSalesAndOrdersData()
-⋮----
-toDatetimeLocalValue(value)
-⋮----
-const pad = (number)
-⋮----
-fromDatetimeLocalValue(value)
-⋮----
-formatDateTimeShort(value)
-⋮----
-formatMoney(value)
-⋮----
-getDashboardDate(order)
-⋮----
-getSaleSubtotal()
-⋮----
-getSaleDiscount()
-⋮----
-getSaleTotal()
-⋮----
-resetSaleForm()
-⋮----
-updateSalePaymentFields()
-⋮----
-addSaleCartItem()
-⋮----
-removeSaleCartItem(index)
-⋮----
-renderSaleCart()
-⋮----
-async loadSales()
-⋮----
-async completeSale()
-⋮----
-async loadSaleDetail(id)
-⋮----
-renderSaleDetail()
-⋮----
-async generateSaleTicket()
-⋮----
-async openSaleWhatsApp()
-⋮----
-async cancelCurrentSale()
-⋮----
-isSaleCancelModalOpen()
-⋮----
-showSaleCancelPanel()
-⋮----
-hideSaleCancelPanel()
-⋮----
-async confirmCancelCurrentSale()
-⋮----
-renderOrderLifecycleActions(order)
-⋮----
-setEvidenceBadge(el, status)
-⋮----
-scheduleOrderSearch(delay = 250)
-⋮----
-scheduleSalesSearch(delay = 250)
-⋮----
-async loadOrders()
-⋮----
-async saveOrder()
-⋮----
-async loadOrderDetail(id)
-⋮----
-editOrder(order)
-⋮----
-async saveOrderDates()
-⋮----
-getCurrentBalance()
-⋮----
-renderPayments()
-⋮----
-renderPaymentRow(row, payment)
-⋮----
-renderPaymentEditor(row, payment)
-⋮----
-async savePaymentEdit(paymentId, row)
-⋮----
-async refreshCurrentOrderPayments()
-⋮----
-async addPayment()
-⋮----
-async payOffOrder()
-⋮----
-renderWarrantyRefreshState(order)
-⋮----
-setQrPlaceholder(message, visible)
-⋮----
-isEvidenceViewerOpen()
-⋮----
-openEvidenceViewer(index)
-⋮----
-closeEvidenceViewer()
-⋮----
-showPreviousEvidencePhoto()
-⋮----
-showNextEvidencePhoto()
-⋮----
-renderEvidenceViewer()
-⋮----
-async refreshWarranty()
-⋮----
-async archiveCurrentOrder()
-⋮----
-async trashCurrentOrder()
-⋮----
-async restoreCurrentOrder()
-⋮----
-async startEvidenceCapture()
-⋮----
-async closeEvidenceCapture()
-⋮----
-async openEvidenceFolder()
-⋮----
-async deleteEvidencePhoto(photoId)
-⋮----
-async refreshEvidenceInfo(keepQr = true)
-⋮----
-async copyCurrentCaptureUrl()
-⋮----
-async openCurrentCaptureUrl()
-⋮----
-renderEvidenceInfo(info)
-⋮----
-renderEvidenceFallback(message = 'Sin sesión activa')
-⋮----
-renderDevPanel(info)
-⋮----
-// ==========================================
-// METODOS DEL DASHBOARD (VISIÓN GENERAL)
-// ==========================================
-⋮----
-async loadDashboardStats()
-⋮----
-renderDashboardPayments()
-⋮----
-renderDashboardStatus()
-⋮----
-renderDashboardWarranties()
-⋮----
-renderDashboardReadyToDeliver()
-⋮----
-viewOrderDetailFromDashboard(orderId)
-⋮----
-renderDashboardTops(type = 'marcas')
-⋮----
-renderDashboardChart(days = 15)
-⋮----
-// Redondear máximos para escalas legibles
-⋮----
-// Generar SVG
-⋮----
-// Definir gradientes
-⋮----
-// 1. Dibujar líneas de cuadrícula horizontales (4 divisiones)
-⋮----
-// Etiquetas Y izquierda (Ingresos)
-⋮----
-// Etiquetas Y derecha (Trabajos)
-⋮----
-// Calcular puntos
-⋮----
-// 2. Dibujar área de Ingresos con gradiente
-⋮----
-showChartTooltip(idx, p)
-⋮----
-moveChartTooltip(idx)
-⋮----
-hideChartTooltip()
-```
+````
 
 ## File: src/renderer/css/styles.css
-```css
+````css
 :root {
 ⋮----
 * {
@@ -2209,6 +3967,10 @@ body {
 ⋮----
 .sidebar-brand {
 ⋮----
+.brand-icon-wrapper {
+⋮----
+.sidebar-brand:hover .brand-icon-wrapper {
+⋮----
 .sidebar-brand h2 {
 ⋮----
 .sidebar-toggle {
@@ -2217,17 +3979,61 @@ body {
 ⋮----
 .sidebar-nav {
 ⋮----
+.nav-item[data-view="settings"] {
+⋮----
 .nav-item {
+⋮----
+.nav-item i {
 ⋮----
 .nav-item span {
 ⋮----
+.nav-item::before {
+⋮----
 .nav-item:hover {
 ⋮----
+.nav-item:hover i {
+⋮----
+.nav-item:hover span {
+⋮----
 .nav-item.active {
+⋮----
+.nav-item.active::before {
+⋮----
+.nav-item.active i {
+⋮----
+.nav-item.active:hover {
+⋮----
+.nav-item.active:hover i {
+⋮----
+.nav-item.active:hover span {
+⋮----
+/* Dropdown sub-menu in sidebar */
+.nav-dropdown {
+⋮----
+.dropdown-arrow {
+⋮----
+.nav-dropdown.is-open .dropdown-arrow {
+⋮----
+.dropdown-submenu {
+⋮----
+.nav-dropdown.is-open .dropdown-submenu {
+⋮----
+/* Collapsed sidebar adjustments */
+.sidebar.is-collapsed .dropdown-arrow {
+⋮----
+.sidebar.is-collapsed .dropdown-submenu {
+⋮----
+.sidebar.is-collapsed .dropdown-submenu .nav-item {
+⋮----
+/* Responsive/mobile horizontal navbar support */
+⋮----
+#btn-toggle-otros {
 ⋮----
 .sidebar.is-collapsed {
 ⋮----
 .sidebar.is-collapsed .sidebar-header {
+⋮----
+.sidebar.is-collapsed .sidebar-brand {
 ⋮----
 .sidebar.is-collapsed .sidebar-brand h2 {
 ⋮----
@@ -2237,9 +4043,12 @@ body {
 ⋮----
 .sidebar.is-collapsed .nav-item span {
 ⋮----
+/* Main */
 .main-content {
 ⋮----
 .topbar {
+⋮----
+.topbar-left {
 ⋮----
 .topbar h1 {
 ⋮----
@@ -2249,6 +4058,7 @@ body {
 ⋮----
 .view.active {
 ⋮----
+/* Buttons */
 .btn {
 ⋮----
 .btn-primary { background-color: var(--primary-color); color: white; }
@@ -2270,6 +4080,7 @@ body {
 .btn-block { width: 100%; justify-content: center; }
 .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
 ⋮----
+/* Inputs & Forms */
 .search-bar-container {
 ⋮----
 .search-input, .select-input {
@@ -2287,6 +4098,8 @@ body {
 #view-dashboard .search-bar-container #lifecycle-filter {
 ⋮----
 #view-dashboard .search-bar-container #status-filter {
+⋮----
+#view-dashboard .search-bar-container #sort-order-filter {
 ⋮----
 .modern-form {
 ⋮----
@@ -2322,6 +4135,7 @@ body {
 ⋮----
 .form-actions {
 ⋮----
+/* Table */
 .table-container {
 ⋮----
 .data-table {
@@ -2342,6 +4156,7 @@ body {
 ⋮----
 .data-table .btn-sm.btn-secondary {
 ⋮----
+/* Badges */
 .badge {
 .badge.status-recibido { background: #eaf2ff; color: #175cd3; }
 .badge.status-en-revisión { background: #fff1c7; color: #8a5a00; }
@@ -2361,11 +4176,13 @@ body {
 .badge.evidence-status--vencida { background: #fef3c7; color: #92400e; }
 .badge.evidence-status--cerrada { background: #e2e8f0; color: #334155; }
 ⋮----
+/* Badge semánticos generales */
 .badge.badge-info    { background: #dbeafe; color: #1e40af; }
 .badge.badge-warning { background: #fef3c7; color: #92400e; }
 .badge.badge-error   { background: #fee2e2; color: #991b1b; }
 .badge.badge-success { background: #d1fae5; color: #065f46; }
 ⋮----
+/* Detail View */
 .detail-header {
 ⋮----
 .detail-actions {
@@ -2391,6 +4208,11 @@ body {
 .detail-summary-grid {
 ⋮----
 .detail-summary-item {
+⋮----
+.detail-summary-item.location-highlight {
+.location-highlight .detail-summary-label {
+.location-highlight i {
+.location-highlight strong {
 ⋮----
 .detail-summary-item strong {
 ⋮----
@@ -2570,6 +4392,36 @@ body {
 ⋮----
 .settings-status.is-error {
 ⋮----
+.backup-section {
+⋮----
+.backup-destination-field {
+⋮----
+.backup-path-row {
+⋮----
+.backup-options-grid {
+⋮----
+.backup-toggle-field {
+⋮----
+.backup-toggle {
+⋮----
+.backup-toggle input {
+⋮----
+.backup-actions {
+⋮----
+.backup-actions .btn {
+⋮----
+.backup-table-container {
+⋮----
+.backup-table .backup-row-actions,
+⋮----
+.backup-row-actions .btn {
+⋮----
+.backup-row-actions .btn i {
+⋮----
+.backup-restore-warning {
+⋮----
+.backup-restore-details {
+⋮----
 .sale-cancel-modal {
 ⋮----
 .sale-cancel-modal[hidden] {
@@ -2688,6 +4540,7 @@ body {
 ⋮----
 .evidence-missing-list li.is-missing {
 ⋮----
+/* Evidence Gallery */
 .evidence-gallery {
 ⋮----
 .evidence-item {
@@ -2772,15 +4625,57 @@ body {
 ⋮----
 .search-bar-container .btn {
 ⋮----
+scrollbar-width: none; /* Firefox */
+⋮----
+.sidebar-nav::-webkit-scrollbar {
+⋮----
+display: none; /* WebKit */
+⋮----
 .sidebar.is-collapsed .sidebar-brand h2,
+⋮----
+.dashboard-kpis-grid {
+⋮----
+.kpi-card {
+⋮----
+.kpi-icon {
+⋮----
+.kpi-value {
+⋮----
+.kpi-label {
+⋮----
+.kpi-subtext {
+⋮----
+.dashboard-row {
+⋮----
+.chart-wrapper,
+⋮----
+.pie-chart-svg-wrapper {
+⋮----
+.pie-segment {
+⋮----
+.pie-segment:hover,
+⋮----
+.pie-chart-legend {
+⋮----
+.pie-legend-item {
+⋮----
+.pie-legend-value {
+⋮----
+.data-table th,
+⋮----
+.dashboard-table th {
+⋮----
+.dashboard-table td {
 ⋮----
 .evidence-toolbar .btn {
 ⋮----
 .sales-toolbar .btn,
 ⋮----
-.search-input,
+.backup-path-row,
 ⋮----
-#view-dashboard .search-bar-container #search-input,
+.backup-row-actions {
+⋮----
+.search-input,
 ⋮----
 .payment-form,
 ⋮----
@@ -2792,13 +4687,35 @@ body {
 ⋮----
 .evidence-gallery,
 ⋮----
-.dashboard-kpis-grid {
+.form-grid,
 ⋮----
-.kpi-card {
+#kpi-caja { --kpi-color: var(--primary-color); }
+#kpi-saldo { --kpi-color: var(--warning); }
+#kpi-trabajos { --kpi-color: var(--info); }
+#kpi-garantias { --kpi-color: var(--success); }
+⋮----
+.kpi-card::before {
+⋮----
+.kpi-card:hover::before {
+⋮----
+/* Radial background glow on hover */
+#kpi-caja { background-image: radial-gradient(circle at 100% 0%, rgba(15, 91, 220, 0.03), transparent 65%), linear-gradient(180deg, #ffffff 0%, #fbfdff 100%); }
+#kpi-saldo { background-image: radial-gradient(circle at 100% 0%, rgba(245, 158, 11, 0.03), transparent 65%), linear-gradient(180deg, #ffffff 0%, #fbfdff 100%); }
+#kpi-trabajos { background-image: radial-gradient(circle at 100% 0%, rgba(59, 130, 246, 0.03), transparent 65%), linear-gradient(180deg, #ffffff 0%, #fbfdff 100%); }
+#kpi-garantias { background-image: radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.03), transparent 65%), linear-gradient(180deg, #ffffff 0%, #fbfdff 100%); }
 ⋮----
 .kpi-card:hover {
 ⋮----
-.kpi-icon {
+#kpi-caja:hover { box-shadow: 0 12px 30px rgba(15, 91, 220, 0.1), var(--shadow-sm); }
+#kpi-saldo:hover { box-shadow: 0 12px 30px rgba(245, 158, 11, 0.1), var(--shadow-sm); }
+#kpi-trabajos:hover { box-shadow: 0 12px 30px rgba(59, 130, 246, 0.1), var(--shadow-sm); }
+#kpi-garantias:hover { box-shadow: 0 12px 30px rgba(16, 185, 129, 0.1), var(--shadow-sm); }
+⋮----
+.kpi-icon i {
+⋮----
+.kpi-card:hover .kpi-icon {
+⋮----
+.kpi-card:hover .kpi-icon i {
 ⋮----
 #kpi-caja .kpi-icon {
 ⋮----
@@ -2810,17 +4727,9 @@ body {
 ⋮----
 .kpi-info {
 ⋮----
-.kpi-label {
-⋮----
-.kpi-value {
-⋮----
 .kpi-value.text-primary { color: var(--primary-color); }
 .kpi-value.text-warning { color: var(--warning); }
 .kpi-value.text-success { color: var(--success); }
-⋮----
-.kpi-subtext {
-⋮----
-.dashboard-row {
 ⋮----
 .dashboard-col {
 ⋮----
@@ -2830,6 +4739,7 @@ body {
 ⋮----
 .dashboard-col.col-12 {
 ⋮----
+/* Gráfico Histórico */
 .chart-card {
 ⋮----
 .chart-header {
@@ -2838,11 +4748,13 @@ body {
 ⋮----
 .chart-header-title p {
 ⋮----
+.chart-controls-group {
+⋮----
 .chart-controls {
 ⋮----
-.btn-chart-toggle {
+.btn-chart-toggle, .btn-chart-type, .btn-payment-view {
 ⋮----
-.btn-chart-toggle.active {
+.btn-chart-toggle.active, .btn-chart-type.active, .btn-payment-view.active {
 ⋮----
 .chart-legend {
 ⋮----
@@ -2862,6 +4774,7 @@ body {
 ⋮----
 .chart-loading {
 ⋮----
+/* Distribución y Listas */
 .distribution-card {
 ⋮----
 .distribution-card h3 {
@@ -2878,12 +4791,14 @@ body {
 ⋮----
 .distribution-bar-fill {
 ⋮----
+/* Colores de distribución */
 .bar-income { background-color: var(--primary-color); }
 .bar-pending { background-color: var(--warning); }
 .bar-active { background-color: var(--info); }
 .bar-success { background-color: var(--success); }
 .bar-accent { background-color: #8b5cf6; }
 ⋮----
+/* Tabla del Dashboard */
 .table-card {
 ⋮----
 .card-header-with-action {
@@ -2894,12 +4809,11 @@ body {
 ⋮----
 .dashboard-table {
 ⋮----
-.dashboard-table th {
-⋮----
 .dashboard-table tbody td {
 ⋮----
 .btn-table-action {
 ⋮----
+/* Tops */
 .tops-card {
 ⋮----
 .tops-card h3 {
@@ -2936,6 +4850,7 @@ body {
 ⋮----
 .dashboard-empty-msg i {
 ⋮----
+/* Gráficos SVG */
 .chart-svg {
 ⋮----
 .chart-axis-line {
@@ -2971,4 +4886,113 @@ body {
 .chart-tooltip-title {
 ⋮----
 .chart-tooltip-value {
-```
+⋮----
+/* Payment distribution views */
+.distribution-header {
+⋮----
+.distribution-header h3 {
+⋮----
+.pie-chart-container {
+⋮----
+.pie-segment:hover, .pie-segment.is-highlighted {
+⋮----
+.pie-legend-color {
+⋮----
+.pie-legend-info {
+⋮----
+.pie-legend-name {
+⋮----
+/* Top Brand/Model/Type Icons */
+.top-item-icon-wrapper {
+⋮----
+.top-item-icon-wrapper i {
+⋮----
+/* Specific Brands */
+.top-item-icon-wrapper.brand-apple {
+.top-item-icon-wrapper.brand-samsung {
+.top-item-icon-wrapper.brand-xiaomi {
+.top-item-icon-wrapper.brand-huawei {
+.top-item-icon-wrapper.brand-motorola {
+.top-item-icon-wrapper.brand-oppo {
+.top-item-icon-wrapper.brand-lg {
+.top-item-icon-wrapper.brand-sony {
+⋮----
+/* Category Icons */
+.top-item-icon-wrapper.type-icon {
+⋮----
+.top-item-icon-wrapper svg {
+⋮----
+/* Dashboard warranties table enhancements */
+.folio-badge {
+⋮----
+.customer-cell-name {
+⋮----
+.device-cell {
+⋮----
+.device-name {
+⋮----
+.btn-table-action:hover {
+⋮----
+#clock {
+⋮----
+#clock i {
+⋮----
+.clock-date {
+⋮----
+.clock-divider {
+⋮----
+.clock-time {
+⋮----
+#view-dashboard .search-bar-container #search-input,
+⋮----
+.autocomplete-suggestions {
+⋮----
+.autocomplete-suggestion-item {
+⋮----
+.autocomplete-suggestion-item:hover {
+⋮----
+.autocomplete-suggestion-item:last-child {
+⋮----
+.suggestion-main {
+⋮----
+.suggestion-code {
+⋮----
+.suggestion-name {
+⋮----
+.suggestion-details {
+⋮----
+.suggestion-stock {
+⋮----
+.suggestion-stock.stock-ok {
+⋮----
+.suggestion-stock.stock-low {
+⋮----
+.suggestion-stock.stock-out {
+⋮----
+.suggestion-price {
+````
+
+## File: src/renderer/js/app.js
+````javascript
+init()
+⋮----
+bindEvents()
+⋮----
+setupDevPanel()
+⋮----
+updateClock()
+⋮----
+setupSidebarCollapse()
+⋮----
+setSidebarCollapsed(collapsed, persist = true)
+⋮----
+toggleSidebarCollapse()
+⋮----
+getBusinessInitials(name)
+⋮----
+showView(viewId)
+⋮----
+getBadgeClass(status)
+⋮----
+getWarrantyBadgeClass(status)
+````

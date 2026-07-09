@@ -134,27 +134,35 @@
                                     </div>
                                     <div class="chart-controls-group">
                                         <div class="chart-controls">
-                                            <button type="button" class="btn btn-sm btn-chart-type active" data-type="line" title="Gráfico de Líneas">
+                                            <button type="button" class="btn btn-sm btn-chart-type active"
+                                                data-type="line" title="Gráfico de Líneas">
                                                 <i class="fa-solid fa-chart-line"></i>
                                             </button>
-                                            <button type="button" class="btn btn-sm btn-chart-type" data-type="bar" title="Gráfico de Barras">
+                                            <button type="button" class="btn btn-sm btn-chart-type" data-type="bar"
+                                                title="Gráfico de Barras">
                                                 <i class="fa-solid fa-chart-bar"></i>
                                             </button>
                                         </div>
                                         <div class="chart-controls">
-                                            <button type="button" class="btn btn-sm btn-chart-toggle active" data-days="15">15 días</button>
-                                            <button type="button" class="btn btn-sm btn-chart-toggle" data-days="30">30 días</button>
+                                            <button type="button" class="btn btn-sm btn-chart-toggle active"
+                                                data-days="15">15 días</button>
+                                            <button type="button" class="btn btn-sm btn-chart-toggle" data-days="30">30
+                                                días</button>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="chart-legend">
-                                    <span class="legend-item"><span class="legend-color color-income"></span> Ingresos ($)</span>
-                                    <span class="legend-item"><span class="legend-color color-jobs-created"></span> Equipos Ingresados</span>
-                                    <span class="legend-item"><span class="legend-color color-jobs-delivered"></span> Equipos Entregados</span>
+                                    <span class="legend-item"><span class="legend-color color-income"></span> Ingresos
+                                        ($)</span>
+                                    <span class="legend-item"><span class="legend-color color-jobs-created"></span>
+                                        Equipos Ingresados</span>
+                                    <span class="legend-item"><span class="legend-color color-jobs-delivered"></span>
+                                        Equipos Entregados</span>
                                 </div>
                                 <div class="chart-wrapper">
                                     <div id="overview-chart-container" class="overview-chart-container">
-                                        <div class="chart-loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Cargando gráfico...</div>
+                                        <div class="chart-loading"><i class="fa-solid fa-circle-notch fa-spin"></i>
+                                            Cargando gráfico...</div>
                                     </div>
                                 </div>
                             </div>
@@ -166,10 +174,12 @@
                                 <div class="distribution-header">
                                     <h3><i class="fa-solid fa-wallet"></i> Métodos de Pago (Ventas)</h3>
                                     <div class="chart-controls">
-                                        <button type="button" class="btn btn-sm btn-payment-view active" data-view="list" title="Vista de Barras">
+                                        <button type="button" class="btn btn-sm btn-payment-view active"
+                                            data-view="list" title="Vista de Barras">
                                             <i class="fa-solid fa-list-ul"></i>
                                         </button>
-                                        <button type="button" class="btn btn-sm btn-payment-view" data-view="pie" title="Vista de Pastel">
+                                        <button type="button" class="btn btn-sm btn-payment-view" data-view="pie"
+                                            title="Vista de Pastel">
                                             <i class="fa-solid fa-chart-pie"></i>
                                         </button>
                                     </div>
@@ -353,8 +363,10 @@
                 <!-- VISTA: Inventario -->
                 <div id="view-inventory" class="view">
                     <div class="tabs-sublevel" style="margin-bottom: 20px;">
-                        <button class="tab-sub-btn active" id="tab-btn-catalog"><i class="fa-solid fa-boxes-stacked"></i> Catálogo</button>
-                        <button class="tab-sub-btn" id="tab-btn-mobile-server"><i class="fa-solid fa-server"></i> Servidor Móvil & Etiquetas</button>
+                        <button class="tab-sub-btn active" id="tab-btn-catalog"><i
+                                class="fa-solid fa-boxes-stacked"></i> Catálogo</button>
+                        <button class="tab-sub-btn" id="tab-btn-mobile-server"><i class="fa-solid fa-server"></i>
+                            Servidor</button>
                     </div>
 
                     <!-- Sección: Catálogo de Inventario -->
@@ -381,7 +393,8 @@
                                     <option value="out">Sin Existencias (Agotados)</option>
                                     <option value="alert">Alertas (Bajo o Agotado)</option>
                                 </select>
-                                <button id="btn-inventory-search" class="btn btn-secondary"><i class="fa-solid fa-search"></i>
+                                <button id="btn-inventory-search" class="btn btn-secondary"><i
+                                        class="fa-solid fa-search"></i>
                                     Buscar</button>
                             </div>
                             <button id="btn-new-product" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Nuevo
@@ -409,51 +422,53 @@
 
                     <!-- Sección: Servidor Móvil de Inventario & Etiquetas -->
                     <div id="inventory-server-section" style="display: none;">
-                        <div class="detail-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
-                            
-                            <!-- Tarjeta: QR de Gaveta por Defecto -->
-                            <div class="detail-card">
-                                <h3>Código QR para Gaveta (Ejemplo por Defecto)</h3>
-                                <p class="date-meta" style="margin-bottom: 12px;">Imprime o guarda este código para identificar la gaveta o producto físico.</p>
-                                <div style="display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 15px 0;">
-                                    <div id="product-qr-container-default" style="background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); width: 170px; height: 170px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
-                                        <img id="product-qr-image-default" style="max-width: 100%; max-height: 100%; display: block;" alt="QR del producto" src="data:image/png;base64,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">
-                                    </div>
-                                    <button type="button" class="btn btn-secondary" id="btn-print-default-qr"><i class="fa-solid fa-print"></i> Imprimir QR por Defecto</button>
-                                </div>
-                            </div>
+                        <div class="detail-grid"
+                            style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
 
                             <!-- Tarjeta: Servidor de Inventario Móvil -->
                             <div class="detail-card" id="card-inventory-server-status">
                                 <h3>Servidor de Inventario Móvil</h3>
-                                <p class="date-meta" style="margin-bottom: 12px;">Activa una web local temporal para buscar piezas e identificar gavetas escaneando sus códigos QR desde tu celular.</p>
-                                
+                                <p class="date-meta" style="margin-bottom: 12px;">Activa una web local temporal para
+                                    buscar piezas e identificar gavetas escaneando sus códigos QR desde tu celular.</p>
+
                                 <div style="display: flex; flex-direction: column; gap: 16px; margin: 15px 0;">
                                     <div class="payment-form" style="display: flex; flex-direction: column; gap: 12px;">
-                                        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                        <div
+                                            style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
                                             <span class="detail-summary-label">Estado del Servidor</span>
-                                            <strong id="inventory-server-status-text" class="badge status-cancelado">Inactivo</strong>
+                                            <strong id="inventory-server-status-text"
+                                                class="badge status-cancelado">Inactivo</strong>
                                         </div>
-                                        <div id="inventory-server-url-block" style="display: none; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                        <div id="inventory-server-url-block"
+                                            style="display: none; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
                                             <span class="detail-summary-label">Enlace Móvil</span>
-                                            <strong style="color: var(--primary-light); font-size: 0.95rem;" id="inventory-server-url">http://--:--</strong>
+                                            <strong style="color: var(--primary-light); font-size: 0.95rem;"
+                                                id="inventory-server-url">http://--:--</strong>
                                         </div>
                                     </div>
 
                                     <!-- QR del servidor para escaneo rápido con el celular -->
-                                    <div id="inventory-server-qr-wrapper" style="display: none; flex-direction: column; align-items: center; gap: 8px;">
+                                    <div id="inventory-server-qr-wrapper"
+                                        style="display: none; flex-direction: column; align-items: center; gap: 8px;">
                                         <span class="detail-summary-label">Escanea con tu celular para abrir</span>
-                                        <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center;">
-                                            <img id="inventory-server-qr-image" style="max-width: 100%; max-height: 100%;" alt="QR del Servidor">
+                                        <div
+                                            style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center;">
+                                            <img id="inventory-server-qr-image"
+                                                style="max-width: 100%; max-height: 100%;" alt="QR del Servidor">
                                         </div>
                                     </div>
 
                                     <div style="display: flex; gap: 10px;">
-                                        <button type="button" class="btn btn-success btn-block" id="btn-start-inventory-server" style="flex: 1;"><i class="fa-solid fa-play"></i> Iniciar Servidor</button>
-                                        <button type="button" class="btn btn-danger btn-block" id="btn-stop-inventory-server" style="flex: 1; display: none;"><i class="fa-solid fa-stop"></i> Detener Servidor</button>
+                                        <button type="button" class="btn btn-success btn-block"
+                                            id="btn-start-inventory-server" style="flex: 1;"><i
+                                                class="fa-solid fa-play"></i> Iniciar Servidor</button>
+                                        <button type="button" class="btn btn-danger btn-block"
+                                            id="btn-stop-inventory-server" style="flex: 1; display: none;"><i
+                                                class="fa-solid fa-stop"></i> Detener Servidor</button>
                                     </div>
-                                    
-                                    <div id="inventory-server-warning" class="dev-warning" style="display: none; margin-top: 5px;"></div>
+
+                                    <div id="inventory-server-warning" class="dev-warning"
+                                        style="display: none; margin-top: 5px;"></div>
                                 </div>
                             </div>
                         </div>
@@ -471,7 +486,8 @@
                                 <h3><i class="fa-solid fa-box"></i> Datos Generales</h3>
                                 <div class="form-group">
                                     <label>Nombre del Producto / Refacción</label>
-                                    <input type="text" id="f-product-name" required placeholder="Ej. Pantalla iPhone 11 OEM">
+                                    <input type="text" id="f-product-name" required
+                                        placeholder="Ej. Pantalla iPhone 11 OEM">
                                 </div>
                                 <div class="form-row">
                                     <div class="form-group half">
@@ -525,14 +541,17 @@
                                 <h3><i class="fa-solid fa-align-left"></i> Descripción / Detalles</h3>
                                 <div class="form-group">
                                     <label>Descripción detallada</label>
-                                    <textarea id="f-product-description" rows="3" placeholder="Ej. Calidad original, compatible con modelos A2111, A2223..."></textarea>
+                                    <textarea id="f-product-description" rows="3"
+                                        placeholder="Ej. Calidad original, compatible con modelos A2111, A2223..."></textarea>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form-actions">
-                            <button type="button" class="btn btn-secondary" id="btn-cancel-product-form">Cancelar</button>
-                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Guardar Producto</button>
+                            <button type="button" class="btn btn-secondary"
+                                id="btn-cancel-product-form">Cancelar</button>
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Guardar
+                                Producto</button>
                         </div>
                     </form>
                 </div>
@@ -545,10 +564,14 @@
                             <span id="d-product-stock-badge" class="badge">---</span>
                         </div>
                         <div class="detail-actions">
-                            <button type="button" class="btn btn-secondary" id="btn-back-inventory"><i class="fa-solid fa-arrow-left"></i> Volver</button>
-                            <button type="button" class="btn btn-success" id="btn-detail-add-sale"><i class="fa-solid fa-cart-plus"></i> Vender</button>
-                            <button type="button" class="btn btn-primary" id="btn-edit-product"><i class="fa-solid fa-pen"></i> Editar</button>
-                            <button type="button" class="btn btn-danger" id="btn-delete-product"><i class="fa-solid fa-trash"></i> Eliminar</button>
+                            <button type="button" class="btn btn-secondary" id="btn-back-inventory"><i
+                                    class="fa-solid fa-arrow-left"></i> Volver</button>
+                            <button type="button" class="btn btn-success" id="btn-detail-add-sale"><i
+                                    class="fa-solid fa-cart-plus"></i> Vender</button>
+                            <button type="button" class="btn btn-primary" id="btn-edit-product"><i
+                                    class="fa-solid fa-pen"></i> Editar</button>
+                            <button type="button" class="btn btn-danger" id="btn-delete-product"><i
+                                    class="fa-solid fa-trash"></i> Eliminar</button>
                         </div>
                     </div>
 
@@ -558,25 +581,29 @@
                             <div class="detail-card info-card">
                                 <h3>Información General</h3>
                                 <div class="detail-summary-grid">
-                                    <div class="detail-summary-item">
-                                        <span class="detail-summary-label">Nombre</span>
+                                    <div class="detail-summary-item location-highlight">
+                                        <span class="detail-summary-label"><i class="fa-solid fa-tag"></i> Nombre</span>
                                         <strong id="d-product-name">--</strong>
                                     </div>
                                     <div class="detail-summary-item">
-                                        <span class="detail-summary-label">Categoría</span>
+                                        <span class="detail-summary-label"><i class="fa-solid fa-layer-group"></i>
+                                            Categoría</span>
                                         <strong id="d-product-category">--</strong>
                                     </div>
-                                    <div class="detail-summary-item">
-                                        <span class="detail-summary-label">Ubicación</span>
+                                    <div class="detail-summary-item location-highlight">
+                                        <span class="detail-summary-label"><i class="fa-solid fa-map-pin"></i>
+                                            Ubicación</span>
                                         <strong id="d-product-location">--</strong>
                                     </div>
                                     <div class="detail-summary-item">
-                                        <span class="detail-summary-label">Descripción</span>
+                                        <span class="detail-summary-label"><i class="fa-solid fa-align-left"></i>
+                                            Descripción</span>
                                         <strong id="d-product-description">--</strong>
                                     </div>
                                 </div>
                                 <div class="detail-summary-meta">
-                                    <span class="detail-summary-label">Creado el</span>
+                                    <span class="detail-summary-label"><i class="fa-solid fa-clock"></i> Creado
+                                        el</span>
                                     <strong id="d-product-created-at">--</strong>
                                 </div>
                             </div>
@@ -584,72 +611,109 @@
                             <!-- Tarjeta con pestañas: QR del producto y Servidor Móvil -->
                             <div class="detail-card">
                                 <div class="tabs-sublevel" style="margin-bottom: 15px;">
-                                    <button type="button" class="tab-sub-btn active" id="tab-detail-qr"><i class="fa-solid fa-qrcode"></i> Código QR</button>
-                                    <button type="button" class="tab-sub-btn" id="tab-detail-server"><i class="fa-solid fa-server"></i> Servidor Móvil</button>
+                                    <button type="button" class="tab-sub-btn active" id="tab-detail-qr"><i
+                                            class="fa-solid fa-qrcode"></i> Código QR</button>
+                                    <button type="button" class="tab-sub-btn" id="tab-detail-server"><i
+                                            class="fa-solid fa-server"></i> Servidor Móvil</button>
                                 </div>
-                                
+
                                 <div id="detail-qr-tab-content">
                                     <h3>Código QR para Gaveta</h3>
-                                    <p class="date-meta" style="margin-bottom: 12px;">Imprime o guarda este código para identificar la gaveta o producto físico.</p>
+                                    <p class="date-meta" style="margin-bottom: 12px;">Imprime o guarda este código para
+                                        identificar la gaveta o producto físico.</p>
                                     <div style="display: flex; align-items: center; gap: 20px;">
-                                        <div id="product-qr-container" style="background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); width: 170px; height: 170px; display: flex; align-items: center; justify-content: center;">
-                                            <img id="product-qr-image" style="max-width: 100%; max-height: 100%; display: none;" alt="QR del producto">
-                                            <div id="product-qr-placeholder" style="color: var(--text-muted); font-size: var(--font-size-xs);">Generando QR...</div>
+                                        <div id="product-qr-container"
+                                            style="background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); width: 170px; height: 170px; display: flex; align-items: center; justify-content: center;">
+                                            <img id="product-qr-image"
+                                                style="max-width: 100%; max-height: 100%; display: none;"
+                                                alt="QR del producto">
+                                            <div id="product-qr-placeholder"
+                                                style="color: var(--text-muted); font-size: var(--font-size-xs);">
+                                                Generando QR...</div>
                                         </div>
                                         <div>
-                                            <button type="button" class="btn btn-secondary" id="btn-print-product-qr"><i class="fa-solid fa-print"></i> Imprimir QR</button>
+                                            <button type="button" class="btn btn-secondary" id="btn-print-product-qr"><i
+                                                    class="fa-solid fa-print"></i> Imprimir QR</button>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div id="detail-server-tab-content" style="display: none;">
                                     <h3>Servidor de Almacén Móvil</h3>
-                                    <p class="date-meta" style="margin-bottom: 12px;">Activa una web local para buscar piezas e identificar gavetas escaneando sus códigos QR desde tu celular.</p>
+                                    <p class="date-meta" style="margin-bottom: 12px;">Activa una web local para buscar
+                                        piezas e identificar gavetas escaneando sus códigos QR desde tu celular.</p>
                                     <div style="display: flex; flex-direction: column; gap: 16px; margin: 15px 0;">
-                                        <div class="payment-form" style="display: flex; flex-direction: column; gap: 12px;">
-                                            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                        <div class="payment-form"
+                                            style="display: flex; flex-direction: column; gap: 12px;">
+                                            <div
+                                                style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
                                                 <span class="detail-summary-label">Estado del Servidor</span>
-                                                <strong id="detail-server-status-text" class="badge status-cancelado">Inactivo</strong>
+                                                <strong id="detail-server-status-text"
+                                                    class="badge status-cancelado">Inactivo</strong>
                                             </div>
-                                            <div id="detail-server-url-block" style="display: none; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                            <div id="detail-server-url-block"
+                                                style="display: none; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
                                                 <span class="detail-summary-label">Enlace Móvil</span>
-                                                <strong style="color: var(--primary-light); font-size: 0.95rem;" id="detail-server-url">http://--:--</strong>
+                                                <strong style="color: var(--primary-light); font-size: 0.95rem;"
+                                                    id="detail-server-url">http://--:--</strong>
                                             </div>
                                         </div>
 
                                         <!-- QRs del servidor para escaneo rápido con el celular -->
-                                        <div id="detail-server-qr-wrapper" style="display: none; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; width: 100%;">
-                                            <span class="detail-summary-label" style="text-align: center; font-weight: 600; margin-bottom: 4px;">Escanea con tu celular para abrir en el móvil</span>
-                                            
+                                        <div id="detail-server-qr-wrapper"
+                                            style="display: none; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; width: 100%;">
+                                            <span class="detail-summary-label"
+                                                style="text-align: center; font-weight: 600; margin-bottom: 4px;">Escanea
+                                                con tu celular para abrir en el móvil</span>
+
                                             <!-- Control Segmentado Deslizable -->
-                                            <div class="segmented-control" id="detail-server-segmented-control" style="display: flex; background: rgba(0, 0, 0, 0.15); padding: 4px; border-radius: 8px; border: 1px solid var(--border-color); width: 100%; margin-bottom: 8px;">
-                                                <button type="button" class="segment-btn active" id="btn-segment-main" style="flex: 1; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: var(--primary-color); color: white; outline: none; font-family: inherit;">Página Principal</button>
-                                                <button type="button" class="segment-btn" id="btn-segment-product" style="flex: 1; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: transparent; color: var(--text-muted); outline: none; font-family: inherit;">Este Producto</button>
+                                            <div class="segmented-control" id="detail-server-segmented-control"
+                                                style="display: flex; background: rgba(0, 0, 0, 0.15); padding: 4px; border-radius: 8px; border: 1px solid var(--border-color); width: 100%; margin-bottom: 8px;">
+                                                <button type="button" class="segment-btn active" id="btn-segment-main"
+                                                    style="flex: 1; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: var(--primary-color); color: white; outline: none; font-family: inherit;">Página
+                                                    Principal</button>
+                                                <button type="button" class="segment-btn" id="btn-segment-product"
+                                                    style="flex: 1; border: none; padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; background: transparent; color: var(--text-muted); outline: none; font-family: inherit;">Este
+                                                    Producto</button>
                                             </div>
-                                            
-                                            <div style="display: flex; justify-content: center; width: 100%; min-height: 150px; align-items: center;">
+
+                                            <div
+                                                style="display: flex; justify-content: center; width: 100%; min-height: 150px; align-items: center;">
                                                 <!-- QR 1: Buscador / Inicio -->
-                                                <div id="detail-server-main-qr-container" style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
-                                                    <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
-                                                        <img id="detail-server-qr-image" style="max-width: 100%; max-height: 100%;" alt="QR del Servidor Principal">
+                                                <div id="detail-server-main-qr-container"
+                                                    style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                                    <div
+                                                        style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
+                                                        <img id="detail-server-qr-image"
+                                                            style="max-width: 100%; max-height: 100%;"
+                                                            alt="QR del Servidor Principal">
                                                     </div>
                                                 </div>
 
                                                 <!-- QR 2: Este Producto Específico -->
-                                                <div id="detail-server-product-qr-container" style="display: none; flex-direction: column; align-items: center; gap: 8px;">
-                                                    <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
-                                                        <img id="detail-server-product-qr-image" style="max-width: 100%; max-height: 100%;" alt="QR de este producto">
+                                                <div id="detail-server-product-qr-container"
+                                                    style="display: none; flex-direction: column; align-items: center; gap: 8px;">
+                                                    <div
+                                                        style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
+                                                        <img id="detail-server-product-qr-image"
+                                                            style="max-width: 100%; max-height: 100%;"
+                                                            alt="QR de este producto">
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
 
                                         <div style="display: flex; gap: 10px;">
-                                            <button type="button" class="btn btn-success btn-block" id="btn-detail-start-server" style="flex: 1;"><i class="fa-solid fa-play"></i> Iniciar Servidor</button>
-                                            <button type="button" class="btn btn-danger btn-block" id="btn-detail-stop-server" style="flex: 1; display: none;"><i class="fa-solid fa-stop"></i> Detener Servidor</button>
+                                            <button type="button" class="btn btn-success btn-block"
+                                                id="btn-detail-start-server" style="flex: 1;"><i
+                                                    class="fa-solid fa-play"></i> Iniciar Servidor</button>
+                                            <button type="button" class="btn btn-danger btn-block"
+                                                id="btn-detail-stop-server" style="flex: 1; display: none;"><i
+                                                    class="fa-solid fa-stop"></i> Detener Servidor</button>
                                         </div>
-                                        
-                                        <div id="detail-server-warning" class="dev-warning" style="display: none; margin-top: 5px;"></div>
+
+                                        <div id="detail-server-warning" class="dev-warning"
+                                            style="display: none; margin-top: 5px;"></div>
                                     </div>
                                 </div>
                             </div>
@@ -660,31 +724,46 @@
                             <div class="detail-card">
                                 <h3>Existencias y Precios</h3>
                                 <div class="sale-totals" style="margin-bottom: 0;">
-                                    <div><span>Existencia Actual</span><strong style="font-size: 1.5rem; color: var(--primary-color);" id="d-product-stock">0</strong></div>
+                                    <div><span>Existencia Actual</span><strong
+                                            style="font-size: 1.5rem; color: var(--primary-color);"
+                                            id="d-product-stock">0</strong></div>
                                     <div><span>Stock Mínimo</span><strong id="d-product-min-stock">0</strong></div>
-                                    <div><span>Precio Costo</span><strong>$<span id="d-product-cost-price">0.00</span></strong></div>
-                                    <div><span>Precio Venta</span><strong>$<span id="d-product-sale-price">0.00</span></strong></div>
+                                    <div><span>Precio Costo</span><strong>$<span
+                                                id="d-product-cost-price">0.00</span></strong></div>
+                                    <div><span>Precio Venta</span><strong>$<span
+                                                id="d-product-sale-price">0.00</span></strong></div>
+                                    <div><span>Valor en Inventario</span><strong>$<span
+                                                id="d-product-inventory-value">0.00</span></strong></div>
+                                    <div><span>Margen</span><strong><span
+                                                id="d-product-profit-margin">0</span>%</strong></div>
                                 </div>
                             </div>
 
                             <div class="detail-card status-card">
                                 <div class="tabs-sublevel" style="margin-bottom: 12px; gap: 8px;">
-                                    <button type="button" class="tab-sub-btn active" id="tab-adj-direct" style="padding: 6px 12px; font-size: 0.8rem; flex: 1;"><i class="fa-solid fa-calculator"></i> Ajuste Directo</button>
-                                    <button type="button" class="tab-sub-btn" id="tab-adj-audit" style="padding: 6px 12px; font-size: 0.8rem; flex: 1;"><i class="fa-solid fa-clipboard-check"></i> Comparar con Físico</button>
+                                    <button type="button" class="tab-sub-btn active" id="tab-adj-direct"
+                                        style="padding: 6px 12px; font-size: 0.8rem; flex: 1;"><i
+                                            class="fa-solid fa-calculator"></i> Ajuste Directo</button>
+                                    <button type="button" class="tab-sub-btn" id="tab-adj-audit"
+                                        style="padding: 6px 12px; font-size: 0.8rem; flex: 1;"><i
+                                            class="fa-solid fa-clipboard-check"></i> Comparar con Físico</button>
                                 </div>
 
                                 <!-- Formulario 1: Ajuste Directo -->
                                 <div id="adj-direct-content">
                                     <h3>Ajustar existencias manualmente</h3>
-                                    <div class="payment-form" style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+                                    <div class="payment-form"
+                                        style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
                                         <div class="form-row">
                                             <div class="form-group half">
                                                 <label>Cantidad</label>
-                                                <input type="number" step="1" id="adj-product-qty" class="date-input" placeholder="0" min="1">
+                                                <input type="number" step="1" id="adj-product-qty" class="date-input"
+                                                    placeholder="0" min="1">
                                             </div>
                                             <div class="form-group half">
                                                 <label>Tipo de Ajuste</label>
-                                                <select id="adj-product-type" class="select-input" style="min-height: 46px; background-position: right 14px center;">
+                                                <select id="adj-product-type" class="select-input"
+                                                    style="min-height: 46px; background-position: right 14px center;">
                                                     <option value="Entrada">Entrada (Sumar)</option>
                                                     <option value="Salida">Salida (Restar)</option>
                                                 </select>
@@ -692,40 +771,55 @@
                                         </div>
                                         <div class="form-group">
                                             <label>Concepto / Motivo</label>
-                                            <input type="text" id="adj-product-concept" class="date-input" placeholder="Ej. Compra de mercancía, merma, etc.">
+                                            <input type="text" id="adj-product-concept" class="date-input"
+                                                placeholder="Ej. Compra de mercancía, merma, etc.">
                                         </div>
-                                        <button type="button" class="btn btn-success btn-block" id="btn-save-stock-adjustment"><i class="fa-solid fa-circle-check"></i> Aplicar Ajuste</button>
+                                        <button type="button" class="btn btn-success btn-block"
+                                            id="btn-save-stock-adjustment"><i class="fa-solid fa-circle-check"></i>
+                                            Aplicar Ajuste</button>
                                     </div>
                                 </div>
 
                                 <!-- Formulario 2: Auditoría / Comparación -->
                                 <div id="adj-audit-content" style="display: none;">
                                     <h3>Comparar con Stock Físico</h3>
-                                    <p class="date-meta" style="margin-bottom: 12px;">Compara la cantidad digital con la encontrada físicamente en la gaveta.</p>
-                                    
-                                    <div class="payment-form" style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
-                                        <div class="sale-totals" style="margin-bottom: 0; background: rgba(0,0,0,0.05); padding: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
-                                            <span class="detail-summary-label" style="font-weight: 600;">Existencia en Sistema (Digital)</span>
-                                            <strong id="audit-digital-qty" style="color: var(--primary-color); font-size: 1.25rem;">0</strong>
+                                    <p class="date-meta" style="margin-bottom: 12px;">Compara la cantidad digital con la
+                                        encontrada físicamente en la gaveta.</p>
+
+                                    <div class="payment-form"
+                                        style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+                                        <div class="sale-totals"
+                                            style="margin-bottom: 0; background: rgba(0,0,0,0.05); padding: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                                            <span class="detail-summary-label" style="font-weight: 600;">Existencia en
+                                                Sistema (Digital)</span>
+                                            <strong id="audit-digital-qty"
+                                                style="color: var(--primary-color); font-size: 1.25rem;">0</strong>
                                         </div>
 
                                         <div class="form-row">
                                             <div class="form-group half">
                                                 <label>Cantidad en Físico</label>
-                                                <input type="number" step="1" id="audit-physical-qty" class="date-input" placeholder="Ej. 5" min="0">
+                                                <input type="number" step="1" id="audit-physical-qty" class="date-input"
+                                                    placeholder="Ej. 5" min="0">
                                             </div>
                                             <div class="form-group half">
                                                 <label>Diferencia Resultante</label>
-                                                <input type="text" id="audit-diff-qty" class="date-input" style="background: rgba(0,0,0,0.02); font-weight: 700; color: var(--text-muted);" readonly placeholder="--">
+                                                <input type="text" id="audit-diff-qty" class="date-input"
+                                                    style="background: rgba(0,0,0,0.02); font-weight: 700; color: var(--text-muted);"
+                                                    readonly placeholder="--">
                                             </div>
                                         </div>
 
                                         <div class="form-group">
                                             <label>Concepto / Comentario</label>
-                                            <input type="text" id="audit-product-concept" class="date-input" value="Ajuste por auditoría física de stock" placeholder="Motivo del descuadre">
+                                            <input type="text" id="audit-product-concept" class="date-input"
+                                                value="Ajuste por auditoría física de stock"
+                                                placeholder="Motivo del descuadre">
                                         </div>
 
-                                        <button type="button" class="btn btn-warning btn-block" id="btn-save-audit-adjustment"><i class="fa-solid fa-scale-balanced"></i> Ajustar e Igualar a Físico</button>
+                                        <button type="button" class="btn btn-warning btn-block"
+                                            id="btn-save-audit-adjustment"><i class="fa-solid fa-scale-balanced"></i>
+                                            Ajustar e Igualar a Físico</button>
                                     </div>
                                 </div>
                             </div>
@@ -756,16 +850,19 @@
                     <div class="detail-header">
                         <div>
                             <h2 class="sale-register-title"><i class="fa-solid fa-chart-line"></i> Reportes</h2>
-                            <span class="badge sale-register-badge"><i class="fa-solid fa-file-invoice-dollar"></i> Finanzas & Operaciones</span>
+                            <span class="badge sale-register-badge"><i class="fa-solid fa-file-invoice-dollar"></i>
+                                Finanzas & Operaciones</span>
                         </div>
                         <div class="detail-actions">
-                            <button type="button" class="btn btn-pdf" id="btn-export-report-pdf"><i class="fa-solid fa-file-pdf"></i> Exportar PDF</button>
+                            <button type="button" class="btn btn-pdf" id="btn-export-report-pdf"><i
+                                    class="fa-solid fa-file-pdf"></i> Exportar PDF</button>
                         </div>
                     </div>
 
                     <!-- Filtros del reporte -->
                     <div class="detail-card" style="margin-bottom: 20px;">
-                        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; align-items: flex-end;">
+                        <div class="form-grid"
+                            style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; align-items: flex-end;">
                             <div class="form-group">
                                 <label>Tipo de Reporte</label>
                                 <select id="report-type" class="date-input" style="width: 100%;">
@@ -783,23 +880,30 @@
                                 <input type="date" id="report-end-date" class="date-input" style="width: 100%;">
                             </div>
                             <div class="form-group" style="display: flex; gap: 8px;">
-                                <button type="button" class="btn btn-primary" id="btn-generate-report" style="flex: 1; height: 38px;"><i class="fa-solid fa-rotate"></i> Generar</button>
+                                <button type="button" class="btn btn-primary" id="btn-generate-report"
+                                    style="flex: 1; height: 38px;"><i class="fa-solid fa-rotate"></i> Generar</button>
                             </div>
                         </div>
-                        
+
                         <!-- Atajos rápidos de fecha -->
-                        <div class="report-date-shortcuts" style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px;">
-                            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut" data-range="today">Hoy</button>
-                            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut" data-range="week">Esta semana</button>
-                            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut" data-range="month">Este mes</button>
-                            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut" data-range="last30">Últimos 30 días</button>
+                        <div class="report-date-shortcuts"
+                            style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px;">
+                            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut"
+                                data-range="today">Hoy</button>
+                            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut"
+                                data-range="week">Esta semana</button>
+                            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut"
+                                data-range="month">Este mes</button>
+                            <button type="button" class="btn btn-sm btn-secondary btn-report-shortcut"
+                                data-range="last30">Últimos 30 días</button>
                         </div>
                     </div>
 
                     <!-- KPIs del reporte -->
                     <div class="dashboard-kpis-grid" style="margin-bottom: 25px;">
                         <div class="kpi-card" id="kpi-report-caja">
-                            <div class="kpi-icon" style="background: var(--success-soft); color: var(--success);"><i class="fa-solid fa-cash-register"></i></div>
+                            <div class="kpi-icon" style="background: var(--success-soft); color: var(--success);"><i
+                                    class="fa-solid fa-cash-register"></i></div>
                             <div class="kpi-info">
                                 <span class="kpi-label">Ingreso de Caja</span>
                                 <h2 class="kpi-value" id="val-report-caja">$0.00</h2>
@@ -807,7 +911,8 @@
                             </div>
                         </div>
                         <div class="kpi-card" id="kpi-report-sales">
-                            <div class="kpi-icon" style="background: var(--primary-soft); color: var(--primary-color);"><i class="fa-solid fa-shopping-bag"></i></div>
+                            <div class="kpi-icon" style="background: var(--primary-soft); color: var(--primary-color);">
+                                <i class="fa-solid fa-shopping-bag"></i></div>
                             <div class="kpi-info">
                                 <span class="kpi-label">Ventas Completadas</span>
                                 <h2 class="kpi-value" id="val-report-sales">$0.00</h2>
@@ -815,7 +920,8 @@
                             </div>
                         </div>
                         <div class="kpi-card" id="kpi-report-orders-pay">
-                            <div class="kpi-icon" style="background: var(--info-soft); color: var(--info);"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                            <div class="kpi-icon" style="background: var(--info-soft); color: var(--info);"><i
+                                    class="fa-solid fa-hand-holding-dollar"></i></div>
                             <div class="kpi-info">
                                 <span class="kpi-label">Abonos Recibidos</span>
                                 <h2 class="kpi-value" id="val-report-orders-pay">$0.00</h2>
@@ -823,7 +929,8 @@
                             </div>
                         </div>
                         <div class="kpi-card" id="kpi-report-orders-qty">
-                            <div class="kpi-icon" style="background: var(--accent-soft); color: var(--accent-color);"><i class="fa-solid fa-wrench"></i></div>
+                            <div class="kpi-icon" style="background: var(--accent-soft); color: var(--accent-color);"><i
+                                    class="fa-solid fa-wrench"></i></div>
                             <div class="kpi-info">
                                 <span class="kpi-label">Órdenes Nuevas</span>
                                 <h2 class="kpi-value" id="val-report-orders-qty">0</h2>
@@ -835,7 +942,9 @@
                     <!-- Tablas detalladas -->
                     <!-- Contenedor Ventas -->
                     <div id="report-sales-section" class="detail-card" style="margin-bottom: 25px;" hidden>
-                        <h3 style="margin-bottom: 12px; font-size: var(--font-size-md); font-weight: 600; color: var(--text-color);"><i class="fa-solid fa-cart-shopping"></i> Listado de Ventas</h3>
+                        <h3
+                            style="margin-bottom: 12px; font-size: var(--font-size-md); font-weight: 600; color: var(--text-color);">
+                            <i class="fa-solid fa-cart-shopping"></i> Listado de Ventas</h3>
                         <div class="table-container">
                             <table class="data-table">
                                 <thead>
@@ -855,7 +964,9 @@
 
                     <!-- Contenedor Órdenes -->
                     <div id="report-orders-section" class="detail-card" style="margin-bottom: 25px;" hidden>
-                        <h3 style="margin-bottom: 12px; font-size: var(--font-size-md); font-weight: 600; color: var(--text-color);"><i class="fa-solid fa-wrench"></i> Órdenes de Servicio Creadas</h3>
+                        <h3
+                            style="margin-bottom: 12px; font-size: var(--font-size-md); font-weight: 600; color: var(--text-color);">
+                            <i class="fa-solid fa-wrench"></i> Órdenes de Servicio Creadas</h3>
                         <div class="table-container">
                             <table class="data-table">
                                 <thead>
@@ -875,7 +986,9 @@
 
                     <!-- Contenedor Abonos -->
                     <div id="report-payments-section" class="detail-card" style="margin-bottom: 25px;" hidden>
-                        <h3 style="margin-bottom: 12px; font-size: var(--font-size-md); font-weight: 600; color: var(--text-color);"><i class="fa-solid fa-receipt"></i> Abonos y Anticipos en Período</h3>
+                        <h3
+                            style="margin-bottom: 12px; font-size: var(--font-size-md); font-weight: 600; color: var(--text-color);">
+                            <i class="fa-solid fa-receipt"></i> Abonos y Anticipos en Período</h3>
                         <div class="table-container">
                             <table class="data-table">
                                 <thead>
@@ -1027,7 +1140,9 @@
                         <div class="settings-header">
                             <div>
                                 <h3>Portabilidad de datos</h3>
-                                <p>Exporta toda la información (base de datos, imágenes de evidencia y comprobantes) en un archivo portable para moverlo a otra computadora, o importa un archivo previamente exportado.</p>
+                                <p>Exporta toda la información (base de datos, imágenes de evidencia y comprobantes) en
+                                    un archivo portable para moverlo a otra computadora, o importa un archivo
+                                    previamente exportado.</p>
                             </div>
                         </div>
 
@@ -1109,11 +1224,13 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Cantidad</label>
-                                    <input type="number" step="1" min="1" id="sale-item-quantity" class="date-input" value="1">
+                                    <input type="number" step="1" min="1" id="sale-item-quantity" class="date-input"
+                                        value="1">
                                 </div>
                                 <div class="form-group">
                                     <label>Precio unitario</label>
-                                    <input type="number" step="1" min="0" id="sale-item-price" class="date-input" placeholder="0">
+                                    <input type="number" step="1" min="0" id="sale-item-price" class="date-input"
+                                        placeholder="0">
                                 </div>
                                 <button type="button" class="btn btn-primary" id="btn-add-sale-item"><i
                                         class="fa-solid fa-plus"></i> Agregar al carrito</button>
@@ -1153,11 +1270,13 @@
                                     </div>
                                     <div class="form-group" id="sale-cash-received-group">
                                         <label>Monto recibido</label>
-                                        <input type="number" step="1" min="0" id="sale-cash-received" class="date-input" placeholder="0">
+                                        <input type="number" step="1" min="0" id="sale-cash-received" class="date-input"
+                                            placeholder="0">
                                     </div>
                                     <div class="form-group">
                                         <label>Descuento</label>
-                                        <input type="number" step="1" min="0" id="sale-discount" class="date-input" placeholder="0">
+                                        <input type="number" step="1" min="0" id="sale-discount" class="date-input"
+                                            placeholder="0">
                                     </div>
                                 </div>
                             </div>
@@ -1224,17 +1343,26 @@
                                         <strong id="sale-detail-payment">--</strong>
                                     </div>
                                 </div>
-                                <p class="date-meta" style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                <p class="date-meta"
+                                    style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
                                     <strong>Nota:</strong> <span id="sale-detail-note">--</span>
-                                    <button type="button" class="btn btn-sm btn-link" id="btn-edit-sale-note" title="Editar nota" style="padding: 0; color: var(--primary-color); background: none; border: none; cursor: pointer; display: inline-flex; align-items: center;">
+                                    <button type="button" class="btn btn-sm btn-link" id="btn-edit-sale-note"
+                                        title="Editar nota"
+                                        style="padding: 0; color: var(--primary-color); background: none; border: none; cursor: pointer; display: inline-flex; align-items: center;">
                                         <i class="fa-solid fa-pen-to-square"></i>
                                     </button>
                                 </p>
-                                <div id="sale-detail-note-edit-box" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;" hidden>
-                                    <textarea id="sale-detail-note-input" rows="2" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-color); font-family: inherit; font-size: var(--font-size-sm); resize: vertical; outline: none;"></textarea>
+                                <div id="sale-detail-note-edit-box"
+                                    style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;"
+                                    hidden>
+                                    <textarea id="sale-detail-note-input" rows="2"
+                                        style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-color); font-family: inherit; font-size: var(--font-size-sm); resize: vertical; outline: none;"></textarea>
                                     <div style="display: flex; gap: 8px; justify-content: flex-end;">
-                                        <button type="button" class="btn btn-sm btn-secondary" id="btn-cancel-sale-note-edit" style="padding: 4px 10px; font-size: var(--font-size-xs);">Cancelar</button>
-                                        <button type="button" class="btn btn-sm btn-primary" id="btn-save-sale-note" style="padding: 4px 10px; font-size: var(--font-size-xs);">Guardar</button>
+                                        <button type="button" class="btn btn-sm btn-secondary"
+                                            id="btn-cancel-sale-note-edit"
+                                            style="padding: 4px 10px; font-size: var(--font-size-xs);">Cancelar</button>
+                                        <button type="button" class="btn btn-sm btn-primary" id="btn-save-sale-note"
+                                            style="padding: 4px 10px; font-size: var(--font-size-xs);">Guardar</button>
                                     </div>
                                 </div>
                                 <p class="date-meta" id="sale-cancel-reason-line" hidden><strong>Motivo de
@@ -1343,7 +1471,8 @@
                                     <label>Notas del técnico</label>
                                     <textarea id="f-internal_notes" rows="3"
                                         placeholder="Observaciones internas, acuerdos o seguimiento técnico"></textarea>
-                                    <small class="detail-note-help">Solo visible para el técnico. No se incluye en PDF ni en mensajes al cliente.</small>
+                                    <small class="detail-note-help">Solo visible para el técnico. No se incluye en PDF
+                                        ni en mensajes al cliente.</small>
                                 </div>
                             </div>
 
@@ -1536,7 +1665,8 @@
                             <div class="detail-card internal-note-card">
                                 <h3>Notas internas del técnico</h3>
                                 <p class="detail-note-text" id="d-internal-notes">--</p>
-                                <p class="detail-note-help">Solo visible para el técnico. No se imprime en el PDF ni se envía por WhatsApp.</p>
+                                <p class="detail-note-help">Solo visible para el técnico. No se imprime en el PDF ni se
+                                    envía por WhatsApp.</p>
                             </div>
 
                             <div class="detail-card evidence-card">
@@ -1706,6 +1836,48 @@
                         class="fa-solid fa-rotate-left"></i> Restaurar</button>
                 <button type="button" class="btn btn-secondary" id="btn-dismiss-restore-backup-bottom"><i
                         class="fa-solid fa-xmark"></i> Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Ver Producto en Web (QR) -->
+    <div class="sale-cancel-modal" id="product-web-qr-modal" hidden>
+        <div class="sale-cancel-backdrop" id="btn-close-product-qr-modal-backdrop"></div>
+        <div class="sale-cancel-dialog" role="dialog" aria-modal="true" style="width: min(420px, 100%);">
+            <div class="sale-cancel-header">
+                <div>
+                    <p class="sale-cancel-eyebrow">Acceso Móvil / Web</p>
+                    <h3 id="product-qr-modal-title">Código QR del Producto</h3>
+                    <p class="sale-cancel-help">Escanea este código con tu celular para ver este producto en la web
+                        local.</p>
+                </div>
+                <button type="button" class="btn btn-icon btn-secondary sale-cancel-close"
+                    id="btn-close-product-qr-modal-x" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="sale-cancel-body"
+                style="display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 15px 0;">
+                <div id="product-web-qr-container"
+                    style="background: white; padding: 12px; border-radius: 12px; border: 1px solid var(--border-color); width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md);">
+                    <img id="product-web-qr-image" style="max-width: 100%; max-height: 100%; display: block;"
+                        alt="QR del producto">
+                </div>
+                <div style="text-align: center; width: 100%;">
+                    <p class="date-meta" id="product-web-qr-code-text"
+                        style="font-weight: 700; font-size: 1.1rem; color: var(--primary-color); margin-bottom: 4px;">
+                        P-0001</p>
+                    <p class="date-meta" id="product-web-qr-name-text" style="font-size: 0.95rem; margin-bottom: 8px;">
+                        Cargador C a Lightning</p>
+                    <a id="product-web-qr-url" href="#" target="_blank"
+                        style="color: var(--primary-light); font-size: 0.85rem; word-break: break-all; text-decoration: underline;">http://--:--</a>
+                </div>
+                <div id="product-web-qr-status-warning" class="dev-warning"
+                    style="display: none; width: 100%; text-align: center;"></div>
+            </div>
+            <div class="sale-cancel-actions" style="display: flex; gap: 10px;">
+                <button type="button" class="btn btn-secondary btn-block" id="btn-close-product-qr-modal"
+                    style="flex: 1;"><i class="fa-solid fa-circle-check"></i> Listo</button>
             </div>
         </div>
     </div>

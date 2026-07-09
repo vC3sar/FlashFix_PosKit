@@ -565,6 +565,41 @@ body {
         color: var(--text-main);
     }
 
+    .detail-summary-item,
+    .detail-summary-meta {
+        border-left: 3px solid rgba(37, 99, 235, 0.28);
+        transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .detail-summary-item:hover,
+    .detail-summary-meta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        border-color: rgba(59, 130, 246, 0.42);
+        background-color: rgba(24, 27, 34, 0.90);
+    }
+
+    .detail-summary-item.location-highlight:hover {
+        border-color: #fbbf24;
+    }
+
+    .detail-summary-item.location-highlight {
+        border-left: 4px solid #fbbf24;
+        background: linear-gradient(180deg, rgba(251, 191, 36, 0.08) 0%, rgba(24, 27, 34, 0.96) 100%);
+        border-color: rgba(251, 191, 36, 0.16) rgba(232, 238, 245, 0.12) rgba(232, 238, 245, 0.12) #fbbf24;
+    }
+    .location-highlight .detail-summary-label {
+        color: #fbbf24;
+    }
+    .location-highlight i {
+        color: #fbbf24;
+        margin-right: 6px;
+    }
+    .location-highlight strong {
+        color: #fde047 !important;
+        font-size: 1.05rem;
+    }
+
     .detail-header,
     .detail-card,
     .form-section,
@@ -912,4 +947,23 @@ body {
 
 .suggestion-stock.stock-out {
     color: #fb7185;
+}
+
+.btn-link-code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #60a5fa;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    outline: none;
+    text-align: left;
+    transition: color 0.15s ease;
+}
+
+.btn-link-code:hover {
+    color: #93c5fd;
 }
