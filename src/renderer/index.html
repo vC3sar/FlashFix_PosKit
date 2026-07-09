@@ -175,9 +175,12 @@
             </div>
             <div class="sale-cancel-body"
                 style="display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 15px 0;">
-                <div id="product-web-qr-container"
-                    style="background: white; padding: 12px; border-radius: 12px; border: 1px solid var(--border-color); width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md);">
-                    <img id="product-web-qr-image" style="max-width: 100%; max-height: 100%; display: block;"
+                <div id="product-web-qr-container" class="qr-scanner-card">
+                    <div class="qr-corner qr-corner-tl"></div>
+                    <div class="qr-corner qr-corner-tr"></div>
+                    <div class="qr-corner qr-corner-bl"></div>
+                    <div class="qr-corner qr-corner-br"></div>
+                    <img id="product-web-qr-image" style="max-width: calc(100% - 16px); max-height: calc(100% - 16px); display: block; border-radius: 8px;"
                         alt="QR del producto">
                 </div>
                 <div style="text-align: center; width: 100%;">

@@ -170,6 +170,14 @@ const App = {
         document.getElementById('sales-status-filter').addEventListener('change', () => this.scheduleSalesSearch(0));
         document.getElementById('btn-save-business-name').addEventListener('click', () => this.saveBusinessName());
         document.getElementById('btn-save-theme-mode').addEventListener('click', () => this.saveThemeMode());
+        const btnSaveInventoryServer = document.getElementById('btn-save-inventory-server-settings');
+        if (btnSaveInventoryServer) {
+            btnSaveInventoryServer.addEventListener('click', () => this.saveInventoryServerSettings());
+        }
+        const autostartCheckbox = document.getElementById('settings-inventory-server-autostart');
+        if (autostartCheckbox) {
+            autostartCheckbox.addEventListener('change', () => this.saveInventoryServerSettings());
+        }
         document.getElementById('settings-clear-confirm').addEventListener('input', () => this.updateSettingsClearButtonState());
         document.getElementById('btn-clear-sales-orders').addEventListener('click', () => this.clearSalesAndOrdersData());
         document.getElementById('btn-refresh-settings-status').addEventListener('click', () => this.loadSettings());

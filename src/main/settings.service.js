@@ -65,7 +65,8 @@ function setSettingValue(key, value) {
 function getAppSettings() {
     return {
         business_name: getSettingValue('business_name', DEFAULT_BUSINESS_NAME) || DEFAULT_BUSINESS_NAME,
-        theme_mode: normalizeThemeMode(getSettingValue('theme_mode', DEFAULT_THEME_MODE))
+        theme_mode: normalizeThemeMode(getSettingValue('theme_mode', DEFAULT_THEME_MODE)),
+        inventory_server_autostart: normalizeBooleanSetting(getSettingValue('inventory_server_autostart', '0'), false)
     };
 }
 
@@ -82,6 +83,7 @@ function getBackupSettings() {
 }
 
 function updateAppSettings(updates = {}) {
+    console.log('updateAppSettings called with:', JSON.stringify(updates));
     if (Object.prototype.hasOwnProperty.call(updates, 'business_name')) {
         const nextBusinessName = String(updates.business_name ?? '').trim() || DEFAULT_BUSINESS_NAME;
         setSettingValue('business_name', nextBusinessName);
@@ -90,6 +92,11 @@ function updateAppSettings(updates = {}) {
     if (Object.prototype.hasOwnProperty.call(updates, 'theme_mode')) {
         const nextThemeMode = normalizeThemeMode(updates.theme_mode);
         setSettingValue('theme_mode', nextThemeMode);
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'inventory_server_autostart')) {
+        const nextAutostart = normalizeBooleanSetting(updates.inventory_server_autostart, false);
+        setSettingValue('inventory_server_autostart', nextAutostart ? '1' : '0');
     }
 
     return getAppSettings();

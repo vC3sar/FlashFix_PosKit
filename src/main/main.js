@@ -223,6 +223,19 @@ app.whenReady().then(() => {
         filesService.setFilesDataPath(dataPath);
 
         evidenceServerInfo = await evidenceServerService.startEvidenceServer();
+
+        // Auto-iniciar servidor de inventario móvil si está configurado
+        const appSettings = settingsService.getAppSettings();
+        if (appSettings.inventory_server_autostart) {
+            try {
+                const inventoryServerService = require('./inventory-server.service');
+                await inventoryServerService.startInventoryServer();
+                console.log('Servidor de inventario móvil auto-iniciado con éxito.');
+            } catch (err) {
+                console.error('Error al auto-iniciar el servidor de inventario móvil:', err);
+            }
+        }
+
         ordersService.purgeExpiredTrash();
         trashPurgeTimer = setInterval(() => {
             ordersService.purgeExpiredTrash();

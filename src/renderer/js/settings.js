@@ -129,6 +129,11 @@ export const settingsMethods = {
                 themeModeInput.value = this.normalizeThemeMode(this.currentAppSettings.theme_mode);
             }
 
+            const autostartCheckbox = document.getElementById('settings-inventory-server-autostart');
+            if (autostartCheckbox) {
+                autostartCheckbox.checked = !!this.currentAppSettings.inventory_server_autostart;
+            }
+
             const orders = Number(counts.orders || 0);
             const sales = Number(counts.sales || 0);
             const meta = document.getElementById('settings-meta');
@@ -137,6 +142,7 @@ export const settingsMethods = {
             }
             this.renderSettingsBusinessStatus('El nombre del negocio controla el sidebar, PDFs y mensajes.', 'info');
             this.renderSettingsThemeStatus('El tema visual se guarda y se aplica a la interfaz.', 'info');
+            this.renderSettingsInventoryServerStatus('Guarda tu preferencia de inicio automático.', 'info');
             this.renderSettingsStatus('Escribe BORRAR TODO para habilitar la limpieza.', 'info');
             this.updateSettingsClearButtonState();
             await this.loadBackupSettings().catch((e) => {
@@ -160,6 +166,14 @@ export const settingsMethods = {
 
     renderSettingsThemeStatus(message, variant = 'default') {
         const status = document.getElementById('settings-theme-status');
+        if (!status) return;
+
+        status.textContent = message;
+        status.className = `settings-status is-${variant}`;
+    },
+
+    renderSettingsInventoryServerStatus(message, variant = 'default') {
+        const status = document.getElementById('settings-inventory-server-status');
         if (!status) return;
 
         status.textContent = message;
@@ -208,6 +222,27 @@ export const settingsMethods = {
             this.renderSettingsThemeStatus('Tema actualizado correctamente.', 'success');
         } catch (e) {
             this.renderSettingsThemeStatus('No se pudo guardar el tema: ' + e.message, 'error');
+        }
+    },
+
+    async saveInventoryServerSettings() {
+        const checkbox = document.getElementById('settings-inventory-server-autostart');
+        if (!checkbox) return;
+
+        const autostart = checkbox.checked;
+        console.log('saveInventoryServerSettings called, checkbox value:', autostart);
+        this.renderSettingsInventoryServerStatus('Guardando preferencia...', 'info');
+
+        try {
+            const settings = await window.api.settings.update({ inventory_server_autostart: autostart });
+            console.log('settings update result:', settings);
+            this.currentAppSettings = {
+                ...(this.currentAppSettings || {}),
+                ...(settings || {})
+            };
+            this.renderSettingsInventoryServerStatus('Preferencia actualizada correctamente.', 'success');
+        } catch (e) {
+            this.renderSettingsInventoryServerStatus('No se pudo guardar la preferencia: ' + e.message, 'error');
         }
     },
 

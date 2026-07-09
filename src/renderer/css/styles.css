@@ -3788,3 +3788,95 @@ body {
 .btn-link-code:hover {
     color: var(--primary-hover);
 }
+
+/* QR Code Container Styles */
+.qr-scanner-card {
+    position: relative;
+    background: #ffffff;
+    padding: 16px;
+    border-radius: 20px;
+    border: 2px solid rgba(59, 130, 246, 0.1);
+    width: 220px;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.15), 0 8px 16px -6px rgba(59, 130, 246, 0.1);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.qr-scanner-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 20px 35px -5px rgba(59, 130, 246, 0.25), 0 12px 24px -6px rgba(59, 130, 246, 0.15);
+    border-color: rgba(59, 130, 246, 0.3);
+}
+
+/* SCANNING EFFECT */
+.qr-scanner-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(to right, transparent, var(--primary-light, #3b82f6), transparent);
+    box-shadow: 0 0 12px 2px var(--primary-color, #2563eb);
+    opacity: 0.8;
+    pointer-events: none;
+    animation: qr-scan-animation 3s infinite ease-in-out;
+}
+
+@keyframes qr-scan-animation {
+    0% {
+        top: 8%;
+    }
+    50% {
+        top: 92%;
+    }
+    100% {
+        top: 8%;
+    }
+}
+
+/* Decorative corner frames */
+.qr-corner {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 3px solid var(--primary-color, #2563eb);
+    pointer-events: none;
+}
+
+.qr-corner-tl {
+    top: 8px;
+    left: 8px;
+    border-right: none;
+    border-bottom: none;
+    border-top-left-radius: 6px;
+}
+
+.qr-corner-tr {
+    top: 8px;
+    right: 8px;
+    border-left: none;
+    border-bottom: none;
+    border-top-right-radius: 6px;
+}
+
+.qr-corner-bl {
+    bottom: 8px;
+    left: 8px;
+    border-right: none;
+    border-top: none;
+    border-bottom-left-radius: 6px;
+}
+
+.qr-corner-br {
+    bottom: 8px;
+    right: 8px;
+    border-left: none;
+    border-top: none;
+    border-bottom-right-radius: 6px;
+}
+

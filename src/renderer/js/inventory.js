@@ -52,6 +52,12 @@ export const inventoryMethods = {
         if (btnStartServer) {
             btnStartServer.addEventListener('click', async () => {
                 try {
+                    const status = await window.api.inventoryServer.getStatus();
+                    if (status.active) {
+                        alert('El servidor de inventario móvil ya está activo y ejecutándose.');
+                        await this.updateInventoryServerStatus();
+                        return;
+                    }
                     await window.api.inventoryServer.start();
                     await this.updateInventoryServerStatus();
                 } catch (err) {
@@ -76,6 +82,12 @@ export const inventoryMethods = {
         if (btnDetailStart) {
             btnDetailStart.addEventListener('click', async () => {
                 try {
+                    const status = await window.api.inventoryServer.getStatus();
+                    if (status.active) {
+                        alert('El servidor de inventario móvil ya está activo y ejecutándose.');
+                        await this.updateInventoryServerStatus();
+                        return;
+                    }
                     await window.api.inventoryServer.start();
                     await this.updateInventoryServerStatus();
                 } catch (err) {
