@@ -1,7 +1,7 @@
 export const settingsMethods = {
     normalizeThemeMode(mode) {
         const normalized = String(mode || '').trim().toLowerCase();
-        if (normalized === 'light' || normalized === 'dark' || normalized === 'system' || normalized === 'gray-lowspec') {
+        if (normalized === 'light' || normalized === 'dark' || normalized === 'system' || normalized === 'purple-lowspec') {
             return normalized;
         }
         return 'system';
@@ -54,14 +54,14 @@ export const settingsMethods = {
         };
 
         if (themeLink) {
-            themeLink.disabled = effectiveMode !== 'dark';
+            themeLink.disabled = (effectiveMode !== 'dark' && effectiveMode !== 'purple-lowspec');
         }
         if (lowspecLink) {
-            lowspecLink.disabled = effectiveMode !== 'gray-lowspec';
+            lowspecLink.disabled = effectiveMode !== 'purple-lowspec';
         }
 
         document.documentElement.dataset.themeMode = nextMode;
-        document.documentElement.style.colorScheme = (effectiveMode === 'gray-lowspec' ? 'dark' : effectiveMode);
+        document.documentElement.style.colorScheme = (effectiveMode === 'purple-lowspec' ? 'dark' : effectiveMode);
 
         if (options.updateSelect !== false && themeSelect && themeSelect.value !== nextMode) {
             themeSelect.value = nextMode;

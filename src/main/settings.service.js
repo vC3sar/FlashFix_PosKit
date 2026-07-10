@@ -7,7 +7,7 @@ const DEFAULT_BACKUP_AUTO_ENABLED = true;
 
 function normalizeThemeMode(value) {
     const normalized = String(value ?? '').trim().toLowerCase();
-    if (normalized === 'light' || normalized === 'dark' || normalized === 'system' || normalized === 'gray-lowspec') {
+    if (normalized === 'light' || normalized === 'dark' || normalized === 'system' || normalized === 'purple-lowspec') {
         return normalized;
     }
     return DEFAULT_THEME_MODE;

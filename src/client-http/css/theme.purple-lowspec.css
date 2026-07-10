@@ -1,0 +1,190 @@
+:root[data-theme-mode="purple-lowspec"] {
+    --primary-color: #9c36b5;
+    --primary-hover: #b949d6;
+    --secondary-color: #251d33;
+    --secondary-hover: #302542;
+    --bg-color: #130f1c;
+    --sidebar-bg: #1a1525;
+    --text-main: #f3ebf9;
+    --text-muted: #b197fc;
+    --border-color: #2a1f3d;
+    --success: #37b24d;
+    --warning: #fcc419;
+    --danger: #f03e3e;
+    --info: #339af0;
+    --wa-color: #37b24d;
+    --surface-color: #1a1525;
+    --surface-2: #251d33;
+    --surface-3: #302542;
+    --glass-bg: #1a1525;
+    --glass-bg-strong: #1a1525;
+    --glass-border: #2a1f3d;
+    --input-bg: #130f1c;
+    --select-chevron-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23b197fc' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --shadow-sm: none !important;
+    --shadow-md: none !important;
+    --shadow-lg: none !important;
+    --radius: 3px;
+    --radius-lg: 3px;
+    --radius-xl: 3px;
+}
+
+/* ==========================================================================
+   ULTRA-OPTIMIZATION FOR LOW-SPEC COMPUTERS
+   ========================================================================== */
+
+/* 1. Disable all transitions and animations to save CPU/GPU rendering overhead */
+*, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+}
+
+/* 2. Disable heavy graphics effects (filters, blur, shadow) */
+* {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* 3. Disable gradients and use solid flat colors */
+body {
+    background: var(--bg-color) !important;
+    color-scheme: dark;
+}
+
+.brand-icon-wrapper {
+    background: var(--primary-color) !important;
+    box-shadow: none !important;
+}
+
+.app-container {
+    background: var(--bg-color) !important;
+}
+
+.sidebar {
+    background-color: var(--sidebar-bg) !important;
+    box-shadow: none !important;
+    border-right: 1px solid var(--border-color) !important;
+}
+
+/* Simple high-contrast buttons without hover scale or glow effects */
+.btn {
+    border-radius: var(--radius) !important;
+    box-shadow: none !important;
+}
+
+/* Simplify the QR Laser scan animation (which is heavy on GPU/CPU) */
+.qr-scanner-card::after {
+    display: none !important;
+}
+
+/* Remove hover animations from sidebar items */
+.nav-item:hover {
+    background-color: var(--secondary-color) !important;
+}
+
+.nav-item.active {
+    background-color: var(--secondary-hover) !important;
+    color: var(--text-main) !important;
+}
+
+/* Simplify table designs */
+.data-table tbody tr:hover {
+    background-color: var(--surface-2) !important;
+}
+
+/* Flat glass panels */
+.glass-panel {
+    background: var(--surface-color) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+/* ==========================================================================
+   BUTTONS AND INPUTS FLAT OVERRIDES
+   ========================================================================== */
+
+/* Force flat backgrounds, borders and disable shadows/gradients on buttons */
+.btn-primary {
+    background: var(--primary-color) !important;
+    color: #fff !important;
+    border: 1px solid var(--border-color) !important;
+}
+.btn-primary:hover {
+    background: var(--primary-hover) !important;
+}
+
+.btn-success {
+    background: var(--success) !important;
+    color: #130f1c !important; /* dark text for contrast on bright green */
+    border: 1px solid var(--border-color) !important;
+}
+.btn-success:hover {
+    opacity: 0.85 !important;
+}
+
+.btn-wa {
+    background: var(--wa-color) !important;
+    color: #130f1c !important;
+    border: 1px solid var(--border-color) !important;
+}
+.btn-wa:hover {
+    opacity: 0.85 !important;
+}
+
+.btn-pdf, .btn-danger {
+    background: var(--danger) !important;
+    color: #fff !important;
+    border: 1px solid var(--border-color) !important;
+}
+.btn-pdf:hover, .btn-danger:hover {
+    opacity: 0.85 !important;
+}
+
+.btn-warning {
+    background: var(--warning) !important;
+    color: #130f1c !important;
+    border: 1px solid var(--border-color) !important;
+}
+.btn-warning:hover {
+    opacity: 0.85 !important;
+}
+
+.btn-secondary, .sidebar-toggle, .secondary-button, .file-button, .clear-button {
+    background: var(--secondary-color) !important;
+    color: var(--text-main) !important;
+    border: 1px solid var(--border-color) !important;
+}
+.btn-secondary:hover, .sidebar-toggle:hover, .secondary-button:hover, .file-button:hover, .clear-button:hover {
+    background: var(--secondary-hover) !important;
+}
+
+/* Inputs, textareas and selects */
+input, select, textarea {
+    background-color: var(--input-bg) !important;
+    color: var(--text-main) !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: none !important;
+}
+
+/* Tabs sublevel styling */
+.tab-sub-btn {
+    border-radius: var(--radius) !important;
+    border: 1px solid var(--border-color) !important;
+    background: var(--secondary-color) !important;
+    color: var(--text-muted) !important;
+}
+
+.tab-sub-btn.active {
+    background: var(--primary-color) !important;
+    color: #fff !important;
+    border-color: var(--primary-color) !important;
+}
+
+.tab-sub-btn:hover:not(.active) {
+    background: var(--secondary-hover) !important;
+    color: var(--text-main) !important;
+}

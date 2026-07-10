@@ -54,7 +54,7 @@ export const settingsMethods = {
         };
 
         if (themeLink) {
-            themeLink.disabled = effectiveMode !== 'dark';
+            themeLink.disabled = (effectiveMode !== 'dark' && effectiveMode !== 'gray-lowspec');
         }
         if (lowspecLink) {
             lowspecLink.disabled = effectiveMode !== 'gray-lowspec';
