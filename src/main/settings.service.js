@@ -83,7 +83,6 @@ function getBackupSettings() {
 }
 
 function updateAppSettings(updates = {}) {
-    console.log('updateAppSettings called with:', JSON.stringify(updates));
     if (Object.prototype.hasOwnProperty.call(updates, 'business_name')) {
         const nextBusinessName = String(updates.business_name ?? '').trim() || DEFAULT_BUSINESS_NAME;
         setSettingValue('business_name', nextBusinessName);

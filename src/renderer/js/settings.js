@@ -230,12 +230,10 @@ export const settingsMethods = {
         if (!checkbox) return;
 
         const autostart = checkbox.checked;
-        console.log('saveInventoryServerSettings called, checkbox value:', autostart);
         this.renderSettingsInventoryServerStatus('Guardando preferencia...', 'info');
 
         try {
             const settings = await window.api.settings.update({ inventory_server_autostart: autostart });
-            console.log('settings update result:', settings);
             this.currentAppSettings = {
                 ...(this.currentAppSettings || {}),
                 ...(settings || {})
