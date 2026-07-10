@@ -3948,31 +3948,28 @@ body {
     font-size: 0.85rem;
 }
 
-/* Web-specific body: allow scrolling */
+/* Web-specific layouts: keep them fixed to viewport height like Electron */
 body {
-    overflow: auto;
-    height: auto;
-    min-height: 100vh;
+    overflow: hidden !important;
+    height: 100vh !important;
 }
 
 html {
-    height: auto;
-    min-height: 100%;
+    height: 100vh !important;
+    overflow: hidden !important;
 }
 
 .app-container {
-    min-height: 100vh;
-    height: auto;
+    height: 100vh !important;
 }
 
 .main-content {
-    min-height: 100vh;
-    height: auto;
+    height: 100vh !important;
 }
 
 .view-container {
-    max-height: none;
-    overflow: visible;
+    height: calc(100vh - 64px) !important;
+    overflow-y: auto !important;
 }
 
 /* Toast notification */

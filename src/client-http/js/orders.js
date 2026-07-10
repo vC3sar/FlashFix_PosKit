@@ -47,7 +47,7 @@ export const orderMethods = {
                 <td>${order.device_brand} ${order.device_model}</td>
                 <td><span class="badge ${this.getBadgeClass(order.status)}">${order.status}</span></td>
                 <td><span class="badge ${this.getWarrantyBadgeClass(order.warranty_status)}">${order.warranty_status}</span></td>
-                <td>${dashboardDate ? new Date(dashboardDate).toLocaleDateString() : '--'}</td>
+                <td>${this.formatDateShort(dashboardDate)}</td>
                 <td>
                     <button class="btn btn-sm btn-secondary" onclick="app.loadOrderDetail(${order.id})"><i class="fa-solid fa-eye"></i></button>
                 </td>

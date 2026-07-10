@@ -296,6 +296,18 @@ async function startAppServer(options = {}) {
         }
     });
 
+    // Generic QR generator
+    appInstance.get('/api/qr/generic', async (req, res) => {
+        try {
+            const { text } = req.query;
+            if (!text) return res.status(400).json({ ok: false, message: 'Texto requerido.' });
+            const dataUrl = await qrService.generateGenericQR(text);
+            res.json({ ok: true, data: dataUrl });
+        } catch (err) {
+            res.status(400).json({ ok: false, message: err.message });
+        }
+    });
+
     // ─── API: Inventory Mobile Server (warehouse) ─────────────────────────────
     appInstance.get('/api/inventory-server/status', wrap(() => inventoryServerService.getInventoryServerStatus()));
     appInstance.post('/api/inventory-server/start', wrap(async () => {

@@ -68,6 +68,11 @@ function updateWsStatusBar(state) {
     bar.className = `ws-status-bar ws-${state}`;
     if (state === 'connected') {
         text.textContent = '✓ Conectado al servidor';
+        setTimeout(() => {
+            if (bar.classList.contains('ws-connected')) {
+                bar.className = 'ws-status-bar';
+            }
+        }, 2000);
     } else if (state === 'reconnecting') {
         text.textContent = 'Reconectando con el servidor...';
     } else {
@@ -224,9 +229,7 @@ const api = {
     // QR
     qr: {
         generate:        (folio) => get(`/api/orders/${folio}/qr`),
-        generateGeneric: (text) => get(`/api/inventory/code/${encodeURIComponent(text)}`).then(p =>
-            get(`/api/inventory/${p.id}/qr`)
-        )
+        generateGeneric: (text) => get(`/api/qr/generic?text=${encodeURIComponent(text)}`)
     },
 
     // WhatsApp (not available in web)

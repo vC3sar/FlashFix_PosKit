@@ -1,7 +1,7 @@
 export const settingsMethods = {
     normalizeThemeMode(mode) {
         const normalized = String(mode || '').trim().toLowerCase();
-        if (normalized === 'light' || normalized === 'dark' || normalized === 'system' || normalized === 'gray-lowspec') {
+        if (normalized === 'light' || normalized === 'dark' || normalized === 'system' || normalized === 'purple-lowspec') {
             return normalized;
         }
         return 'system';
@@ -54,14 +54,14 @@ export const settingsMethods = {
         };
 
         if (themeLink) {
-            themeLink.disabled = (effectiveMode !== 'dark' && effectiveMode !== 'gray-lowspec');
+            themeLink.disabled = (effectiveMode !== 'dark' && effectiveMode !== 'purple-lowspec');
         }
         if (lowspecLink) {
-            lowspecLink.disabled = effectiveMode !== 'gray-lowspec';
+            lowspecLink.disabled = effectiveMode !== 'purple-lowspec';
         }
 
         document.documentElement.dataset.themeMode = nextMode;
-        document.documentElement.style.colorScheme = (effectiveMode === 'gray-lowspec' ? 'dark' : effectiveMode);
+        document.documentElement.style.colorScheme = (effectiveMode === 'purple-lowspec' ? 'dark' : effectiveMode);
 
         if (options.updateSelect !== false && themeSelect && themeSelect.value !== nextMode) {
             themeSelect.value = nextMode;
@@ -80,11 +80,11 @@ export const settingsMethods = {
         try {
             const settings = await window.api.settings.getAppSettings();
             this.applyBusinessName(settings?.business_name);
-            this.applyThemeMode(settings?.theme_mode, { updateSelect: true, saveCache: true });
+            this.applyThemeMode(this.getStoredThemeMode(), { updateSelect: true, saveCache: true });
             return settings;
         } catch (e) {
             this.applyBusinessName(this.currentAppSettings?.business_name || 'ReparaCell Cabada');
-            this.applyThemeMode(this.currentAppSettings?.theme_mode || this.getStoredThemeMode(), { updateSelect: true, saveCache: true });
+            this.applyThemeMode(this.getStoredThemeMode(), { updateSelect: true, saveCache: true });
             return this.currentAppSettings;
         }
     },
@@ -121,7 +121,7 @@ export const settingsMethods = {
                 ...(settings || {})
             };
             this.applyBusinessName(this.currentAppSettings.business_name);
-            this.applyThemeMode(this.currentAppSettings.theme_mode, { updateSelect: true, saveCache: true });
+            this.applyThemeMode(this.getStoredThemeMode(), { updateSelect: true, saveCache: true });
 
             const businessInput = document.getElementById('settings-business-name');
             if (businessInput && businessInput.value !== this.currentAppSettings.business_name) {
@@ -129,8 +129,8 @@ export const settingsMethods = {
             }
 
             const themeModeInput = document.getElementById('settings-theme-mode');
-            if (themeModeInput && themeModeInput.value !== this.normalizeThemeMode(this.currentAppSettings.theme_mode)) {
-                themeModeInput.value = this.normalizeThemeMode(this.currentAppSettings.theme_mode);
+            if (themeModeInput && themeModeInput.value !== this.getStoredThemeMode()) {
+                themeModeInput.value = this.getStoredThemeMode();
             }
 
             const autostartCheckbox = document.getElementById('settings-inventory-server-autostart');
@@ -220,16 +220,11 @@ export const settingsMethods = {
         if (!select) return;
 
         const nextMode = this.normalizeThemeMode(select.value);
-        this.renderSettingsThemeStatus('Guardando tema visual...', 'info');
+        this.renderSettingsThemeStatus('Guardando tema visual local...', 'info');
 
         try {
-            const settings = await window.api.settings.update({ theme_mode: nextMode });
-            this.currentAppSettings = {
-                ...(this.currentAppSettings || {}),
-                ...(settings || {})
-            };
-            this.applyThemeMode(this.currentAppSettings.theme_mode, { updateSelect: true, saveCache: true });
-            this.renderSettingsThemeStatus('Tema actualizado correctamente.', 'success');
+            this.applyThemeMode(nextMode, { updateSelect: true, saveCache: true });
+            this.renderSettingsThemeStatus('Tema actualizado en este dispositivo.', 'success');
         } catch (e) {
             this.renderSettingsThemeStatus('No se pudo guardar el tema: ' + e.message, 'error');
         }

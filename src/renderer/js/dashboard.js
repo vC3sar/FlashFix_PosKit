@@ -238,7 +238,7 @@ export const dashboardMethods = {
                     <td><span class="folio-badge">${order.folio}</span></td>
                     <td class="customer-cell-name">${order.customer_name || 'Sin nombre'}</td>
                     <td class="device-name">${order.device_brand} ${order.device_model}</td>
-                    <td>${new Date(order.warranty_until).toLocaleDateString()}</td>
+                    <td>${this.formatDateShort(order.warranty_until)}</td>
                     <td><span class="badge ${badgeColor}">${daysLeft} ${daysLeft === 1 ? 'día' : 'días'}</span></td>
                     <td>
                         <button class="btn btn-sm btn-secondary btn-table-action" onclick="app.viewOrderDetailFromDashboard(${order.id})">

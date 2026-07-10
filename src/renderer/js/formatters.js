@@ -22,6 +22,13 @@ export const formatMethods = {
         return date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
     },
 
+    formatDateShort(value) {
+        if (!value) return '--';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '--';
+        return date.toLocaleDateString();
+    },
+
     formatMoney(value) {
         const amount = Number(value) || 0;
         return amount.toLocaleString('es-MX', {

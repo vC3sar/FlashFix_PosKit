@@ -393,8 +393,18 @@ function listOrders(filters = {}) {
     }
 
     query += ` ORDER BY ${sortColumn} ${orderDirection}, datetime(created_at) DESC LIMIT @limit OFFSET @offset`;
-    params.limit = filters.limit || 50;
-    params.offset = filters.offset || 0;
+    
+    let limit = parseInt(filters.limit, 10);
+    if (isNaN(limit) || limit <= 0) {
+        limit = 50;
+    }
+    let offset = parseInt(filters.offset, 10);
+    if (isNaN(offset) || offset < 0) {
+        offset = 0;
+    }
+    
+    params.limit = limit;
+    params.offset = offset;
 
     return db.prepare(query).all(params);
 }
