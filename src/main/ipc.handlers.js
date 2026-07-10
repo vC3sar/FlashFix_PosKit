@@ -15,6 +15,7 @@ const statsService = require('./stats.service');
 const reportsService = require('./reports.service');
 const inventoryService = require('./inventory.service');
 const inventoryServerService = require('./inventory-server.service');
+const appServerService = require('./app-server.service');
 
 /**
  * Inicializa todos los controladores de eventos IPC (Inter-Process Communication).
@@ -160,6 +161,20 @@ function initIpcHandlers(getMainWindow) {
 
     ipcMain.handle('inventoryServer:getStatus', (event) => {
         return inventoryServerService.getInventoryServerStatus();
+    });
+
+    // App HTTP Server
+    ipcMain.handle('appServer:start', async (event) => {
+        return appServerService.startAppServer();
+    });
+
+    ipcMain.handle('appServer:stop', (event) => {
+        appServerService.stopAppServer();
+        return { stopped: true };
+    });
+
+    ipcMain.handle('appServer:getStatus', (event) => {
+        return appServerService.getAppServerStatus();
     });
 
     // Reports

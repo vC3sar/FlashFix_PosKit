@@ -6,6 +6,7 @@ const filesService = require('./files.service');
 const settingsService = require('./settings.service');
 const backupService = require('./backup.service');
 const evidenceServerService = require('./evidence-server.service');
+const appServerService = require('./app-server.service');
 const { initIpcHandlers } = require('./ipc.handlers');
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
@@ -233,6 +234,16 @@ app.whenReady().then(() => {
                 console.log('Servidor de inventario móvil auto-iniciado con éxito.');
             } catch (err) {
                 console.error('Error al auto-iniciar el servidor de inventario móvil:', err);
+            }
+        }
+
+        // Auto-iniciar App HTTP Server si está configurado
+        if (appSettings.app_server_autostart) {
+            try {
+                await appServerService.startAppServer();
+                console.log('App HTTP Server auto-iniciado con éxito.');
+            } catch (err) {
+                console.error('Error al auto-iniciar el App HTTP Server:', err);
             }
         }
 

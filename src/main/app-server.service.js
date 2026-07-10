@@ -1,0 +1,389 @@
+const path = require('path');
+const os = require('os');
+const express = require('express');
+const http = require('http');
+const { WebSocketServer } = require('ws');
+
+const ordersService = require('./orders.service');
+const salesService = require('./sales.service');
+const inventoryService = require('./inventory.service');
+const inventoryServerService = require('./inventory-server.service');
+const settingsService = require('./settings.service');
+const statsService = require('./stats.service');
+const reportsService = require('./reports.service');
+const qrService = require('./qr.service');
+
+let server = null;
+let wss = null;
+let appInstance = null;
+let httpServer = null;
+let serverPort = 3861;
+let serverBaseUrl = null;
+
+function getLocalIPv4() {
+    const nets = os.networkInterfaces();
+    const preferred = [];
+    const fallback = [];
+
+    for (const [name, entries] of Object.entries(nets)) {
+        for (const net of entries || []) {
+            if (net.family !== 'IPv4' || net.internal) continue;
+            const item = { name, address: net.address };
+            if (/wi-?fi|wireless|wlan/i.test(name)) {
+                preferred.push(item);
+            } else {
+                fallback.push(item);
+            }
+        }
+    }
+
+    return (preferred[0] || fallback[0] || null)?.address || '127.0.0.1';
+}
+
+function buildBaseUrl(port) {
+    return `http://${getLocalIPv4()}:${port}`;
+}
+
+// Broadcast a message to all connected WebSocket clients
+function broadcast(event, data) {
+    if (!wss) return;
+    const msg = JSON.stringify({ event, data });
+    wss.clients.forEach(client => {
+        if (client.readyState === 1 /* OPEN */) {
+            try { client.send(msg); } catch (_) {}
+        }
+    });
+}
+
+function wrap(fn) {
+    return async (req, res) => {
+        try {
+            const result = await fn(req, res);
+            if (!res.headersSent) {
+                res.json({ ok: true, data: result });
+            }
+        } catch (err) {
+            if (!res.headersSent) {
+                res.status(400).json({ ok: false, message: err.message });
+            }
+        }
+    };
+}
+
+async function startAppServer(options = {}) {
+    if (server) {
+        return { port: serverPort, baseUrl: serverBaseUrl };
+    }
+
+    serverPort = options.port || serverPort;
+    appInstance = express();
+    appInstance.use(express.json({ limit: '10mb' }));
+    appInstance.use(express.urlencoded({ extended: true }));
+
+    // CORS for network clients
+    appInstance.use((req, res, next) => {
+        res.header('Access-Control-Allow-Origin', '*');
+        res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+        res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+        if (req.method === 'OPTIONS') return res.sendStatus(204);
+        next();
+    });
+
+    // ─── Static Files ─────────────────────────────────────────────────────────
+    const clientDir = path.join(__dirname, '../client-http');
+    appInstance.use(express.static(clientDir));
+
+    // ─── API: Settings ────────────────────────────────────────────────────────
+    appInstance.get('/api/settings', wrap(() => settingsService.getAppSettings()));
+    appInstance.put('/api/settings', wrap(req => {
+        const result = settingsService.updateAppSettings(req.body);
+        broadcast('settings:updated', result);
+        return result;
+    }));
+
+    // ─── API: Stats / Dashboard ───────────────────────────────────────────────
+    appInstance.get('/api/stats/dashboard', wrap(() => statsService.getDashboardStats()));
+
+    // ─── API: Reports ─────────────────────────────────────────────────────────
+    appInstance.get('/api/reports', wrap(req => reportsService.getReportData(req.query)));
+
+    appInstance.post('/api/reports/pdf', async (req, res) => {
+        try {
+            const filePath = await reportsService.generateReportPdf(req.body);
+            res.download(filePath);
+        } catch (err) {
+            res.status(400).json({ ok: false, message: err.message });
+        }
+    });
+
+    // ─── API: Orders ──────────────────────────────────────────────────────────
+    appInstance.get('/api/orders', wrap(req => {
+        const orders = ordersService.listOrders(req.query);
+        return orders.map(o => ({
+            ...o,
+            warranty_status: ordersService.calculateWarrantyStatus(o)
+        }));
+    }));
+
+    appInstance.get('/api/orders/:id', wrap(req => {
+        const order = ordersService.getOrderById(Number(req.params.id));
+        if (!order) throw new Error('Orden no encontrada.');
+        order.warranty_status = ordersService.calculateWarrantyStatus(order);
+        return order;
+    }));
+
+    appInstance.post('/api/orders', wrap(req => {
+        const order = ordersService.createOrder(req.body);
+        broadcast('orders:created', order);
+        return order;
+    }));
+
+    appInstance.put('/api/orders/:id', wrap(req => {
+        const order = ordersService.updateOrder(Number(req.params.id), req.body);
+        broadcast('orders:updated', order);
+        return order;
+    }));
+
+    appInstance.post('/api/orders/:id/deliver', wrap(req => {
+        const order = ordersService.deliverOrder(Number(req.params.id));
+        broadcast('orders:updated', order);
+        return order;
+    }));
+
+    appInstance.post('/api/orders/:id/payoff', wrap(req => {
+        const order = ordersService.payOffOrder(Number(req.params.id));
+        broadcast('orders:updated', order);
+        return order;
+    }));
+
+    appInstance.post('/api/orders/:id/archive', wrap(req => {
+        const order = ordersService.archiveOrder(Number(req.params.id));
+        broadcast('orders:updated', order);
+        return order;
+    }));
+
+    appInstance.post('/api/orders/:id/trash', wrap(req => {
+        const order = ordersService.trashOrder(Number(req.params.id));
+        broadcast('orders:updated', order);
+        return order;
+    }));
+
+    appInstance.post('/api/orders/:id/restore', wrap(req => {
+        const order = ordersService.restoreOrder(Number(req.params.id));
+        broadcast('orders:updated', order);
+        return order;
+    }));
+
+    appInstance.post('/api/orders/:id/refresh-warranty', wrap(req => {
+        const order = ordersService.refreshWarrantyForOrder(Number(req.params.id));
+        broadcast('orders:updated', order);
+        return order;
+    }));
+
+    appInstance.get('/api/orders/:id/payments', wrap(req =>
+        ordersService.listPaymentsForOrder(Number(req.params.id))
+    ));
+
+    appInstance.post('/api/orders/:id/payments', wrap(req => {
+        const order = ordersService.addPayment(Number(req.params.id), req.body);
+        broadcast('orders:updated', order);
+        return order;
+    }));
+
+    appInstance.put('/api/orders/:id/payments/:paymentId', wrap(req => {
+        const order = ordersService.updatePayment(
+            Number(req.params.id),
+            Number(req.params.paymentId),
+            req.body
+        );
+        broadcast('orders:updated', order);
+        return order;
+    }));
+
+    // QR for orders
+    appInstance.get('/api/orders/:folio/qr', async (req, res) => {
+        try {
+            const dataUrl = await qrService.generateOrderQR(req.params.folio);
+            res.json({ ok: true, data: dataUrl });
+        } catch (err) {
+            res.status(400).json({ ok: false, message: err.message });
+        }
+    });
+
+    // ─── API: Sales ───────────────────────────────────────────────────────────
+    appInstance.get('/api/sales', wrap(req => salesService.listSales(req.query)));
+    appInstance.get('/api/sales/:id', wrap(req => {
+        const sale = salesService.getSaleById(Number(req.params.id));
+        if (!sale) throw new Error('Venta no encontrada.');
+        return sale;
+    }));
+
+    appInstance.post('/api/sales', wrap(req => {
+        const sale = salesService.createSale(req.body);
+        broadcast('sales:created', sale);
+        return sale;
+    }));
+
+    appInstance.post('/api/sales/:id/cancel', wrap(req => {
+        const sale = salesService.cancelSale(Number(req.params.id), req.body.reason);
+        broadcast('sales:updated', sale);
+        return sale;
+    }));
+
+    appInstance.put('/api/sales/:id/note', wrap(req => {
+        const sale = salesService.updateSaleNote(Number(req.params.id), req.body.note);
+        broadcast('sales:updated', sale);
+        return sale;
+    }));
+
+    appInstance.post('/api/sales/:id/ticket-pdf', async (req, res) => {
+        try {
+            const sale = salesService.getSaleById(Number(req.params.id));
+            if (!sale) return res.status(404).json({ ok: false, message: 'Venta no encontrada.' });
+            const filePath = await salesService.generateSaleTicket(sale);
+            res.download(filePath);
+        } catch (err) {
+            res.status(400).json({ ok: false, message: err.message });
+        }
+    });
+
+    // ─── API: Inventory ───────────────────────────────────────────────────────
+    appInstance.get('/api/inventory', wrap(req => inventoryService.listProducts(req.query)));
+    appInstance.get('/api/inventory/code/:code', wrap(req => {
+        const p = inventoryService.getProductByCode(req.params.code);
+        if (!p) throw new Error('Producto no encontrado.');
+        return p;
+    }));
+    appInstance.get('/api/inventory/:id', wrap(req => {
+        const p = inventoryService.getProductById(Number(req.params.id));
+        if (!p) throw new Error('Producto no encontrado.');
+        return p;
+    }));
+    appInstance.post('/api/inventory', wrap(req => {
+        const product = inventoryService.createProduct(req.body);
+        broadcast('inventory:created', product);
+        return product;
+    }));
+    appInstance.put('/api/inventory/:id', wrap(req => {
+        const product = inventoryService.updateProduct(Number(req.params.id), req.body);
+        broadcast('inventory:updated', product);
+        return product;
+    }));
+    appInstance.delete('/api/inventory/:id', wrap(req => {
+        inventoryService.deleteProduct(Number(req.params.id));
+        broadcast('inventory:deleted', { id: Number(req.params.id) });
+        return { deleted: true };
+    }));
+    appInstance.get('/api/inventory/:id/movements', wrap(req =>
+        inventoryService.getProductMovements(Number(req.params.id))
+    ));
+    appInstance.post('/api/inventory/:id/adjust-stock', wrap(req => {
+        const { quantity, type, concept } = req.body;
+        const product = inventoryService.adjustStock(Number(req.params.id), quantity, type, concept);
+        broadcast('inventory:updated', product);
+        return product;
+    }));
+
+    // QR for inventory
+    appInstance.get('/api/inventory/:id/qr', async (req, res) => {
+        try {
+            const product = inventoryService.getProductById(Number(req.params.id));
+            if (!product) return res.status(404).json({ ok: false, message: 'Producto no encontrado.' });
+            const dataUrl = await qrService.generateGenericQR(product.code);
+            res.json({ ok: true, data: dataUrl });
+        } catch (err) {
+            res.status(400).json({ ok: false, message: err.message });
+        }
+    });
+
+    // ─── API: Inventory Mobile Server (warehouse) ─────────────────────────────
+    appInstance.get('/api/inventory-server/status', wrap(() => inventoryServerService.getInventoryServerStatus()));
+    appInstance.post('/api/inventory-server/start', wrap(async () => {
+        const result = await inventoryServerService.startInventoryServer();
+        broadcast('inventoryServer:started', result);
+        return result;
+    }));
+    appInstance.post('/api/inventory-server/stop', wrap(() => {
+        inventoryServerService.stopInventoryServer();
+        broadcast('inventoryServer:stopped', {});
+        return { stopped: true };
+    }));
+
+    // ─── Catch-all: SPA fallback ──────────────────────────────────────────────
+    appInstance.get(/.*/, (req, res) => {
+        if (req.path.startsWith('/api/')) {
+            return res.status(404).json({ ok: false, message: 'Ruta no encontrada.' });
+        }
+        res.sendFile(path.join(clientDir, 'index.html'));
+    });
+
+    // ─── Start HTTP + WebSocket server ────────────────────────────────────────
+    httpServer = http.createServer(appInstance);
+    wss = new WebSocketServer({ server: httpServer });
+
+    wss.on('connection', (ws) => {
+        ws.on('error', () => {});
+        ws.send(JSON.stringify({ event: 'connected', data: { message: 'FlashFix App Server' } }));
+    });
+
+    await new Promise((resolve, reject) => {
+        const attemptListen = (portToUse) => {
+            httpServer.listen(portToUse, '0.0.0.0', () => {
+                const address = httpServer.address();
+                serverPort = (address && address.port) || portToUse;
+                serverBaseUrl = buildBaseUrl(serverPort);
+                server = httpServer;
+                resolve();
+            });
+
+            httpServer.on('error', (error) => {
+                if (error.code === 'EADDRINUSE' && portToUse !== 0) {
+                    attemptListen(0);
+                    return;
+                }
+                reject(error);
+            });
+        };
+
+        attemptListen(serverPort);
+    });
+
+    console.log(`[AppServer] Iniciado en ${serverBaseUrl}`);
+
+    return {
+        port: serverPort,
+        baseUrl: serverBaseUrl,
+        warning: getLocalIPv4() === '127.0.0.1' ? 'No se detectó red local Wi-Fi.' : null
+    };
+}
+
+function stopAppServer() {
+    if (wss) {
+        wss.close();
+        wss = null;
+    }
+    if (server) {
+        server.close();
+        server = null;
+        httpServer = null;
+        appInstance = null;
+        serverBaseUrl = null;
+        console.log('[AppServer] Detenido.');
+    }
+}
+
+function getAppServerStatus() {
+    return {
+        active: !!server,
+        port: serverPort,
+        baseUrl: serverBaseUrl,
+        localIp: getLocalIPv4()
+    };
+}
+
+module.exports = {
+    startAppServer,
+    stopAppServer,
+    getAppServerStatus,
+    broadcast
+};

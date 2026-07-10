@@ -1,0 +1,96 @@
+<div id="view-order-form" class="view">
+    <form id="order-form" class="modern-form">
+        <input type="hidden" id="form-order-id">
+
+        <div class="form-grid">
+            <!-- Sección: Cliente -->
+            <div class="form-section">
+                <h3><i class="fa-solid fa-user"></i> Datos del Cliente</h3>
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="f-customer_name" required>
+                </div>
+                <div class="form-group">
+                    <label>Teléfono (WhatsApp)</label>
+                    <input type="text" id="f-customer_phone">
+                </div>
+            </div>
+
+            <!-- Sección: Equipo -->
+            <div class="form-section">
+                <h3><i class="fa-solid fa-mobile-screen"></i> Datos del Equipo</h3>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label>Marca</label>
+                        <input type="text" id="f-device_brand" required>
+                    </div>
+                    <div class="form-group half">
+                        <label>Modelo</label>
+                        <input type="text" id="f-device_model" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label>Tipo</label>
+                        <select id="f-device_type">
+                            <option value="Celular">Celular</option>
+                            <option value="Tablet">Tablet</option>
+                            <option value="Laptop">Laptop</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group half">
+                        <label>IMEI / Serie</label>
+                        <input type="text" id="f-imei_serial">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección: Diagnóstico -->
+            <div class="form-section full-width">
+                <h3><i class="fa-solid fa-stethoscope"></i> Falla y Diagnóstico</h3>
+                <div class="form-group">
+                    <label>Falla Reportada por el Cliente</label>
+                    <textarea id="f-reported_issue" rows="2" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Diagnóstico Técnico / Trabajo a Realizar</label>
+                    <textarea id="f-diagnosis" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Notas del técnico</label>
+                    <textarea id="f-internal_notes" rows="3"
+                        placeholder="Observaciones internas, acuerdos o seguimiento técnico"></textarea>
+                    <small class="detail-note-help">Solo visible para el técnico. No se incluye en PDF
+                        ni en mensajes al cliente.</small>
+                </div>
+            </div>
+
+            <!-- Sección: Costos -->
+            <div class="form-section">
+                <h3><i class="fa-solid fa-money-bill-wave"></i> Costos</h3>
+                <div class="form-row">
+                    <div class="form-group third">
+                        <label>Costo Total ($)</label>
+                        <input type="number" step="1" id="f-total_cost" value="0">
+                    </div>
+                    <div class="form-group third">
+                        <label>Anticipo ($)</label>
+                        <input type="number" step="1" id="f-advance_payment" value="0">
+                    </div>
+                    <div class="form-group third">
+                        <label>Días de Garantía</label>
+                        <input type="number" id="f-warranty_days" value="30">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="btn btn-secondary"
+                onclick="app.showView('dashboard')">Cancelar</button>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Guardar
+                Orden</button>
+        </div>
+    </form>
+</div>

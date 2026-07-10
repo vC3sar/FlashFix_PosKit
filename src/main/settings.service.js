@@ -7,7 +7,7 @@ const DEFAULT_BACKUP_AUTO_ENABLED = true;
 
 function normalizeThemeMode(value) {
     const normalized = String(value ?? '').trim().toLowerCase();
-    if (normalized === 'light' || normalized === 'dark' || normalized === 'system') {
+    if (normalized === 'light' || normalized === 'dark' || normalized === 'system' || normalized === 'gray-lowspec') {
         return normalized;
     }
     return DEFAULT_THEME_MODE;
@@ -66,7 +66,8 @@ function getAppSettings() {
     return {
         business_name: getSettingValue('business_name', DEFAULT_BUSINESS_NAME) || DEFAULT_BUSINESS_NAME,
         theme_mode: normalizeThemeMode(getSettingValue('theme_mode', DEFAULT_THEME_MODE)),
-        inventory_server_autostart: normalizeBooleanSetting(getSettingValue('inventory_server_autostart', '0'), false)
+        inventory_server_autostart: normalizeBooleanSetting(getSettingValue('inventory_server_autostart', '0'), false),
+        app_server_autostart: normalizeBooleanSetting(getSettingValue('app_server_autostart', '0'), false)
     };
 }
 
@@ -96,6 +97,11 @@ function updateAppSettings(updates = {}) {
     if (Object.prototype.hasOwnProperty.call(updates, 'inventory_server_autostart')) {
         const nextAutostart = normalizeBooleanSetting(updates.inventory_server_autostart, false);
         setSettingValue('inventory_server_autostart', nextAutostart ? '1' : '0');
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'app_server_autostart')) {
+        const nextAutostart = normalizeBooleanSetting(updates.app_server_autostart, false);
+        setSettingValue('app_server_autostart', nextAutostart ? '1' : '0');
     }
 
     return getAppSettings();

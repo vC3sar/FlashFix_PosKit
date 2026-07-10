@@ -174,6 +174,10 @@ const App = {
         if (autostartCheckbox) {
             autostartCheckbox.addEventListener('change', () => this.saveInventoryServerSettings());
         }
+        const appServerAutostartCheckbox = document.getElementById('settings-app-server-autostart');
+        if (appServerAutostartCheckbox) {
+            appServerAutostartCheckbox.addEventListener('change', () => this.saveAppServerSettings());
+        }
         document.getElementById('settings-clear-confirm').addEventListener('input', () => this.updateSettingsClearButtonState());
         document.getElementById('btn-clear-sales-orders').addEventListener('click', () => this.clearSalesAndOrdersData());
         document.getElementById('btn-refresh-settings-status').addEventListener('click', () => this.loadSettings());
@@ -552,6 +556,16 @@ const App = {
         const btnSaveStockAdjustment = document.getElementById('btn-save-stock-adjustment');
         if (btnSaveStockAdjustment) {
             btnSaveStockAdjustment.addEventListener('click', () => this.applyStockAdjustment());
+        }
+
+        // App HTTP Server buttons
+        const btnStartAppServer = document.getElementById('btn-start-app-server');
+        if (btnStartAppServer) {
+            btnStartAppServer.addEventListener('click', () => this.startAppServer());
+        }
+        const btnStopAppServer = document.getElementById('btn-stop-app-server');
+        if (btnStopAppServer) {
+            btnStopAppServer.addEventListener('click', () => this.stopAppServer());
         }
     },
 

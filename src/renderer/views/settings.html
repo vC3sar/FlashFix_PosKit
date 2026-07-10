@@ -21,6 +21,7 @@
                     <option value="system">Sistema</option>
                     <option value="light">Claro</option>
                     <option value="dark">Oscuro</option>
+                    <option value="gray-lowspec">Gris (Bajo recursos)</option>
                 </select>
             </div>
 
@@ -74,6 +75,49 @@
             </div>
 
             <div class="settings-status" id="settings-inventory-server-status" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <div class="detail-card settings-card">
+        <div class="settings-header">
+            <div>
+                <h3><i class="fa-solid fa-globe" style="color: var(--primary-color);"></i> App HTTP Server (Cliente Web)</h3>
+                <p>Permite acceder a la aplicación completa desde cualquier PC o dispositivo en tu red local. El cliente web es una copia funcional de la app con lectura y escritura en tiempo real.</p>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="form-group settings-business-field" style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <label class="backup-toggle" style="margin-bottom: 0;">
+                    <input type="checkbox" id="settings-app-server-autostart">
+                    <span>Iniciar App HTTP Server automáticamente al arrancar la app</span>
+                </label>
+            </div>
+
+            <!-- Estado del servidor y enlace -->
+            <div id="app-server-status-card" class="payment-form" style="padding: 14px; border-radius: 10px; margin-bottom: 12px; display: none;">
+                <div class="sale-totals" style="margin: 0; gap: 8px;">
+                    <div>
+                        <span>Estado</span>
+                        <strong id="app-server-status-badge">–</strong>
+                    </div>
+                    <div>
+                        <span>Dirección</span>
+                        <a id="app-server-url-link" href="#" target="_blank" style="font-weight: 700; color: var(--primary-color); word-break: break-all; font-size: 0.9rem;">–</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sale-cancel-actions settings-actions" style="display: flex; gap: 10px;">
+                <button type="button" class="btn btn-primary" id="btn-start-app-server" style="flex: 1;">
+                    <i class="fa-solid fa-play"></i> Iniciar Servidor
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-stop-app-server" style="flex: 1;">
+                    <i class="fa-solid fa-stop"></i> Detener
+                </button>
+            </div>
+
+            <div class="settings-status" id="settings-app-server-status" aria-live="polite"></div>
         </div>
     </div>
 

@@ -1,0 +1,103 @@
+<div id="view-sale-detail" class="view">
+    <div class="detail-header">
+        <div>
+            <h2 id="sale-detail-folio">Venta ---</h2>
+            <span id="sale-detail-status" class="badge">---</span>
+        </div>
+        <div class="detail-actions">
+            <button type="button" class="btn btn-secondary" id="btn-back-sales"><i
+                    class="fa-solid fa-arrow-left"></i> Ventas</button>
+            <button type="button" class="btn btn-pdf" id="btn-sale-ticket"><i
+                    class="fa-solid fa-file-pdf"></i> Ticket/PDF</button>
+            <button type="button" class="btn btn-wa" id="btn-sale-whatsapp"><i
+                    class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+            <button type="button" class="btn btn-danger" id="btn-cancel-sale"><i
+                    class="fa-solid fa-ban"></i> Cancelar venta</button>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-column detail-column-left">
+            <div class="detail-card">
+                <h3>Datos generales</h3>
+                <div class="detail-summary-grid">
+                    <div class="detail-summary-item">
+                        <span class="detail-summary-label">Fecha</span>
+                        <strong id="sale-detail-date">--</strong>
+                    </div>
+                    <div class="detail-summary-item">
+                        <span class="detail-summary-label">Cliente</span>
+                        <strong id="sale-detail-customer">--</strong>
+                    </div>
+                    <div class="detail-summary-item">
+                        <span class="detail-summary-label">Teléfono</span>
+                        <strong id="sale-detail-phone">--</strong>
+                    </div>
+                    <div class="detail-summary-item">
+                        <span class="detail-summary-label">Método de pago</span>
+                        <strong id="sale-detail-payment">--</strong>
+                    </div>
+                </div>
+                <p class="date-meta"
+                    style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                    <strong>Nota:</strong> <span id="sale-detail-note">--</span>
+                    <button type="button" class="btn btn-sm btn-link" id="btn-edit-sale-note"
+                        title="Editar nota"
+                        style="padding: 0; color: var(--primary-color); background: none; border: none; cursor: pointer; display: inline-flex; align-items: center;">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                </p>
+                <div id="sale-detail-note-edit-box"
+                    style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;"
+                    hidden>
+                    <textarea id="sale-detail-note-input" rows="2"
+                        style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-body); color: var(--text-color); font-family: inherit; font-size: var(--font-size-sm); resize: vertical; outline: none;"></textarea>
+                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                        <button type="button" class="btn btn-sm btn-secondary"
+                            id="btn-cancel-sale-note-edit"
+                            style="padding: 4px 10px; font-size: var(--font-size-xs);">Cancelar</button>
+                        <button type="button" class="btn btn-sm btn-primary" id="btn-save-sale-note"
+                            style="padding: 4px 10px; font-size: var(--font-size-xs);">Guardar</button>
+                    </div>
+                </div>
+                <p class="date-meta" id="sale-cancel-reason-line" hidden><strong>Motivo de
+                        cancelación:</strong> <span id="sale-detail-cancel-reason">--</span></p>
+            </div>
+        </div>
+
+        <div class="detail-column detail-column-right">
+            <div class="detail-card">
+                <h3>Resumen de cobro</h3>
+                <div class="sale-totals">
+                    <div><span>Subtotal</span><strong>$<span
+                                id="sale-detail-subtotal">0.00</span></strong></div>
+                    <div><span>Descuento</span><strong>$<span
+                                id="sale-detail-discount">0.00</span></strong></div>
+                    <div><span>Total</span><strong>$<span id="sale-detail-total">0.00</span></strong>
+                    </div>
+                    <div><span>Recibido</span><strong>$<span
+                                id="sale-detail-received">0.00</span></strong></div>
+                    <div><span>Cambio</span><strong>$<span id="sale-detail-change">0.00</span></strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-card" style="grid-column: 1 / -1;">
+            <h3>Detalle de conceptos</h3>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Descripción</th>
+                            <th>Cantidad</th>
+                            <th>Precio unitario</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sale-detail-items"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

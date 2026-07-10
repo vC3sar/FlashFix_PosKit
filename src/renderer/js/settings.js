@@ -1,7 +1,7 @@
 export const settingsMethods = {
     normalizeThemeMode(mode) {
         const normalized = String(mode || '').trim().toLowerCase();
-        if (normalized === 'light' || normalized === 'dark' || normalized === 'system') {
+        if (normalized === 'light' || normalized === 'dark' || normalized === 'system' || normalized === 'gray-lowspec') {
             return normalized;
         }
         return 'system';
@@ -45,6 +45,7 @@ export const settingsMethods = {
         const nextMode = this.normalizeThemeMode(mode);
         const effectiveMode = this.getEffectiveThemeMode(nextMode);
         const themeLink = document.getElementById('theme-stylesheet');
+        const lowspecLink = document.getElementById('lowspec-theme-stylesheet');
         const themeSelect = document.getElementById('settings-theme-mode');
 
         this.currentAppSettings = {
@@ -55,9 +56,12 @@ export const settingsMethods = {
         if (themeLink) {
             themeLink.disabled = effectiveMode !== 'dark';
         }
+        if (lowspecLink) {
+            lowspecLink.disabled = effectiveMode !== 'gray-lowspec';
+        }
 
         document.documentElement.dataset.themeMode = nextMode;
-        document.documentElement.style.colorScheme = effectiveMode;
+        document.documentElement.style.colorScheme = (effectiveMode === 'gray-lowspec' ? 'dark' : effectiveMode);
 
         if (options.updateSelect !== false && themeSelect && themeSelect.value !== nextMode) {
             themeSelect.value = nextMode;
@@ -133,6 +137,12 @@ export const settingsMethods = {
             if (autostartCheckbox) {
                 autostartCheckbox.checked = !!this.currentAppSettings.inventory_server_autostart;
             }
+
+            const appServerAutostartCheckbox = document.getElementById('settings-app-server-autostart');
+            if (appServerAutostartCheckbox) {
+                appServerAutostartCheckbox.checked = !!this.currentAppSettings.app_server_autostart;
+            }
+            await this.loadAppServerStatus().catch(() => {});
 
             const orders = Number(counts.orders || 0);
             const sales = Number(counts.sales || 0);
@@ -286,5 +296,87 @@ export const settingsMethods = {
         } catch (e) {
             this.renderSettingsStatus('No se pudo completar la limpieza: ' + e.message, 'error');
         }
+    },
+
+    renderSettingsAppServerStatus(message, variant = 'default') {
+        const status = document.getElementById('settings-app-server-status');
+        if (!status) return;
+        status.textContent = message;
+        status.className = `settings-status is-${variant}`;
+    },
+
+    async loadAppServerStatus() {
+        if (!window.api?.appServer) return;
+        try {
+            const info = await window.api.appServer.getStatus();
+            const card = document.getElementById('app-server-status-card');
+            const badge = document.getElementById('app-server-status-badge');
+            const urlLink = document.getElementById('app-server-url-link');
+            const btnStart = document.getElementById('btn-start-app-server');
+            const btnStop = document.getElementById('btn-stop-app-server');
+
+            if (card) card.style.display = info.active ? '' : 'none';
+            if (badge) {
+                badge.textContent = info.active ? 'Activo' : 'Detenido';
+                badge.style.color = info.active ? 'var(--success)' : 'var(--text-muted)';
+            }
+            if (urlLink && info.baseUrl) {
+                urlLink.href = info.baseUrl;
+                urlLink.textContent = info.baseUrl;
+            }
+            if (btnStart) btnStart.disabled = info.active;
+            if (btnStop) btnStop.disabled = !info.active;
+        } catch (e) {
+            // No critical
+        }
+    },
+
+    async startAppServer() {
+        if (!window.api?.appServer) return;
+        this.renderSettingsAppServerStatus('Iniciando App HTTP Server...', 'info');
+        const btnStart = document.getElementById('btn-start-app-server');
+        const btnStop = document.getElementById('btn-stop-app-server');
+        if (btnStart) btnStart.disabled = true;
+        try {
+            const info = await window.api.appServer.start();
+            if (info.warning) {
+                this.renderSettingsAppServerStatus(`⚠ Servidor iniciado. ${info.warning}`, 'warning');
+            } else {
+                this.renderSettingsAppServerStatus(`Servidor activo en ${info.baseUrl}`, 'success');
+            }
+        } catch (e) {
+            this.renderSettingsAppServerStatus('Error al iniciar: ' + e.message, 'error');
+            if (btnStart) btnStart.disabled = false;
+        }
+        await this.loadAppServerStatus();
+    },
+
+    async stopAppServer() {
+        if (!window.api?.appServer) return;
+        this.renderSettingsAppServerStatus('Deteniendo App HTTP Server...', 'info');
+        const btnStop = document.getElementById('btn-stop-app-server');
+        if (btnStop) btnStop.disabled = true;
+        try {
+            await window.api.appServer.stop();
+            this.renderSettingsAppServerStatus('Servidor detenido.', 'success');
+        } catch (e) {
+            this.renderSettingsAppServerStatus('Error al detener: ' + e.message, 'error');
+        }
+        await this.loadAppServerStatus();
+    },
+
+    async saveAppServerSettings() {
+        const checkbox = document.getElementById('settings-app-server-autostart');
+        if (!checkbox) return;
+        const autostart = checkbox.checked;
+        this.renderSettingsAppServerStatus('Guardando preferencia...', 'info');
+        try {
+            const settings = await window.api.settings.update({ app_server_autostart: autostart });
+            this.currentAppSettings = { ...(this.currentAppSettings || {}), ...(settings || {}) };
+            this.renderSettingsAppServerStatus('Preferencia guardada.', 'success');
+        } catch (e) {
+            this.renderSettingsAppServerStatus('No se pudo guardar: ' + e.message, 'error');
+        }
     }
 };
+

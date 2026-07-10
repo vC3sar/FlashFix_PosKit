@@ -1,0 +1,104 @@
+<div id="view-sale-form" class="view">
+    <div class="detail-header">
+        <div>
+            <h2 class="sale-register-title"><i class="fa-solid fa-cash-register"></i> Caja</h2>
+            <span class="badge sale-register-badge"><i class="fa-solid fa-arrow-trend-up"></i>
+                Entradas</span>
+        </div>
+        <div class="detail-actions">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-sale-form"><i
+                    class="fa-solid fa-arrow-left"></i> Volver</button>
+            <button type="button" class="btn btn-success" id="btn-complete-sale"><i
+                    class="fa-solid fa-check"></i> Finalizar venta</button>
+        </div>
+    </div>
+
+    <div class="sale-layout">
+        <div class="detail-card sale-entry-card">
+            <h3>Agregar concepto</h3>
+            <div class="sale-item-form">
+                <div class="form-group sale-description-field" style="position: relative;">
+                    <label>Descripción del producto o servicio</label>
+                    <input type="text" id="sale-item-description"
+                        placeholder="Ej. Cargador, mica, servicio express" autocomplete="off">
+                    <div id="sale-autocomplete-list" class="autocomplete-suggestions" hidden></div>
+                </div>
+                <div class="form-group">
+                    <label>Cantidad</label>
+                    <input type="number" step="1" min="1" id="sale-item-quantity" class="date-input"
+                        value="1">
+                </div>
+                <div class="form-group">
+                    <label>Precio unitario</label>
+                    <input type="number" step="1" min="0" id="sale-item-price" class="date-input"
+                        placeholder="0">
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-add-sale-item"><i
+                        class="fa-solid fa-plus"></i> Agregar al carrito</button>
+            </div>
+
+            <div class="sale-cart-list" id="sale-cart-list"></div>
+        </div>
+
+        <div class="detail-card sale-summary-card">
+            <div class="sale-summary-header">
+                <div>
+                    <h3>Cobro</h3>
+                    <p>Revisa el total antes de finalizar la venta.</p>
+                </div>
+            </div>
+
+            <div class="sale-totals sale-totals-primary">
+                <div><span>Subtotal</span><strong>$<span id="sale-subtotal">0.00</span></strong></div>
+                <div><span>Descuento</span><strong>$<span
+                            id="sale-discount-display">0.00</span></strong></div>
+                <div><span>Total</span><strong>$<span id="sale-total">0.00</span></strong></div>
+                <div id="sale-change-row"><span>Cambio</span><strong>$<span
+                            id="sale-change">0.00</span></strong></div>
+            </div>
+
+            <div class="sale-summary-section">
+                <h4>Pago</h4>
+                <div class="sale-payment-grid">
+                    <div class="form-group">
+                        <label>Método de pago</label>
+                        <select id="sale-payment-method" class="select-input">
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Transferencia">Transferencia</option>
+                            <option value="Tarjeta">Tarjeta</option>
+                            <option value="Mixto">Mixto</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="sale-cash-received-group">
+                        <label>Monto recibido</label>
+                        <input type="number" step="1" min="0" id="sale-cash-received" class="date-input"
+                            placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Descuento</label>
+                        <input type="number" step="1" min="0" id="sale-discount" class="date-input"
+                            placeholder="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="sale-summary-section">
+                <h4>Cliente</h4>
+                <div class="sale-customer-grid">
+                    <div class="form-group">
+                        <label>Cliente</label>
+                        <input type="text" id="sale-customer-name" placeholder="Público general">
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="text" id="sale-customer-phone" placeholder="Opcional">
+                    </div>
+                    <div class="form-group sale-note-field">
+                        <label>Nota</label>
+                        <textarea id="sale-note" rows="2" placeholder="Opcional"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

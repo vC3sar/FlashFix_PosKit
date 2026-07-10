@@ -1,0 +1,113 @@
+<div id="view-inventory" class="view">
+    <div class="tabs-sublevel" style="margin-bottom: 20px;">
+        <button class="tab-sub-btn active" id="tab-btn-catalog"><i
+                class="fa-solid fa-boxes-stacked"></i> Catálogo</button>
+        <button class="tab-sub-btn" id="tab-btn-mobile-server"><i class="fa-solid fa-server"></i>
+            Servidor</button>
+    </div>
+
+    <!-- Sección: Catálogo de Inventario -->
+    <div id="inventory-catalog-section">
+        <div class="sales-toolbar">
+            <div class="search-bar-container sales-searchbar">
+                <div class="sales-search-field">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="inventory-search-input"
+                        placeholder="Buscar por código, nombre, descripción o ubicación..."
+                        class="search-input">
+                </div>
+                <select id="inventory-category-filter" class="select-input">
+                    <option value="">Todas las categorías</option>
+                    <option value="Refacciones">Refacciones</option>
+                    <option value="Accesorios">Accesorios</option>
+                    <option value="Herramientas">Herramientas</option>
+                    <option value="Servicios">Servicios</option>
+                    <option value="Otros">Otros</option>
+                </select>
+                <select id="inventory-stock-filter" class="select-input">
+                    <option value="">Todos los niveles</option>
+                    <option value="low">Stock Bajo</option>
+                    <option value="out">Sin Existencias (Agotados)</option>
+                    <option value="alert">Alertas (Bajo o Agotado)</option>
+                </select>
+                <button id="btn-inventory-search" class="btn btn-secondary"><i
+                        class="fa-solid fa-search"></i>
+                    Buscar</button>
+            </div>
+            <button id="btn-new-product" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Nuevo
+                producto</button>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Ubicación</th>
+                        <th>Existencia</th>
+                        <th>Costo</th>
+                        <th>P. Venta</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="inventory-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Sección: Servidor Móvil de Inventario & Etiquetas -->
+    <div id="inventory-server-section" style="display: none;">
+        <div class="detail-grid"
+            style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+
+            <!-- Tarjeta: Servidor de Inventario Móvil -->
+            <div class="detail-card" id="card-inventory-server-status">
+                <h3>Servidor de Inventario Móvil</h3>
+                <p class="date-meta" style="margin-bottom: 12px;">Activa una web local temporal para
+                    buscar piezas e identificar gavetas escaneando sus códigos QR desde tu celular.</p>
+
+                <div style="display: flex; flex-direction: column; gap: 16px; margin: 15px 0;">
+                    <div class="payment-form" style="display: flex; flex-direction: column; gap: 12px;">
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                            <span class="detail-summary-label">Estado del Servidor</span>
+                            <strong id="inventory-server-status-text"
+                                class="badge status-cancelado">Inactivo</strong>
+                        </div>
+                        <div id="inventory-server-url-block"
+                            style="display: none; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                            <span class="detail-summary-label">Enlace Móvil</span>
+                            <strong style="color: var(--primary-light); font-size: 0.95rem;"
+                                id="inventory-server-url">http://--:--</strong>
+                        </div>
+                    </div>
+
+                    <!-- QR del servidor para escaneo rápido con el celular -->
+                    <div id="inventory-server-qr-wrapper"
+                        style="display: none; flex-direction: column; align-items: center; gap: 8px;">
+                        <span class="detail-summary-label">Escanea con tu celular para abrir</span>
+                        <div
+                            style="background: white; padding: 8px; border-radius: 8px; border: 1px solid var(--border-color); width: 170px; height: 170px; display: flex; align-items: center; justify-content: center;">
+                            <img id="inventory-server-qr-image"
+                                style="max-width: 100%; max-height: 100%;" alt="QR del Servidor">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn btn-success btn-block"
+                            id="btn-start-inventory-server" style="flex: 1;"><i
+                                class="fa-solid fa-play"></i> Iniciar Servidor</button>
+                        <button type="button" class="btn btn-danger btn-block"
+                            id="btn-stop-inventory-server" style="flex: 1; display: none;"><i
+                                class="fa-solid fa-stop"></i> Detener Servidor</button>
+                    </div>
+
+                    <div id="inventory-server-warning" class="dev-warning"
+                        style="display: none; margin-top: 5px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

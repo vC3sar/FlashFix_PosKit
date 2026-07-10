@@ -1,0 +1,47 @@
+<div id="view-dashboard" class="view">
+    <div class="search-bar-container">
+        <input type="text" id="search-input" placeholder="Buscar por Folio, Nombre, Teléfono o IMEI..."
+            class="search-input">
+        <select id="lifecycle-filter" class="select-input">
+            <option value="active">Activas</option>
+            <option value="archived">Archivadas</option>
+            <option value="trash">Papelera</option>
+            <option value="all">Todas</option>
+        </select>
+        <select id="status-filter" class="select-input">
+            <option value="">Todos los Estados</option>
+            <option value="Recibido">Recibido</option>
+            <option value="En revisión">En revisión</option>
+            <option value="En reparación">En reparación</option>
+            <option value="Listo para entregar">Listo para entregar</option>
+            <option value="Entregado">Entregado</option>
+            <option value="En garantía">En garantía</option>
+            <option value="Cancelado">Cancelado</option>
+        </select>
+        <select id="sort-order-filter" class="select-input">
+            <option value="DESC">Más recientes primero</option>
+            <option value="ASC">Más antiguos primero</option>
+        </select>
+        <button id="btn-search" class="btn btn-primary"><i class="fa-solid fa-search"></i>
+            Buscar</button>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Folio</th>
+                    <th>Cliente</th>
+                    <th>Equipo</th>
+                    <th>Estado</th>
+                    <th>Garantía</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="orders-tbody">
+                <!-- Filas inyectadas por JS -->
+            </tbody>
+        </table>
+    </div>
+</div>

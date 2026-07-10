@@ -43,6 +43,11 @@ contextBridge.exposeInMainWorld('api', {
         stop: () => ipcRenderer.invoke('inventoryServer:stop'),
         getStatus: () => ipcRenderer.invoke('inventoryServer:getStatus')
     },
+    appServer: {
+        start: () => ipcRenderer.invoke('appServer:start'),
+        stop: () => ipcRenderer.invoke('appServer:stop'),
+        getStatus: () => ipcRenderer.invoke('appServer:getStatus')
+    },
     reports: {
         generate: (params) => ipcRenderer.invoke('reports:generate', params),
         exportPdf: (reportData) => ipcRenderer.invoke('reports:exportPdf', reportData)
