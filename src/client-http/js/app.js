@@ -1,52 +1,13 @@
-// ─── Load HTTP API adapter first (creates window.api) ──────────────────────
-import './api.js';
-
 import { formatMethods } from './formatters.js';
 import { chartMethods } from './charts.js';
+import { backupMethods } from './backups.js';
+import { evidenceMethods } from './evidenceCapture.js';
 import { orderMethods } from './orders.js';
 import { saleMethods } from './sales.js';
 import { dashboardMethods } from './dashboard.js';
 import { settingsMethods } from './settings.js';
 import { reportsMethods } from './reports.js';
 import { inventoryMethods } from './inventory.js';
-
-// Minimal stubs for Electron-only modules so shared code doesn't break
-const backupMethods = {
-    loadBackupSettings() { return Promise.resolve(); },
-    createBackupNow() { window.api?.backup?.create(); },
-    chooseBackupFolder() {},
-    resetBackupFolder() {},
-    renderBackupStatus() {},
-    exportData() { window.api?.data?.export(); },
-    importData() { window.api?.data?.import(); },
-    handleBackupTableClick() {},
-    hideBackupRestoreModal() {},
-    confirmRestoreBackup() {},
-    saveBackupPreferences() {},
-    renderBackupList() {},
-    scheduleBackupListRefresh() {},
-    clearBackupListRefresh() {}
-};
-
-const evidenceMethods = {
-    startEvidenceCapture() { return Promise.resolve(); },
-    closeEvidenceCapture() { return Promise.resolve(); },
-    refreshEvidenceInfo() { return Promise.resolve(); },
-    openEvidenceFolder() {},
-    renderEvidenceSection() {},
-    renderEvidenceViewer() {},
-    openEvidenceViewer() {},
-    closeEvidenceViewer() {},
-    showNextEvidencePhoto() {},
-    showPreviousEvidencePhoto() {},
-    isEvidenceViewerOpen() { return false; },
-    setupDevPanel() {},
-    renderDevPanel() {},
-    copyCurrentCaptureUrl() {},
-    openCurrentCaptureUrl() {},
-    clearEvidencePolling() {},
-    lastEvidenceInfo: null
-};
 
 const App = {
     currentOrder: null,
@@ -66,7 +27,7 @@ const App = {
     backupRefreshTimer: null,
     backupOperationInProgress: false,
     currentAppSettings: {
-        business_name: 'FlashFix',
+        business_name: 'ReparaCell Cabada',
         theme_mode: 'system'
     },
     evidenceViewerIndex: -1,
@@ -78,7 +39,6 @@ const App = {
     currentPaymentViewType: 'list',
     isDev: false,
     lastEvidenceInfo: null,
-    dashboardStatsData: null,
 
     // Merge modular sections onto the App object
     ...formatMethods,
@@ -93,17 +53,25 @@ const App = {
     ...inventoryMethods,
 
     async init() {
-        this.isDev = false;
+        this.isDev = !!window.api.runtime?.isDev;
         this.applyThemeMode(this.getStoredThemeMode());
-
-        // Load modular HTML views
+        
+        // Cargar vistas modulares de HTML
         await this.loadViews();
-
+        
+        // Cargar últimos estados guardados
         this.currentChartType = localStorage.getItem('currentChartType') || 'line';
         this.currentPaymentViewType = localStorage.getItem('currentPaymentViewType') || 'list';
 
+        if (window.api.backup?.onStatus) {
+            window.api.backup.onStatus((payload) => {
+                if (!payload?.message) return;
+                this.renderBackupStatus(payload.message, payload.variant || 'info');
+            });
+        }
         this.bindEvents();
-
+        
+        // Sincronizar clases activas en botones
         document.querySelectorAll('.btn-chart-type').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.type === this.currentChartType);
         });
@@ -112,6 +80,8 @@ const App = {
         });
 
         this.setupSidebarCollapse();
+        this.setupKpiCajaPrivacy();
+        this.setupDevPanel();
         this.setupSystemThemeListener();
         this.loadAppSettings().catch(() => {});
         this.initReports();
@@ -159,16 +129,19 @@ const App = {
         document.querySelectorAll('.nav-item').forEach(el => {
             el.addEventListener('click', (e) => {
                 e.preventDefault();
-
+                
+                // Si es el botón de "Otros", alternar el estado del desplegable
                 if (e.currentTarget.id === 'btn-toggle-otros') {
                     const dropdown = document.getElementById('nav-dropdown-otros');
-                    if (dropdown) dropdown.classList.toggle('is-open');
+                    if (dropdown) {
+                        dropdown.classList.toggle('is-open');
+                    }
                     return;
                 }
 
                 document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
                 e.currentTarget.classList.add('active');
-
+                
                 const targetView = e.currentTarget.dataset.view;
                 if (targetView === 'order-form') {
                     const formOrderId = document.getElementById('form-order-id');
@@ -176,49 +149,104 @@ const App = {
                     const orderForm = document.getElementById('order-form');
                     if (orderForm) orderForm.reset();
                 }
-
+                
                 this.showView(targetView);
             });
         });
 
-        document.getElementById('btn-search')?.addEventListener('click', () => this.loadOrders());
-        document.getElementById('search-input')?.addEventListener('input', () => this.scheduleOrderSearch());
-        document.getElementById('search-input')?.addEventListener('keypress', (e) => {
+        document.getElementById('btn-search').addEventListener('click', () => this.loadOrders());
+        document.getElementById('search-input').addEventListener('input', () => this.scheduleOrderSearch());
+        document.getElementById('search-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') this.loadOrders();
         });
-        document.getElementById('lifecycle-filter')?.addEventListener('change', () => this.scheduleOrderSearch(0));
-        document.getElementById('status-filter')?.addEventListener('change', () => this.scheduleOrderSearch(0));
-        document.getElementById('sort-order-filter')?.addEventListener('change', () => this.scheduleOrderSearch(0));
+        document.getElementById('lifecycle-filter').addEventListener('change', () => this.scheduleOrderSearch(0));
+        document.getElementById('status-filter').addEventListener('change', () => this.scheduleOrderSearch(0));
+        document.getElementById('sort-order-filter').addEventListener('change', () => this.scheduleOrderSearch(0));
 
-        document.getElementById('btn-sales-search')?.addEventListener('click', () => this.loadSales());
-        document.getElementById('sales-search-input')?.addEventListener('input', () => this.scheduleSalesSearch());
-        document.getElementById('sales-search-input')?.addEventListener('keypress', (e) => {
+        document.getElementById('btn-sales-search').addEventListener('click', () => this.loadSales());
+        document.getElementById('sales-search-input').addEventListener('input', () => this.scheduleSalesSearch());
+        document.getElementById('sales-search-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') this.loadSales();
         });
-        document.getElementById('sales-status-filter')?.addEventListener('change', () => this.scheduleSalesSearch(0));
-        document.getElementById('btn-save-business-name')?.addEventListener('click', () => this.saveBusinessName());
-        document.getElementById('btn-save-theme-mode')?.addEventListener('click', () => this.saveThemeMode());
+        const salesStatusFilter = document.getElementById('sales-status-filter');
+        if (salesStatusFilter) {
+            salesStatusFilter.addEventListener('change', () => this.scheduleSalesSearch(0));
+        }
+
+        const btnSaveBusiness = document.getElementById('btn-save-business-name');
+        if (btnSaveBusiness) {
+            btnSaveBusiness.addEventListener('click', () => this.saveBusinessName());
+        }
+
+        const btnSaveTheme = document.getElementById('btn-save-theme-mode');
+        if (btnSaveTheme) {
+            btnSaveTheme.addEventListener('click', () => this.saveThemeMode());
+        }
 
         const autostartCheckbox = document.getElementById('settings-inventory-server-autostart');
         if (autostartCheckbox) {
             autostartCheckbox.addEventListener('change', () => this.saveInventoryServerSettings());
         }
+
         const appServerAutostartCheckbox = document.getElementById('settings-app-server-autostart');
         if (appServerAutostartCheckbox) {
             appServerAutostartCheckbox.addEventListener('change', () => this.saveAppServerSettings());
         }
 
-        document.getElementById('settings-clear-confirm')?.addEventListener('input', () => this.updateSettingsClearButtonState());
-        document.getElementById('btn-clear-sales-orders')?.addEventListener('click', () => this.clearSalesAndOrdersData());
-        document.getElementById('btn-refresh-settings-status')?.addEventListener('click', () => this.loadSettings());
-        document.getElementById('btn-choose-backup-folder')?.addEventListener('click', () => this.chooseBackupFolder());
-        document.getElementById('btn-reset-backup-folder')?.addEventListener('click', () => this.resetBackupFolder());
-        document.getElementById('btn-backup-now')?.addEventListener('click', () => this.createBackupNow());
-        document.getElementById('btn-refresh-backups')?.addEventListener('click', () => this.loadBackupSettings());
-        document.getElementById('btn-export-data')?.addEventListener('click', () => this.exportData());
-        document.getElementById('btn-import-data')?.addEventListener('click', () => this.importData());
-        document.getElementById('backup-auto-enabled')?.addEventListener('change', () => this.saveBackupPreferences());
-        document.getElementById('backup-max-backups')?.addEventListener('change', () => this.saveBackupPreferences());
+        const clearConfirm = document.getElementById('settings-clear-confirm');
+        if (clearConfirm) {
+            clearConfirm.addEventListener('input', () => this.updateSettingsClearButtonState());
+        }
+
+        const btnClearSalesOrders = document.getElementById('btn-clear-sales-orders');
+        if (btnClearSalesOrders) {
+            btnClearSalesOrders.addEventListener('click', () => this.clearSalesAndOrdersData());
+        }
+
+        const btnRefreshSettings = document.getElementById('btn-refresh-settings-status');
+        if (btnRefreshSettings) {
+            btnRefreshSettings.addEventListener('click', () => this.loadSettings());
+        }
+
+        const btnChooseBackup = document.getElementById('btn-choose-backup-folder');
+        if (btnChooseBackup) {
+            btnChooseBackup.addEventListener('click', () => this.chooseBackupFolder());
+        }
+
+        const btnResetBackup = document.getElementById('btn-reset-backup-folder');
+        if (btnResetBackup) {
+            btnResetBackup.addEventListener('click', () => this.resetBackupFolder());
+        }
+
+        const btnBackupNow = document.getElementById('btn-backup-now');
+        if (btnBackupNow) {
+            btnBackupNow.addEventListener('click', () => this.createBackupNow());
+        }
+
+        const btnRefreshBackups = document.getElementById('btn-refresh-backups');
+        if (btnRefreshBackups) {
+            btnRefreshBackups.addEventListener('click', () => this.loadBackupSettings());
+        }
+
+        const btnExportData = document.getElementById('btn-export-data');
+        if (btnExportData) {
+            btnExportData.addEventListener('click', () => this.exportData());
+        }
+
+        const btnImportData = document.getElementById('btn-import-data');
+        if (btnImportData) {
+            btnImportData.addEventListener('click', () => this.importData());
+        }
+
+        const backupAutoEnabled = document.getElementById('backup-auto-enabled');
+        if (backupAutoEnabled) {
+            backupAutoEnabled.addEventListener('change', () => this.saveBackupPreferences());
+        }
+
+        const backupMaxBackups = document.getElementById('backup-max-backups');
+        if (backupMaxBackups) {
+            backupMaxBackups.addEventListener('change', () => this.saveBackupPreferences());
+        }
 
         const backupTableBody = document.getElementById('backups-tbody');
         if (backupTableBody) {
@@ -234,34 +262,59 @@ const App = {
             });
         }
 
-        document.getElementById('btn-confirm-restore-backup')?.addEventListener('click', () => this.confirmRestoreBackup());
-        document.getElementById('btn-dismiss-restore-backup')?.addEventListener('click', () => this.hideBackupRestoreModal());
-        document.getElementById('btn-dismiss-restore-backup-bottom')?.addEventListener('click', () => this.hideBackupRestoreModal());
+        const btnConfirmRestore = document.getElementById('btn-confirm-restore-backup');
+        if (btnConfirmRestore) {
+            btnConfirmRestore.addEventListener('click', () => this.confirmRestoreBackup());
+        }
 
-        document.getElementById('btn-new-sale')?.addEventListener('click', () => {
+        const btnDismissRestore = document.getElementById('btn-dismiss-restore-backup');
+        if (btnDismissRestore) {
+            btnDismissRestore.addEventListener('click', () => this.hideBackupRestoreModal());
+        }
+
+        const btnDismissRestoreBottom = document.getElementById('btn-dismiss-restore-backup-bottom');
+        if (btnDismissRestoreBottom) {
+            btnDismissRestoreBottom.addEventListener('click', () => this.hideBackupRestoreModal());
+        }
+        document.getElementById('btn-new-sale').addEventListener('click', () => {
             this.resetSaleForm();
             this.showView('sale-form');
         });
-        document.getElementById('btn-cancel-sale-form')?.addEventListener('click', () => this.showView('sales'));
-        document.getElementById('btn-add-sale-item')?.addEventListener('click', () => this.addSaleCartItem());
-        document.getElementById('btn-complete-sale')?.addEventListener('click', () => this.completeSale());
-        document.getElementById('sale-discount')?.addEventListener('input', () => this.renderSaleCart());
-        document.getElementById('sale-cash-received')?.addEventListener('input', () => this.renderSaleCart());
-        document.getElementById('sale-payment-method')?.addEventListener('change', () => this.updateSalePaymentFields());
-        document.getElementById('btn-back-sales')?.addEventListener('click', () => this.showView('sales'));
-        document.getElementById('btn-sale-ticket')?.addEventListener('click', () => this.generateSaleTicket());
-        document.getElementById('btn-sale-whatsapp')?.addEventListener('click', () => this.openSaleWhatsApp());
-        document.getElementById('btn-cancel-sale')?.addEventListener('click', () => this.cancelCurrentSale());
-        document.getElementById('btn-confirm-cancel-sale')?.addEventListener('click', () => this.confirmCancelCurrentSale());
-        document.getElementById('btn-dismiss-cancel-sale')?.addEventListener('click', () => this.hideSaleCancelPanel());
-        document.getElementById('btn-dismiss-cancel-sale-bottom')?.addEventListener('click', () => this.hideSaleCancelPanel());
+        document.getElementById('btn-cancel-sale-form').addEventListener('click', () => this.showView('sales'));
+        document.getElementById('btn-add-sale-item').addEventListener('click', () => this.addSaleCartItem());
+        document.getElementById('btn-complete-sale').addEventListener('click', () => this.completeSale());
+        document.getElementById('sale-discount').addEventListener('input', () => this.renderSaleCart());
+        document.getElementById('sale-cash-received').addEventListener('input', () => this.renderSaleCart());
+        document.getElementById('sale-payment-method').addEventListener('change', () => this.updateSalePaymentFields());
+        document.getElementById('btn-back-sales').addEventListener('click', () => this.showView('sales'));
+        document.getElementById('btn-sale-ticket').addEventListener('click', () => this.generateSaleTicket());
+        document.getElementById('btn-sale-whatsapp').addEventListener('click', () => this.openSaleWhatsApp());
+        document.getElementById('btn-cancel-sale').addEventListener('click', () => this.cancelCurrentSale());
+        document.getElementById('btn-confirm-cancel-sale').addEventListener('click', () => this.confirmCancelCurrentSale());
+        document.getElementById('btn-dismiss-cancel-sale').addEventListener('click', () => this.hideSaleCancelPanel());
+        document.getElementById('btn-dismiss-cancel-sale-bottom').addEventListener('click', () => this.hideSaleCancelPanel());
 
-        document.getElementById('btn-edit-sale-note')?.addEventListener('click', () => this.showSaleNoteEditBox());
-        document.getElementById('btn-cancel-sale-note-edit')?.addEventListener('click', () => this.hideSaleNoteEditBox());
-        document.getElementById('btn-save-sale-note')?.addEventListener('click', () => this.saveSaleNoteUpdate());
+        const btnEditSaleNote = document.getElementById('btn-edit-sale-note');
+        if (btnEditSaleNote) {
+            btnEditSaleNote.addEventListener('click', () => this.showSaleNoteEditBox());
+        }
+        const btnCancelSaleNoteEdit = document.getElementById('btn-cancel-sale-note-edit');
+        if (btnCancelSaleNoteEdit) {
+            btnCancelSaleNoteEdit.addEventListener('click', () => this.hideSaleNoteEditBox());
+        }
+        const btnSaveSaleNote = document.getElementById('btn-save-sale-note');
+        if (btnSaveSaleNote) {
+            btnSaveSaleNote.addEventListener('click', () => this.saveSaleNoteUpdate());
+        }
 
-        document.getElementById('btn-generate-report')?.addEventListener('click', () => this.loadReport());
-        document.getElementById('btn-export-report-pdf')?.addEventListener('click', () => this.exportReportPdf());
+        const btnGenerateReport = document.getElementById('btn-generate-report');
+        if (btnGenerateReport) {
+            btnGenerateReport.addEventListener('click', () => this.loadReport());
+        }
+        const btnExportReportPdf = document.getElementById('btn-export-report-pdf');
+        if (btnExportReportPdf) {
+            btnExportReportPdf.addEventListener('click', () => this.exportReportPdf());
+        }
         document.querySelectorAll('.btn-report-shortcut').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 this.setQuickDateRange(e.currentTarget.dataset.range);
@@ -273,56 +326,90 @@ const App = {
             sidebarToggle.addEventListener('click', () => this.toggleSidebarCollapse());
         }
 
-        document.getElementById('order-form')?.addEventListener('submit', async (e) => {
+        document.getElementById('order-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             await this.saveOrder();
         });
 
-        // Order detail buttons
-        document.getElementById('btn-d-pdf')?.addEventListener('click', async () => {
+        document.getElementById('btn-d-pdf').addEventListener('click', async () => {
             if (this.currentOrder) {
-                window.api.pdf.generate(this.currentOrder);
+                try {
+                    await window.api.pdf.generate(this.currentOrder);
+                } catch (e) {
+                    alert('Error generando PDF: ' + e.message);
+                }
             }
         });
-        document.getElementById('btn-d-wa-received')?.addEventListener('click', () => {
+
+        document.getElementById('btn-d-wa-received').addEventListener('click', () => {
             if (this.currentOrder) window.api.whatsapp.open(this.currentOrder, 'received');
         });
-        document.getElementById('btn-d-wa-ready')?.addEventListener('click', () => {
+
+        document.getElementById('btn-d-wa-ready').addEventListener('click', () => {
             if (this.currentOrder) window.api.whatsapp.open(this.currentOrder, 'ready');
         });
-        document.getElementById('btn-d-edit')?.addEventListener('click', () => {
+
+        document.getElementById('btn-d-edit').addEventListener('click', () => {
             if (this.currentOrder) this.editOrder(this.currentOrder);
         });
 
-        document.getElementById('btn-archive-order')?.addEventListener('click', async () => {
-            if (this.currentOrder) await this.archiveCurrentOrder();
-        });
-        document.getElementById('btn-trash-order')?.addEventListener('click', async () => {
-            if (this.currentOrder) await this.trashCurrentOrder();
-        });
-        document.getElementById('btn-restore-order')?.addEventListener('click', async () => {
-            if (this.currentOrder) await this.restoreCurrentOrder();
-        });
-        document.getElementById('btn-d-update-status')?.addEventListener('click', async () => {
+        const btnArchiveOrder = document.getElementById('btn-archive-order');
+        const btnTrashOrder = document.getElementById('btn-trash-order');
+        const btnRestoreOrder = document.getElementById('btn-restore-order');
+
+        if (btnArchiveOrder) {
+            btnArchiveOrder.addEventListener('click', async () => {
+                if (this.currentOrder) {
+                    await this.archiveCurrentOrder();
+                }
+            });
+        }
+
+        if (btnTrashOrder) {
+            btnTrashOrder.addEventListener('click', async () => {
+                if (this.currentOrder) {
+                    await this.trashCurrentOrder();
+                }
+            });
+        }
+
+        if (btnRestoreOrder) {
+            btnRestoreOrder.addEventListener('click', async () => {
+                if (this.currentOrder) {
+                    await this.restoreCurrentOrder();
+                }
+            });
+        }
+
+        document.getElementById('btn-d-update-status').addEventListener('click', async () => {
             if (this.currentOrder) {
                 const newStatus = document.getElementById('d-status-select').value;
                 await window.api.orders.update(this.currentOrder.id, { status: newStatus });
                 await this.loadOrderDetail(this.currentOrder.id);
             }
         });
-        document.getElementById('btn-d-save-dates')?.addEventListener('click', async () => {
-            if (this.currentOrder) await this.saveOrderDates();
+
+        document.getElementById('btn-d-save-dates').addEventListener('click', async () => {
+            if (this.currentOrder) {
+                await this.saveOrderDates();
+            }
         });
-        document.getElementById('btn-refresh-warranty')?.addEventListener('click', async () => {
-            if (this.currentOrder) await this.refreshWarranty();
+
+        document.getElementById('btn-refresh-warranty').addEventListener('click', async () => {
+            if (this.currentOrder) {
+                await this.refreshWarranty();
+            }
         });
-        document.getElementById('btn-add-payment')?.addEventListener('click', async () => {
+
+        document.getElementById('btn-add-payment').addEventListener('click', async () => {
             await this.addPayment();
         });
-        document.getElementById('btn-pay-off')?.addEventListener('click', async () => {
+
+        document.getElementById('btn-pay-off').addEventListener('click', async () => {
             await this.payOffOrder();
         });
-        document.getElementById('btn-d-deliver')?.addEventListener('click', async () => {
+
+        document.getElementById('btn-d-deliver').addEventListener('click', async () => {
             if (this.currentOrder) {
                 if (confirm('¿Seguro que deseas marcar este equipo como ENTREGADO? Se iniciará la garantía.')) {
                     await window.api.orders.deliver(this.currentOrder.id);
@@ -331,14 +418,17 @@ const App = {
             }
         });
 
-        // Evidence (stubs for web)
-        document.getElementById('btn-start-capture')?.addEventListener('click', () => this.startEvidenceCapture());
-        document.getElementById('btn-close-capture')?.addEventListener('click', () => this.closeEvidenceCapture());
-        document.getElementById('btn-open-evidence-folder')?.addEventListener('click', () => this.openEvidenceFolder());
-        document.getElementById('btn-refresh-evidence')?.addEventListener('click', () => this.refreshEvidenceInfo());
+        document.getElementById('btn-start-capture').addEventListener('click', () => this.startEvidenceCapture());
+        document.getElementById('btn-close-capture').addEventListener('click', () => this.closeEvidenceCapture());
+        document.getElementById('btn-open-evidence-folder').addEventListener('click', () => this.openEvidenceFolder());
+        document.getElementById('btn-refresh-evidence').addEventListener('click', () => this.refreshEvidenceInfo());
 
         const evidenceViewer = document.getElementById('evidence-viewer');
         const evidenceViewerStage = document.getElementById('evidence-viewer-stage');
+        const evidenceViewerClose = document.getElementById('btn-evidence-viewer-close');
+        const evidenceViewerPrev = document.getElementById('btn-evidence-viewer-prev');
+        const evidenceViewerNext = document.getElementById('btn-evidence-viewer-next');
+
         if (evidenceViewer) {
             evidenceViewer.addEventListener('click', (event) => {
                 if (event.target === evidenceViewer || event.target.hasAttribute('data-close-evidence-viewer')) {
@@ -346,9 +436,18 @@ const App = {
                 }
             });
         }
-        document.getElementById('btn-evidence-viewer-close')?.addEventListener('click', () => this.closeEvidenceViewer());
-        document.getElementById('btn-evidence-viewer-prev')?.addEventListener('click', () => this.showPreviousEvidencePhoto());
-        document.getElementById('btn-evidence-viewer-next')?.addEventListener('click', () => this.showNextEvidencePhoto());
+
+        if (evidenceViewerClose) {
+            evidenceViewerClose.addEventListener('click', () => this.closeEvidenceViewer());
+        }
+
+        if (evidenceViewerPrev) {
+            evidenceViewerPrev.addEventListener('click', () => this.showPreviousEvidencePhoto());
+        }
+
+        if (evidenceViewerNext) {
+            evidenceViewerNext.addEventListener('click', () => this.showNextEvidencePhoto());
+        }
 
         const saleCancelModal = document.getElementById('sale-cancel-modal');
         if (saleCancelModal) {
@@ -359,14 +458,74 @@ const App = {
             });
         }
 
+        if (evidenceViewerStage) {
+            evidenceViewerStage.addEventListener('touchstart', (event) => {
+                const touch = event.changedTouches?.[0];
+                if (!touch) return;
+                this.evidenceViewerTouchStartX = touch.clientX;
+                this.evidenceViewerTouchStartY = touch.clientY;
+            }, { passive: true });
+
+            evidenceViewerStage.addEventListener('touchend', (event) => {
+                const touch = event.changedTouches?.[0];
+                if (!touch || this.evidenceViewerIndex < 0) return;
+
+                const deltaX = touch.clientX - this.evidenceViewerTouchStartX;
+                const deltaY = touch.clientY - this.evidenceViewerTouchStartY;
+                if (Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY)) return;
+
+                if (deltaX < 0) {
+                    this.showNextEvidencePhoto();
+                } else {
+                    this.showPreviousEvidencePhoto();
+                }
+            }, { passive: true });
+        }
+
         document.addEventListener('keydown', (event) => {
+            if (!this.isEvidenceViewerOpen()) return;
+
             if (event.key === 'Escape') {
                 this.closeEvidenceViewer();
+            } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                this.showPreviousEvidencePhoto();
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                this.showNextEvidencePhoto();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (!this.isSaleCancelModalOpen()) return;
+
+            if (event.key === 'Escape') {
                 this.hideSaleCancelPanel();
             }
         });
 
-        // Chart events
+        const devCopyUrl = document.getElementById('btn-dev-copy-url');
+        const devOpenUrl = document.getElementById('btn-dev-open-url');
+        const devRegenerate = document.getElementById('btn-dev-regenerate');
+        const devCloseSession = document.getElementById('btn-dev-close-session');
+
+        if (devCopyUrl) {
+            devCopyUrl.addEventListener('click', () => this.copyCurrentCaptureUrl());
+        }
+
+        if (devOpenUrl) {
+            devOpenUrl.addEventListener('click', () => this.openCurrentCaptureUrl());
+        }
+
+        if (devRegenerate) {
+            devRegenerate.addEventListener('click', () => this.startEvidenceCapture());
+        }
+
+        if (devCloseSession) {
+            devCloseSession.addEventListener('click', () => this.closeEvidenceCapture());
+        }
+
+        // Eventos del Dashboard (Visión General)
         document.querySelectorAll('.btn-chart-toggle').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 document.querySelectorAll('.btn-chart-toggle').forEach(b => b.classList.remove('active'));
@@ -375,6 +534,7 @@ const App = {
                 this.renderDashboardChart(days);
             });
         });
+
         document.querySelectorAll('.btn-chart-type').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 document.querySelectorAll('.btn-chart-type').forEach(b => b.classList.remove('active'));
@@ -386,6 +546,7 @@ const App = {
                 this.renderDashboardChart(days);
             });
         });
+
         document.querySelectorAll('.btn-payment-view').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 document.querySelectorAll('.btn-payment-view').forEach(b => b.classList.remove('active'));
@@ -395,116 +556,186 @@ const App = {
                 this.renderDashboardPayments();
             });
         });
+
         document.querySelectorAll('#view-dashboard .tab-sub-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 document.querySelectorAll('#view-dashboard .tab-sub-btn').forEach(b => b.classList.remove('active'));
                 e.currentTarget.classList.add('active');
-                this.renderDashboardTops(e.currentTarget.dataset.top);
+                const topType = e.currentTarget.dataset.top;
+                this.renderDashboardTops(topType);
             });
         });
 
-        // Inventory events
-        document.getElementById('inventory-search-input')?.addEventListener('input', () => this.scheduleInventorySearch());
-        document.getElementById('inventory-search-input')?.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') this.loadInventory();
-        });
-        document.getElementById('inventory-category-filter')?.addEventListener('change', () => this.scheduleInventorySearch(0));
-        document.getElementById('inventory-stock-filter')?.addEventListener('change', () => this.scheduleInventorySearch(0));
-        document.getElementById('btn-inventory-search')?.addEventListener('click', () => this.loadInventory());
-        document.getElementById('btn-new-product')?.addEventListener('click', () => this.newProduct());
-        document.getElementById('product-form')?.addEventListener('submit', (e) => this.saveProduct(e));
-        document.getElementById('btn-cancel-product-form')?.addEventListener('click', () => this.showView('inventory'));
-        document.getElementById('btn-back-inventory')?.addEventListener('click', () => this.showView('inventory'));
-        document.getElementById('btn-detail-add-sale')?.addEventListener('click', () => {
-            if (this.currentProduct) this.addProductToSale(this.currentProduct.id);
-        });
-        document.getElementById('btn-edit-product')?.addEventListener('click', () => {
-            if (this.currentProduct) this.editProduct(this.currentProduct);
-        });
-        document.getElementById('btn-delete-product')?.addEventListener('click', () => this.deleteCurrentProduct());
-        document.getElementById('btn-print-product-qr')?.addEventListener('click', () => this.printProductQr());
-        document.getElementById('btn-save-stock-adjustment')?.addEventListener('click', () => this.applyStockAdjustment());
+        // Eventos de Inventario
+        const inventorySearchInput = document.getElementById('inventory-search-input');
+        if (inventorySearchInput) {
+            inventorySearchInput.addEventListener('input', () => this.scheduleInventorySearch());
+            inventorySearchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') this.loadInventory();
+            });
+        }
+        const inventoryCatFilter = document.getElementById('inventory-category-filter');
+        if (inventoryCatFilter) {
+            inventoryCatFilter.addEventListener('change', () => this.scheduleInventorySearch(0));
+        }
+        const inventoryStockFilter = document.getElementById('inventory-stock-filter');
+        if (inventoryStockFilter) {
+            inventoryStockFilter.addEventListener('change', () => this.scheduleInventorySearch(0));
+        }
+        const btnInventorySearch = document.getElementById('btn-inventory-search');
+        if (btnInventorySearch) {
+            btnInventorySearch.addEventListener('click', () => this.loadInventory());
+        }
+        const btnNewProduct = document.getElementById('btn-new-product');
+        if (btnNewProduct) {
+            btnNewProduct.addEventListener('click', () => this.newProduct());
+        }
+        const productForm = document.getElementById('product-form');
+        if (productForm) {
+            productForm.addEventListener('submit', (e) => this.saveProduct(e));
+        }
+        const btnCancelProductForm = document.getElementById('btn-cancel-product-form');
+        if (btnCancelProductForm) {
+            btnCancelProductForm.addEventListener('click', () => this.showView('inventory'));
+        }
+        const btnBackInventory = document.getElementById('btn-back-inventory');
+        if (btnBackInventory) {
+            btnBackInventory.addEventListener('click', () => this.showView('inventory'));
+        }
+        const btnDetailAddSale = document.getElementById('btn-detail-add-sale');
+        if (btnDetailAddSale) {
+            btnDetailAddSale.addEventListener('click', () => {
+                if (this.currentProduct) this.addProductToSale(this.currentProduct.id);
+            });
+        }
+        const btnEditProduct = document.getElementById('btn-edit-product');
+        if (btnEditProduct) {
+            btnEditProduct.addEventListener('click', () => {
+                if (this.currentProduct) this.editProduct(this.currentProduct);
+            });
+        }
+        const btnDeleteProduct = document.getElementById('btn-delete-product');
+        if (btnDeleteProduct) {
+            btnDeleteProduct.addEventListener('click', () => this.deleteCurrentProduct());
+        }
+        const btnPrintProductQr = document.getElementById('btn-print-product-qr');
+        if (btnPrintProductQr) {
+            btnPrintProductQr.addEventListener('click', () => this.printProductQr());
+        }
+        const btnSaveStockAdjustment = document.getElementById('btn-save-stock-adjustment');
+        if (btnSaveStockAdjustment) {
+            btnSaveStockAdjustment.addEventListener('click', () => this.applyStockAdjustment());
+        }
 
-        // App HTTP Server buttons (web — show info only)
-        document.getElementById('btn-start-app-server')?.addEventListener('click', () => this.startAppServer());
-        document.getElementById('btn-stop-app-server')?.addEventListener('click', () => this.stopAppServer());
-
-        // Product QR modal close
-        document.getElementById('btn-close-product-qr-modal')?.addEventListener('click', () => this.closeProductWebQrModal());
-        document.getElementById('btn-close-product-qr-modal-x')?.addEventListener('click', () => this.closeProductWebQrModal());
-        document.getElementById('btn-close-product-qr-modal-backdrop')?.addEventListener('click', () => this.closeProductWebQrModal());
-    },
-
-    // ─── Real-time updates from WebSocket ──────────────────────────────────
-    onServerUpdate(event, data) {
-        if (event === 'orders:created' || event === 'orders:updated') {
-            if (this.currentOrder && data && data.id === this.currentOrder.id) {
-                this.currentOrder = data;
-            }
-            // Refresh list if visible
-            const dashView = document.getElementById('view-dashboard');
-            if (dashView && dashView.classList.contains('active')) {
-                this.loadOrders().catch(() => {});
-            }
-        } else if (event === 'sales:created' || event === 'sales:updated') {
-            const salesView = document.getElementById('view-sales');
-            if (salesView && salesView.classList.contains('active')) {
-                this.loadSales().catch(() => {});
-            }
-        } else if (event.startsWith('inventory:')) {
-            const inventoryView = document.getElementById('view-inventory');
-            if (inventoryView && inventoryView.classList.contains('active')) {
-                this.loadInventory().catch(() => {});
-            }
-        } else if (event === 'settings:updated' && data) {
-            this.applyThemeMode(data.theme_mode);
-            this.applyBusinessName(data.business_name);
+        // App HTTP Server buttons
+        const btnStartAppServer = document.getElementById('btn-start-app-server');
+        if (btnStartAppServer) {
+            btnStartAppServer.addEventListener('click', () => this.startAppServer());
+        }
+        const btnStopAppServer = document.getElementById('btn-stop-app-server');
+        if (btnStopAppServer) {
+            btnStopAppServer.addEventListener('click', () => this.stopAppServer());
         }
     },
 
     setupDevPanel() {
-        // No-op for web client (no electron dev panel)
+        const panel = document.getElementById('dev-debug-card');
+        if (!panel) return;
+
+        panel.hidden = !this.isDev;
+        if (!this.isDev) {
+            return;
+        }
+
+        this.renderDevPanel(null);
     },
 
     updateClock() {
         const clockEl = document.getElementById('clock');
         if (!clockEl) return;
+        
         const now = new Date();
+        
         const dateOptions = { weekday: 'short', day: 'numeric', month: 'short' };
         let dateStr = now.toLocaleDateString('es-MX', dateOptions);
+        // Capitalizar la primera letra del día
         dateStr = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+        
         const timeOptions = { hour: '2-digit', minute: '2-digit', hour12: true };
         let timeStr = now.toLocaleTimeString('es-MX', timeOptions).toUpperCase();
         timeStr = timeStr.replace(/\./g, '').trim();
-        clockEl.innerHTML = `<span class="clock-date"><i class="fa-regular fa-calendar"></i> ${dateStr}</span><span class="clock-divider"></span><span class="clock-time"><i class="fa-regular fa-clock"></i> ${timeStr}</span>`;
+
+        clockEl.innerHTML = `
+            <span class="clock-date"><i class="fa-regular fa-calendar"></i> ${dateStr}</span>
+            <span class="clock-divider"></span>
+            <span class="clock-time"><i class="fa-regular fa-clock"></i> ${timeStr}</span>
+        `;
     },
 
     setupSidebarCollapse() {
         let collapsed = false;
-        try { collapsed = localStorage.getItem('flashfix.sidebarCollapsed') === '1'; } catch (_) {}
+        try {
+            collapsed = localStorage.getItem('flashfix.sidebarCollapsed') === '1';
+        } catch (error) {
+            collapsed = false;
+        }
+
         this.setSidebarCollapsed(collapsed, false);
+    },
+
+    setupKpiCajaPrivacy() {
+        const kpiCaja = document.getElementById('kpi-caja');
+        if (!kpiCaja) return;
+
+        const isCensored = localStorage.getItem('kpiCajaCensored') !== '0'; // default true
+        kpiCaja.classList.toggle('is-censored', isCensored);
+        const eye = document.getElementById('kpi-caja-eye');
+        if (eye) {
+            eye.className = isCensored ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+        }
+
+        kpiCaja.addEventListener('click', () => {
+            kpiCaja.classList.toggle('is-censored');
+            const nowCensored = kpiCaja.classList.contains('is-censored');
+            if (eye) {
+                eye.className = nowCensored ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+            }
+            localStorage.setItem('kpiCajaCensored', nowCensored ? '1' : '0');
+        });
     },
 
     setSidebarCollapsed(collapsed, persist = true) {
         this.sidebarCollapsed = !!collapsed;
+
         const sidebar = document.querySelector('.sidebar');
         const toggle = document.getElementById('sidebar-toggle');
+
         if (!sidebar || !toggle) return;
+
         sidebar.classList.toggle('is-collapsed', this.sidebarCollapsed);
         toggle.setAttribute('aria-expanded', this.sidebarCollapsed ? 'false' : 'true');
         toggle.setAttribute('aria-label', this.sidebarCollapsed ? 'Expandir menú' : 'Contraer menú');
         toggle.title = this.sidebarCollapsed ? 'Expandir menú' : 'Contraer menú';
+
         const icon = toggle.querySelector('i');
         if (icon) {
-            icon.className = this.sidebarCollapsed ? 'fa-solid fa-chevron-right' : 'fa-solid fa-chevron-left';
+            icon.className = this.sidebarCollapsed
+                ? 'fa-solid fa-chevron-right'
+                : 'fa-solid fa-chevron-left';
         }
+
         const brand = document.getElementById('sidebar-business-name');
         if (brand) {
-            const businessName = this.currentAppSettings?.business_name || 'FlashFix';
+            const businessName = this.currentAppSettings?.business_name || 'ReparaCell Cabada';
             brand.textContent = this.sidebarCollapsed ? this.getBusinessInitials(businessName) : businessName;
         }
+
         if (persist) {
-            try { localStorage.setItem('flashfix.sidebarCollapsed', this.sidebarCollapsed ? '1' : '0'); } catch (_) {}
+            try {
+                localStorage.setItem('flashfix.sidebarCollapsed', this.sidebarCollapsed ? '1' : '0');
+            } catch (error) {
+                // Ignore storage failures in restricted environments.
+            }
         }
     },
 
@@ -513,46 +744,74 @@ const App = {
     },
 
     getBusinessInitials(name) {
-        return String(name || 'FF').trim().split(/\s+/).map(w => w.charAt(0)).join('').toUpperCase();
+        return String(name || 'ReparaCell Cabada')
+            .trim()
+            .split(/\s+/)
+            .map(word => word.charAt(0))
+            .join('')
+            .toUpperCase();
     },
 
     showView(viewId) {
-        this.clearEvidencePolling();
+        if (viewId !== 'order-detail') {
+            this.clearEvidencePolling();
+        }
+
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        const target = document.getElementById(`view-${viewId}`);
-        if (target) target.classList.add('active');
+        document.getElementById(`view-${viewId}`).classList.add('active');
 
-        const titles = {
-            overview: 'Visión General',
-            dashboard: 'Ordenes',
-            'order-form': document.getElementById('form-order-id')?.value ? 'Editar Orden' : 'Nueva Orden',
-            'order-detail': 'Detalle de Orden',
-            sales: 'Panel de ventas',
-            'sale-form': 'Nueva Venta',
-            'sale-detail': 'Detalle de venta',
-            inventory: 'Inventario',
-            'product-form': document.getElementById('form-product-id')?.value ? 'Editar Producto' : 'Nuevo Producto',
-            'product-detail': 'Detalle de Producto',
-            reports: 'Reportes',
-            settings: 'Configuraciones'
-        };
-        const pageTitle = document.getElementById('page-title');
-        if (pageTitle) pageTitle.textContent = titles[viewId] || 'FlashFix';
+        let title = 'Ordenes';
+        if (viewId === 'overview') {
+            title = 'Visión General';
+        } else if (viewId === 'order-form') {
+            title = document.getElementById('form-order-id').value ? 'Editar Orden' : 'Nueva Orden';
+        } else if (viewId === 'order-detail') {
+            title = 'Detalle de Orden';
+        } else if (viewId === 'sales') {
+            title = 'Panel de ventas';
+        } else if (viewId === 'sale-form') {
+            title = 'Nueva Venta';
+        } else if (viewId === 'sale-detail') {
+            title = 'Detalle de venta';
+        } else if (viewId === 'inventory') {
+            title = 'Inventario';
+        } else if (viewId === 'product-form') {
+            title = document.getElementById('form-product-id').value ? 'Editar Producto' : 'Nuevo Producto';
+        } else if (viewId === 'product-detail') {
+            title = 'Detalle de Producto';
+        } else if (viewId === 'reports') {
+            title = 'Reportes';
+        } else if (viewId === 'settings') {
+            title = 'Configuraciones';
+        }
+        document.getElementById('page-title').textContent = title;
 
-        if (viewId === 'order-form' && !document.getElementById('form-order-id')?.value) {
-            document.getElementById('order-form')?.reset();
-        } else if (viewId !== 'order-form') {
+        if (viewId === 'order-form') {
+            if (!document.getElementById('form-order-id').value) {
+                document.getElementById('order-form').reset();
+            }
+        } else {
             const formOrderId = document.getElementById('form-order-id');
             if (formOrderId) formOrderId.value = '';
         }
-        if (viewId === 'sale-form') this.resetSaleForm();
 
-        if      (viewId === 'dashboard')  this.loadOrders().catch(() => {});
-        else if (viewId === 'overview')   this.loadDashboardStats().catch(() => {});
-        else if (viewId === 'sales')      this.loadSales().catch(() => {});
-        else if (viewId === 'inventory')  this.loadInventory().catch(() => {});
-        else if (viewId === 'reports')    this.loadReport().catch(() => {});
-        else if (viewId === 'settings')   this.loadSettings().catch(() => {});
+        if (viewId === 'sale-form') {
+            this.resetSaleForm();
+        }
+
+        if (viewId === 'dashboard') {
+            this.loadOrders().catch(() => {});
+        } else if (viewId === 'overview') {
+            this.loadDashboardStats().catch(() => {});
+        } else if (viewId === 'sales') {
+            this.loadSales().catch(() => {});
+        } else if (viewId === 'inventory') {
+            this.loadInventory().catch(() => {});
+        } else if (viewId === 'reports') {
+            this.loadReport().catch(() => {});
+        } else if (viewId === 'settings') {
+            this.loadSettings().catch(() => {});
+        }
     },
 
     getBadgeClass(status) {
@@ -561,22 +820,16 @@ const App = {
     },
 
     getWarrantyBadgeClass(status) {
-        const n = String(status || '').toLowerCase();
-        if (n === 'vigente') return 'warranty-vigente';
-        if (n === 'vencida') return 'warranty-vencida';
-        if (n === 'actualizar garantía' || n === 'actualizar garantia') return 'warranty-pendiente';
-        if (n === 'archivada') return 'warranty-archivada';
-        if (n === 'papelera') return 'warranty-papelera';
-        if (n === 'cancelada') return 'warranty-sin';
+        const normalized = String(status || '').toLowerCase();
+        if (normalized === 'vigente') return 'warranty-vigente';
+        if (normalized === 'vencida') return 'warranty-vencida';
+        if (normalized === 'actualizar garantía' || normalized === 'actualizar garantia') return 'warranty-pendiente';
+        if (normalized === 'archivada') return 'warranty-archivada';
+        if (normalized === 'papelera') return 'warranty-papelera';
+        if (normalized === 'cancelada') return 'warranty-sin';
         return 'warranty-sin';
-    },
-
-    // Product QR modal (web version)
-    closeProductWebQrModal() {
-        const modal = document.getElementById('product-web-qr-modal');
-        if (modal) modal.hidden = true;
     }
 };
 
 window.app = App;
-App.init().catch(err => console.error('Error al iniciar app web:', err));
+document.addEventListener('DOMContentLoaded', () => App.init());

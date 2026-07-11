@@ -260,7 +260,7 @@ const api = {
 
     // Maintenance
     maintenance: {
-        getCounts:            () => post('/api/orders', {}).catch(() => ({ orders: 0, sales: 0 })),
+        getCounts:            () => get('/api/maintenance/counts').catch(() => ({ orders: 0, sales: 0 })),
         clearOrdersAndSales:  () => { showToast('Esta acción solo está disponible en la app Electron.', 'warning'); return Promise.resolve({ orders: 0, sales: 0 }); }
     },
 

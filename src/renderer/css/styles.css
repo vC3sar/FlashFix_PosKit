@@ -2880,6 +2880,34 @@ body {
     border-color: rgba(148, 163, 184, 0.3);
 }
 
+/* Privacy censorship overlay */
+.kpi-card.is-censored .kpi-value {
+    color: transparent !important;
+    position: relative;
+    user-select: none !important;
+    pointer-events: none !important;
+}
+.kpi-card.is-censored .kpi-value::before {
+    content: "$ ••••.••";
+    color: var(--text-main);
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+.kpi-card.is-censored .kpi-subtext {
+    color: transparent !important;
+    position: relative;
+    user-select: none !important;
+    pointer-events: none !important;
+}
+.kpi-card.is-censored .kpi-subtext::before {
+    content: "Ventas: $ ••• | Abonos: $ •••";
+    color: var(--text-muted);
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
 #kpi-caja:hover { box-shadow: 0 12px 30px rgba(15, 91, 220, 0.1), var(--shadow-sm); }
 #kpi-saldo:hover { box-shadow: 0 12px 30px rgba(245, 158, 11, 0.1), var(--shadow-sm); }
 #kpi-trabajos:hover { box-shadow: 0 12px 30px rgba(59, 130, 246, 0.1), var(--shadow-sm); }

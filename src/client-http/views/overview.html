@@ -1,9 +1,12 @@
 <div id="view-overview" class="view active">
     <div class="dashboard-kpis-grid">
-        <div class="kpi-card" id="kpi-caja">
+        <div class="kpi-card is-censored" id="kpi-caja" style="cursor: pointer;" title="Hacer clic para mostrar/ocultar saldo">
             <div class="kpi-icon"><i class="fa-solid fa-cash-register"></i></div>
             <div class="kpi-info">
-                <span class="kpi-label">Caja Total</span>
+                <span class="kpi-label" style="display: flex; align-items: center; gap: 8px;">
+                    Caja Total 
+                    <i id="kpi-caja-eye" class="fa-solid fa-eye-slash" style="font-size: 0.8rem; color: var(--text-muted);"></i>
+                </span>
                 <h2 class="kpi-value" id="val-kpi-caja">$0.00</h2>
                 <span class="kpi-subtext" id="sub-kpi-caja">Ventas: $0.00 | Abonos: $0.00</span>
             </div>

@@ -1,26 +1,26 @@
 :root[data-theme-mode="purple-lowspec"] {
-    --primary-color: #9c36b5;
-    --primary-hover: #b949d6;
-    --secondary-color: #251d33;
-    --secondary-hover: #302542;
-    --bg-color: #130f1c;
-    --sidebar-bg: #1a1525;
-    --text-main: #f3ebf9;
-    --text-muted: #b197fc;
-    --border-color: #2a1f3d;
-    --success: #37b24d;
-    --warning: #fcc419;
-    --danger: #f03e3e;
-    --info: #339af0;
-    --wa-color: #37b24d;
-    --surface-color: #1a1525;
-    --surface-2: #251d33;
-    --surface-3: #302542;
-    --glass-bg: #1a1525;
-    --glass-bg-strong: #1a1525;
-    --glass-border: #2a1f3d;
-    --input-bg: #130f1c;
-    --select-chevron-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23b197fc' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --primary-color: #8c52ff;
+    --primary-hover: #9d6aff;
+    --secondary-color: #221a36;
+    --secondary-hover: #2d2347;
+    --bg-color: #0f0a1c;
+    --sidebar-bg: #150f26;
+    --text-main: #f0eafc;
+    --text-muted: #a395be;
+    --border-color: #2f224f;
+    --success: #0ca678;
+    --warning: #e08107;
+    --danger: #d94848;
+    --info: #228be6;
+    --wa-color: #20c997;
+    --surface-color: #150f26;
+    --surface-2: #221a36;
+    --surface-3: #2d2347;
+    --glass-bg: #150f26;
+    --glass-bg-strong: #150f26;
+    --glass-border: #2f224f;
+    --input-bg: #0f0a1c;
+    --select-chevron-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23a395be' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --shadow-sm: none !important;
     --shadow-md: none !important;
     --shadow-lg: none !important;
@@ -119,7 +119,7 @@ body {
 
 .btn-success {
     background: var(--success) !important;
-    color: #130f1c !important; /* dark text for contrast on bright green */
+    color: #fff !important;
     border: 1px solid var(--border-color) !important;
 }
 .btn-success:hover {
@@ -128,7 +128,7 @@ body {
 
 .btn-wa {
     background: var(--wa-color) !important;
-    color: #130f1c !important;
+    color: #fff !important;
     border: 1px solid var(--border-color) !important;
 }
 .btn-wa:hover {
@@ -146,7 +146,7 @@ body {
 
 .btn-warning {
     background: var(--warning) !important;
-    color: #130f1c !important;
+    color: #fff !important;
     border: 1px solid var(--border-color) !important;
 }
 .btn-warning:hover {

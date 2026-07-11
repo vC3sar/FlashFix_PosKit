@@ -12,6 +12,7 @@ const settingsService = require('./settings.service');
 const statsService = require('./stats.service');
 const reportsService = require('./reports.service');
 const qrService = require('./qr.service');
+const maintenanceService = require('./maintenance.service');
 
 let server = null;
 let wss = null;
@@ -71,6 +72,17 @@ function wrap(fn) {
 }
 
 async function startAppServer(options = {}) {
+    // Clean up accidental empty orders caused by the old getCounts bug
+    try {
+        const { getDb } = require('./database');
+        const db = getDb();
+        if (db) {
+            db.prepare("DELETE FROM orders WHERE customer_name IS NULL OR TRIM(customer_name) = ''").run();
+        }
+    } catch (e) {
+        console.error('Error cleaning empty orders:', e);
+    }
+
     if (server) {
         return { port: serverPort, baseUrl: serverBaseUrl };
     }
@@ -307,6 +319,9 @@ async function startAppServer(options = {}) {
             res.status(400).json({ ok: false, message: err.message });
         }
     });
+
+    // Maintenance
+    appInstance.get('/api/maintenance/counts', wrap(() => maintenanceService.getMaintenanceCounts()));
 
     // ─── API: Inventory Mobile Server (warehouse) ─────────────────────────────
     appInstance.get('/api/inventory-server/status', wrap(() => inventoryServerService.getInventoryServerStatus()));

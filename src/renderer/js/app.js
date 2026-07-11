@@ -80,6 +80,7 @@ const App = {
         });
 
         this.setupSidebarCollapse();
+        this.setupKpiCajaPrivacy();
         this.setupDevPanel();
         this.setupSystemThemeListener();
         this.loadAppSettings().catch(() => {});
@@ -167,28 +168,85 @@ const App = {
         document.getElementById('sales-search-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') this.loadSales();
         });
-        document.getElementById('sales-status-filter').addEventListener('change', () => this.scheduleSalesSearch(0));
-        document.getElementById('btn-save-business-name').addEventListener('click', () => this.saveBusinessName());
-        document.getElementById('btn-save-theme-mode').addEventListener('click', () => this.saveThemeMode());
+        const salesStatusFilter = document.getElementById('sales-status-filter');
+        if (salesStatusFilter) {
+            salesStatusFilter.addEventListener('change', () => this.scheduleSalesSearch(0));
+        }
+
+        const btnSaveBusiness = document.getElementById('btn-save-business-name');
+        if (btnSaveBusiness) {
+            btnSaveBusiness.addEventListener('click', () => this.saveBusinessName());
+        }
+
+        const btnSaveTheme = document.getElementById('btn-save-theme-mode');
+        if (btnSaveTheme) {
+            btnSaveTheme.addEventListener('click', () => this.saveThemeMode());
+        }
+
         const autostartCheckbox = document.getElementById('settings-inventory-server-autostart');
         if (autostartCheckbox) {
             autostartCheckbox.addEventListener('change', () => this.saveInventoryServerSettings());
         }
+
         const appServerAutostartCheckbox = document.getElementById('settings-app-server-autostart');
         if (appServerAutostartCheckbox) {
             appServerAutostartCheckbox.addEventListener('change', () => this.saveAppServerSettings());
         }
-        document.getElementById('settings-clear-confirm').addEventListener('input', () => this.updateSettingsClearButtonState());
-        document.getElementById('btn-clear-sales-orders').addEventListener('click', () => this.clearSalesAndOrdersData());
-        document.getElementById('btn-refresh-settings-status').addEventListener('click', () => this.loadSettings());
-        document.getElementById('btn-choose-backup-folder').addEventListener('click', () => this.chooseBackupFolder());
-        document.getElementById('btn-reset-backup-folder').addEventListener('click', () => this.resetBackupFolder());
-        document.getElementById('btn-backup-now').addEventListener('click', () => this.createBackupNow());
-        document.getElementById('btn-refresh-backups').addEventListener('click', () => this.loadBackupSettings());
-        document.getElementById('btn-export-data').addEventListener('click', () => this.exportData());
-        document.getElementById('btn-import-data').addEventListener('click', () => this.importData());
-        document.getElementById('backup-auto-enabled').addEventListener('change', () => this.saveBackupPreferences());
-        document.getElementById('backup-max-backups').addEventListener('change', () => this.saveBackupPreferences());
+
+        const clearConfirm = document.getElementById('settings-clear-confirm');
+        if (clearConfirm) {
+            clearConfirm.addEventListener('input', () => this.updateSettingsClearButtonState());
+        }
+
+        const btnClearSalesOrders = document.getElementById('btn-clear-sales-orders');
+        if (btnClearSalesOrders) {
+            btnClearSalesOrders.addEventListener('click', () => this.clearSalesAndOrdersData());
+        }
+
+        const btnRefreshSettings = document.getElementById('btn-refresh-settings-status');
+        if (btnRefreshSettings) {
+            btnRefreshSettings.addEventListener('click', () => this.loadSettings());
+        }
+
+        const btnChooseBackup = document.getElementById('btn-choose-backup-folder');
+        if (btnChooseBackup) {
+            btnChooseBackup.addEventListener('click', () => this.chooseBackupFolder());
+        }
+
+        const btnResetBackup = document.getElementById('btn-reset-backup-folder');
+        if (btnResetBackup) {
+            btnResetBackup.addEventListener('click', () => this.resetBackupFolder());
+        }
+
+        const btnBackupNow = document.getElementById('btn-backup-now');
+        if (btnBackupNow) {
+            btnBackupNow.addEventListener('click', () => this.createBackupNow());
+        }
+
+        const btnRefreshBackups = document.getElementById('btn-refresh-backups');
+        if (btnRefreshBackups) {
+            btnRefreshBackups.addEventListener('click', () => this.loadBackupSettings());
+        }
+
+        const btnExportData = document.getElementById('btn-export-data');
+        if (btnExportData) {
+            btnExportData.addEventListener('click', () => this.exportData());
+        }
+
+        const btnImportData = document.getElementById('btn-import-data');
+        if (btnImportData) {
+            btnImportData.addEventListener('click', () => this.importData());
+        }
+
+        const backupAutoEnabled = document.getElementById('backup-auto-enabled');
+        if (backupAutoEnabled) {
+            backupAutoEnabled.addEventListener('change', () => this.saveBackupPreferences());
+        }
+
+        const backupMaxBackups = document.getElementById('backup-max-backups');
+        if (backupMaxBackups) {
+            backupMaxBackups.addEventListener('change', () => this.saveBackupPreferences());
+        }
 
         const backupTableBody = document.getElementById('backups-tbody');
         if (backupTableBody) {
@@ -204,9 +262,20 @@ const App = {
             });
         }
 
-        document.getElementById('btn-confirm-restore-backup').addEventListener('click', () => this.confirmRestoreBackup());
-        document.getElementById('btn-dismiss-restore-backup').addEventListener('click', () => this.hideBackupRestoreModal());
-        document.getElementById('btn-dismiss-restore-backup-bottom').addEventListener('click', () => this.hideBackupRestoreModal());
+        const btnConfirmRestore = document.getElementById('btn-confirm-restore-backup');
+        if (btnConfirmRestore) {
+            btnConfirmRestore.addEventListener('click', () => this.confirmRestoreBackup());
+        }
+
+        const btnDismissRestore = document.getElementById('btn-dismiss-restore-backup');
+        if (btnDismissRestore) {
+            btnDismissRestore.addEventListener('click', () => this.hideBackupRestoreModal());
+        }
+
+        const btnDismissRestoreBottom = document.getElementById('btn-dismiss-restore-backup-bottom');
+        if (btnDismissRestoreBottom) {
+            btnDismissRestoreBottom.addEventListener('click', () => this.hideBackupRestoreModal());
+        }
         document.getElementById('btn-new-sale').addEventListener('click', () => {
             this.resetSaleForm();
             this.showView('sale-form');
@@ -612,6 +681,27 @@ const App = {
         }
 
         this.setSidebarCollapsed(collapsed, false);
+    },
+
+    setupKpiCajaPrivacy() {
+        const kpiCaja = document.getElementById('kpi-caja');
+        if (!kpiCaja) return;
+
+        const isCensored = localStorage.getItem('kpiCajaCensored') !== '0'; // default true
+        kpiCaja.classList.toggle('is-censored', isCensored);
+        const eye = document.getElementById('kpi-caja-eye');
+        if (eye) {
+            eye.className = isCensored ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+        }
+
+        kpiCaja.addEventListener('click', () => {
+            kpiCaja.classList.toggle('is-censored');
+            const nowCensored = kpiCaja.classList.contains('is-censored');
+            if (eye) {
+                eye.className = nowCensored ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+            }
+            localStorage.setItem('kpiCajaCensored', nowCensored ? '1' : '0');
+        });
     },
 
     setSidebarCollapsed(collapsed, persist = true) {
