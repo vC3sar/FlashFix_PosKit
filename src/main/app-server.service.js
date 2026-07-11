@@ -360,19 +360,36 @@ async function startAppServer(options = {}) {
                 return { response: 'Cerrando el servidor en 1 segundo...' };
             default:
                 if (cmd.startsWith('mode ')) {
-                    const newMode = cmd.split(' ')[1];
+                    const parts = cmd.split(' ');
+                    const newMode = parts[1];
+                    const remoteUrl = parts[2]; // Opcional, para client-only
+
                     if (['full', 'server-only', 'client-only'].includes(newMode)) {
                         const configService = require('./config.service');
-                        configService.saveAppConfig({ electron_mode: newMode });
+                        
+                        if (newMode === 'client-only' && !remoteUrl) {
+                            throw new Error(`Debes especificar la URL remota. Uso: mode client-only <url> (Ej: mode client-only http://192.168.1.100:3861)`);
+                        }
+
+                        const updates = { electron_mode: newMode };
+                        if (newMode === 'client-only' && remoteUrl) {
+                            updates.remote_server_url = remoteUrl.startsWith('http') ? remoteUrl : 'http://' + remoteUrl;
+                        }
+
+                        configService.saveAppConfig(updates);
                         
                         setTimeout(() => {
                             const { app } = require('electron');
                             app.relaunch();
                             app.quit();
                         }, 1000);
+                        
+                        if (newMode === 'client-only') {
+                            return { response: `Modo cambiado a '${newMode}' con URL '${updates.remote_server_url}'. Reiniciando...` };
+                        }
                         return { response: `Modo cambiado a '${newMode}'. Reiniciando servidor...` };
                     } else {
-                        throw new Error(`Modo inválido. Usa: mode full, mode server-only, o mode client-only`);
+                        throw new Error(`Modo inválido. Usa: mode full, mode server-only, o mode client-only <url>`);
                     }
                 }
                 throw new Error(`Comando no reconocido: ${cmd}`);

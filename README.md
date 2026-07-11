@@ -108,7 +108,7 @@ Para acceder, abre tu navegador web en la misma red local e ingresa a `http://lo
 - `mode <nuevo_modo>`: Cambia el modo de arranque de la aplicación y la reinicia. Los modos disponibles son:
   - `mode full`: Interfaz completa con servidor y base de datos local.
   - `mode server-only`: Se ejecuta sin ventana (headless), levantando servidor web y base de datos.
-  - `mode client-only`: Solo inicia la interfaz gráfica conectada a un servidor remoto, sin base local.
+  - `mode client-only <url>`: Solo inicia la interfaz gráfica conectada a un servidor remoto, sin base local. (Ej: `mode client-only http://192.168.1.100:3861`)
 - `exit` o `quit`: Apaga el servidor de forma segura.
 
 ---

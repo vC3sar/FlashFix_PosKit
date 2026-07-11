@@ -1,0 +1,87 @@
+========================================================================
+         GUIA BASICA: MODOS DE ARRANQUE Y CONSOLA DE SERVIDOR
+========================================================================
+
+Esta guía detalla cómo funcionan los diferentes modos de la aplicación y 
+cómo usar los comandos remotos desde la Consola Web.
+
+------------------------------------------------------------------------
+1. MODOS DE LA APLICACION
+------------------------------------------------------------------------
+FlashFix puede iniciar de 3 maneras distintas:
+
+* full        : Modo normal. Abre la ventana principal de escritorio,
+                inicia la base de datos local y levanta el servidor web.
+                
+* server-only : Modo servidor (headless). NO abre ninguna ventana UI.
+                Se ejecuta en segundo plano, levanta la base de datos
+                y el servidor web para que otros equipos se conecten.
+                Ideal para dejarlo 24/7 en un servidor o Linux.
+                
+* client-only : Modo cliente remoto. Abre la ventana de escritorio pero
+                NO carga la base de datos local. Se conecta directamente
+                a otro equipo que esté ejecutando el modo 'full' o 
+                'server-only'.
+
+¿DÓNDE SE GUARDA ESTA CONFIGURACIÓN?
+Toda esta configuración se guarda en un pequeño archivo de texto ubicado en:
+  -> data/config.json
+  
+Si alguna vez necesitas cambiar el modo de arranque "por fuera" (sin abrir
+la aplicación), simplemente edita ese archivo con el Bloc de Notas.
+Se ve de la siguiente manera:
+
+{
+  "electron_mode": "server-only",
+  "remote_server_url": "http://192.168.1.68:3861"
+}
+
+
+------------------------------------------------------------------------
+2. CONSOLA WEB DEL SERVIDOR (DASHBOARD)
+------------------------------------------------------------------------
+Cuando la aplicación corre en modo 'full' o 'server-only', puedes
+monitorearla y administrarla remotamente desde un navegador web.
+
+¿CÓMO ACCEDER?
+Abre cualquier navegador web y ve a la dirección de tu servidor agregando
+"/console.html" al final. Ejemplo:
+  http://localhost:3861/console.html
+  http://192.168.1.68:3861/console.html
+
+
+USO DE COMANDOS
+En la barra inferior de la consola web, puedes ingresar los siguientes 
+comandos y presionar ENTER:
+
+* status
+  Muestra estadísticas de salud del servidor (Tiempo encendido, memoria RAM
+  en uso por el proceso de Node.js).
+  
+* clients
+  Te dice cuántas ventanas o dispositivos están actualmente conectados
+  a la aplicación web (vía WebSockets).
+  
+* ping
+  Prueba básica de red. El servidor te contestará con "pong".
+
+* backup
+  Fuerza al servidor a crear una copia de seguridad (ZIP) de toda tu
+  base de datos e imágenes en ese instante.
+  
+* mode <nuevo_modo>
+  Cambia el modo de inicio de la aplicación y la reinicia automáticamente
+  para aplicar el cambio.
+  Ejemplos: 
+    mode full
+    mode server-only
+    mode client-only http://192.168.1.100:3861
+    
+* clear
+  Limpia todos los textos y logs de la pantalla actual de tu consola.
+
+* exit (o quit)
+  Apaga de manera segura el servidor completo y cierra el proceso.
+  
+* help
+  Muestra la lista rápida de comandos en la pantalla.
