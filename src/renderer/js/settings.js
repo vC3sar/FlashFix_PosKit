@@ -164,6 +164,88 @@ export const settingsMethods = {
             this.renderSettingsStatus('No se pudo cargar el estado de mantenimiento: ' + e.message, 'error');
             this.renderBackupStatus('No se pudo cargar la configuración de respaldos: ' + e.message, 'error');
         }
+
+        // Cargar configuración de modo (Solo en Electron)
+        await this.loadAppModeSettings().catch(() => {});
+    },
+
+    async loadAppModeSettings() {
+        const appModeCard = document.getElementById('app-mode-card');
+        const modeSelect = document.getElementById('settings-electron-mode');
+        const urlGroup = document.getElementById('settings-remote-url-group');
+        const urlInput = document.getElementById('settings-remote-server-url');
+
+        if (!window.api?.config) {
+            if (appModeCard) appModeCard.style.display = 'none';
+            return;
+        }
+
+        try {
+            const config = await window.api.config.get();
+            if (modeSelect) {
+                modeSelect.value = config.electron_mode || 'full';
+                
+                // Show/hide URL input based on selection
+                modeSelect.addEventListener('change', () => {
+                    urlGroup.style.display = modeSelect.value === 'client-only' ? 'block' : 'none';
+                });
+                // Initial state
+                urlGroup.style.display = modeSelect.value === 'client-only' ? 'block' : 'none';
+            }
+            if (urlInput) {
+                urlInput.value = config.remote_server_url || '';
+            }
+        } catch (e) {
+            this.renderSettingsAppModeStatus('No se pudo cargar la configuración del modo: ' + e.message, 'error');
+        }
+    },
+
+    renderSettingsAppModeStatus(message, variant = 'default') {
+        const status = document.getElementById('settings-electron-mode-status');
+        if (!status) return;
+
+        status.textContent = message;
+        status.className = `settings-status is-${variant}`;
+    },
+
+    async saveAppModeSettings() {
+        if (!window.api?.config) return;
+
+        const modeSelect = document.getElementById('settings-electron-mode');
+        const urlInput = document.getElementById('settings-remote-server-url');
+        
+        if (!modeSelect || !urlInput) return;
+
+        const mode = modeSelect.value;
+        let url = (urlInput.value || '').trim();
+
+        if (mode === 'client-only' && !url) {
+            this.renderSettingsAppModeStatus('Debes especificar la URL del servidor remoto.', 'warning');
+            return;
+        }
+
+        // Auto prepender http:// si falta
+        if (mode === 'client-only' && !url.startsWith('http')) {
+            url = 'http://' + url;
+        }
+
+        this.renderSettingsAppModeStatus('Guardando configuración y reiniciando...', 'info');
+
+        try {
+            await window.api.config.save({
+                electron_mode: mode,
+                remote_server_url: url
+            });
+            
+            // Reiniciar la app
+            if (window.api.app && window.api.app.relaunch) {
+                window.api.app.relaunch();
+            } else {
+                this.renderSettingsAppModeStatus('Guardado. Por favor, reinicia la aplicación manualmente.', 'success');
+            }
+        } catch (e) {
+            this.renderSettingsAppModeStatus('Error al guardar: ' + e.message, 'error');
+        }
     },
 
     renderSettingsBusinessStatus(message, variant = 'default') {

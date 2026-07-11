@@ -94,6 +94,25 @@
 
 ---
 
+## 🖥️ Consola de Comandos (Web Dashboard)
+
+FlashFix incluye una **Consola Web del Servidor** que permite administrar y monitorear la aplicación de forma remota, ideal para entornos de servidor en segundo plano (headless, Linux 24/7, PM2, etc.).
+
+Para acceder, abre tu navegador web en la misma red local e ingresa a `http://localhost:3861/console.html` (cambiando `localhost` por tu IP local si estás en otra PC). Ahí verás los logs en tiempo real y podrás ingresar estos comandos:
+
+- `status` : Muestra el uptime y la memoria en uso.
+- `clients`: Muestra cuántas personas tienen la aplicación web abierta.
+- `ping`   : Responde con *pong* para probar latencia.
+- `backup` : Obliga a crear un respaldo en ese mismo instante.
+- `clear`  : Limpia la pantalla de la consola.
+- `mode <nuevo_modo>`: Cambia el modo de arranque de la aplicación y la reinicia. Los modos disponibles son:
+  - `mode full`: Interfaz completa con servidor y base de datos local.
+  - `mode server-only`: Se ejecuta sin ventana (headless), levantando servidor web y base de datos.
+  - `mode client-only`: Solo inicia la interfaz gráfica conectada a un servidor remoto, sin base local.
+- `exit` o `quit`: Apaga el servidor de forma segura.
+
+---
+
 ## 🏗️ Arquitectura del Sistema
 
 ![Diagrama de Arquitectura](./docs/architecture_diagram.png)

@@ -7,6 +7,8 @@ const settingsService = require('./settings.service');
 const backupService = require('./backup.service');
 const evidenceServerService = require('./evidence-server.service');
 const appServerService = require('./app-server.service');
+const configService = require('./config.service');
+const trayService = require('./tray.service');
 const { initIpcHandlers } = require('./ipc.handlers');
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
@@ -144,24 +146,31 @@ const buildDevelopmentMenu = (window) => {
     ]);
 };
 
-const createWindow = () => {
-    const appSettings = settingsService.getAppSettings();
+const createWindow = (mode = 'full', remoteServerUrl = '') => {
+    let title = 'FlashFix Toolkit';
+    if (mode === 'full') {
+        const appSettings = settingsService.getAppSettings();
+        title = appSettings.business_name;
+    } else {
+        title = 'FlashFix Client';
+    }
+
     mainWindow = new BrowserWindow({
         width: 1200,
         height: 800,
         webPreferences: {
-            preload: path.join(__dirname, '../preload/preload.js'),
+            preload: mode === 'client-only' ? path.join(__dirname, '../preload/preload.client.js') : path.join(__dirname, '../preload/preload.js'),
             nodeIntegration: false,
             contextIsolation: true,
-            webSecurity: false // Permitir cargar imágenes locales desde el file system con absolute paths
+            webSecurity: false
         },
-        title: appSettings.business_name,
+        title: title,
     });
 
     mainWindow.setAutoHideMenuBar(!isDevelopment);
     mainWindow.setMenuBarVisibility(isDevelopment);
     Menu.setApplicationMenu(isDevelopment ? buildDevelopmentMenu(mainWindow) : null);
-    mainWindow.setTitle(appSettings.business_name);
+    mainWindow.setTitle(title);
 
     mainWindow.webContents.on('before-input-event', (event, input) => {
         if (!isDevelopment) {
@@ -210,13 +219,26 @@ app.whenReady().then(() => {
     (async () => {
         process.env.REPAIRCELL_DEV = isDevelopment ? '1' : '0';
 
+        const appConfig = configService.getAppConfig();
+        const mode = appConfig.electron_mode || 'full';
+
+        // En client-only, omitimos DB local, servidores y backups
+        if (mode === 'client-only') {
+            initIpcHandlers(() => mainWindow, mode);
+            createWindow(mode, appConfig.remote_server_url);
+            
+            app.on('activate', () => {
+                if (BrowserWindow.getAllWindows().length === 0) {
+                    createWindow(mode, appConfig.remote_server_url);
+                }
+            });
+            return;
+        }
+
         // Inicializar la base de datos y archivos en el directorio del ejecutable o userdata
         let dataPath = path.join(app.getAppPath(), 'data'); // Portable if run locally
         
         if (app.isPackaged) {
-             // Si prefieres que sea 100% portable estando empaquetado, 
-             // usar path.dirname(process.execPath). 
-             // Aquí usaremos una carpeta local si podemos, de lo contrario appData
              dataPath = path.join(path.dirname(process.execPath), 'data');
         }
 
@@ -237,11 +259,14 @@ app.whenReady().then(() => {
             }
         }
 
-        // Auto-iniciar App HTTP Server si está configurado
-        if (appSettings.app_server_autostart) {
+        // Auto-iniciar App HTTP Server si está configurado O si es server-only
+        if (mode === 'server-only' || appSettings.app_server_autostart) {
             try {
-                await appServerService.startAppServer();
+                const serverStatus = await appServerService.startAppServer();
                 console.log('App HTTP Server auto-iniciado con éxito.');
+                if (mode === 'server-only') {
+                    trayService.createTray(serverStatus);
+                }
             } catch (err) {
                 console.error('Error al auto-iniciar el App HTTP Server:', err);
             }
@@ -252,8 +277,11 @@ app.whenReady().then(() => {
             ordersService.purgeExpiredTrash();
         }, 24 * 60 * 60 * 1000);
 
-        initIpcHandlers(() => mainWindow);
-        createWindow();
+        initIpcHandlers(() => mainWindow, mode);
+        
+        if (mode === 'full') {
+            createWindow(mode);
+        }
 
         setTimeout(() => {
             backupService.maybeRunStartupBackup()
@@ -261,7 +289,6 @@ app.whenReady().then(() => {
                     if (!result || result?.skipped) {
                         return;
                     }
-
                     notifyBackupStatus('Backup automático de inicio completado.', 'success');
                 })
                 .catch(err => {
@@ -271,8 +298,8 @@ app.whenReady().then(() => {
         }, 0);
 
         app.on('activate', () => {
-            if (BrowserWindow.getAllWindows().length === 0) {
-                createWindow();
+            if (mode !== 'server-only' && BrowserWindow.getAllWindows().length === 0) {
+                createWindow(mode);
             }
         });
     })().catch(err => {
@@ -282,12 +309,23 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => {
+    const mode = configService.getAppConfig().electron_mode || 'full';
+    if (mode === 'server-only') {
+        return; // Mantener vivo en background
+    }
     if (process.platform !== 'darwin') {
         app.quit();
     }
 });
 
 app.on('before-quit', (event) => {
+    const mode = configService.getAppConfig().electron_mode || 'full';
+    
+    // Si es client-only, cerramos de inmediato
+    if (mode === 'client-only') {
+        return;
+    }
+
     const backupSettings = backupService.getBackupSettings();
 
     if (!backupSettings.auto_enabled) {

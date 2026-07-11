@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashFix - Server Console</title>
+    <link rel="stylesheet" href="css/console.css">
+</head>
+<body>
+    <div class="console-container">
+        <div class="console-header">
+            <div class="title">FlashFix Server Console</div>
+            <div class="status">Estado: <span id="ws-status" class="disconnected">Desconectado</span></div>
+        </div>
+        <div class="console-output" id="output">
+            <!-- Logs will appear here -->
+        </div>
+        <div class="console-input-container">
+            <span class="prompt">&gt;</span>
+            <input type="text" id="command-input" class="console-input" placeholder="Escribe un comando (ej. help, status, clients)..." autocomplete="off" autofocus>
+        </div>
+    </div>
+    <script src="js/console.js"></script>
+</body>
+</html>

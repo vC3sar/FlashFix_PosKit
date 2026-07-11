@@ -13,6 +13,8 @@ const statsService = require('./stats.service');
 const reportsService = require('./reports.service');
 const qrService = require('./qr.service');
 const maintenanceService = require('./maintenance.service');
+const backupService = require('./backup.service');
+const loggerService = require('./logger.service');
 
 let server = null;
 let wss = null;
@@ -72,6 +74,10 @@ function wrap(fn) {
 }
 
 async function startAppServer(options = {}) {
+    // Inicializar logger para el Web Dashboard
+    loggerService.initLogger();
+    loggerService.setBroadcastCallback((evt, data) => broadcast(evt, data));
+
     // Clean up accidental empty orders caused by the old getCounts bug
     try {
         const { getDb } = require('./database');
@@ -323,6 +329,56 @@ async function startAppServer(options = {}) {
     // Maintenance
     appInstance.get('/api/maintenance/counts', wrap(() => maintenanceService.getMaintenanceCounts()));
 
+    // ─── API: Server Console ──────────────────────────────────────────────────
+    appInstance.post('/api/server/command', wrap(async (req) => {
+        const cmd = String(req.body.command || '').trim().toLowerCase();
+        
+        switch (cmd) {
+            case 'status':
+                const mem = process.memoryUsage();
+                return {
+                    response: `Uptime: ${Math.floor(process.uptime())}s | RSS: ${Math.round(mem.rss / 1024 / 1024)}MB | Heap: ${Math.round(mem.heapUsed / 1024 / 1024)}MB`
+                };
+            case 'clients':
+                const clientCount = wss ? wss.clients.size : 0;
+                return { response: `Clientes WebSockets conectados actualmente: ${clientCount}` };
+            case 'ping':
+                return { response: 'pong' };
+            case 'backup':
+                const res = await backupService.createBackup({ mode: 'manual' });
+                return { response: `Backup completado con éxito: ${res.filename}` };
+            case 'clear':
+                return { action: 'clear' };
+            case 'help':
+                return { response: 'Comandos disponibles: status, clients, ping, backup, clear, mode <new_mode>, exit, help' };
+            case 'exit':
+            case 'quit':
+                setTimeout(() => {
+                    const { app } = require('electron');
+                    app.quit();
+                }, 1000);
+                return { response: 'Cerrando el servidor en 1 segundo...' };
+            default:
+                if (cmd.startsWith('mode ')) {
+                    const newMode = cmd.split(' ')[1];
+                    if (['full', 'server-only', 'client-only'].includes(newMode)) {
+                        const configService = require('./config.service');
+                        configService.saveAppConfig({ electron_mode: newMode });
+                        
+                        setTimeout(() => {
+                            const { app } = require('electron');
+                            app.relaunch();
+                            app.quit();
+                        }, 1000);
+                        return { response: `Modo cambiado a '${newMode}'. Reiniciando servidor...` };
+                    } else {
+                        throw new Error(`Modo inválido. Usa: mode full, mode server-only, o mode client-only`);
+                    }
+                }
+                throw new Error(`Comando no reconocido: ${cmd}`);
+        }
+    }));
+
     // ─── API: Inventory Mobile Server (warehouse) ─────────────────────────────
     appInstance.get('/api/inventory-server/status', wrap(() => inventoryServerService.getInventoryServerStatus()));
     appInstance.post('/api/inventory-server/start', wrap(async () => {
@@ -351,6 +407,20 @@ async function startAppServer(options = {}) {
     wss.on('connection', (ws) => {
         ws.on('error', () => {});
         ws.send(JSON.stringify({ event: 'connected', data: { message: 'FlashFix App Server' } }));
+        
+        // Handle incoming messages from clients
+        ws.on('message', (message) => {
+            try {
+                const parsed = JSON.parse(message);
+                if (parsed.event === 'console:join') {
+                    // Send log history to the new console client
+                    ws.send(JSON.stringify({ 
+                        event: 'console:history', 
+                        data: loggerService.getLogHistory() 
+                    }));
+                }
+            } catch (e) {}
+        });
     });
 
     await new Promise((resolve, reject) => {

@@ -16,12 +16,15 @@ const reportsService = require('./reports.service');
 const inventoryService = require('./inventory.service');
 const inventoryServerService = require('./inventory-server.service');
 const appServerService = require('./app-server.service');
+const configService = require('./config.service');
+const { app } = require('electron');
 
 /**
  * Inicializa todos los controladores de eventos IPC (Inter-Process Communication).
  * @param {Function} getMainWindow Función callback para obtener la referencia a la ventana principal activa de Electron.
+ * @param {string} mode Modo de ejecución de la app
  */
-function initIpcHandlers(getMainWindow) {
+function initIpcHandlers(getMainWindow, mode = 'full') {
     // Orders
     ipcMain.handle('orders:list', (event, filters) => {
         const orders = ordersService.listOrders(filters);
@@ -415,6 +418,24 @@ function initIpcHandlers(getMainWindow) {
         }
 
         return await backupService.importDataFromZip(filePaths[0]);
+    });
+
+    // App Control & Config
+    ipcMain.handle('app:relaunch', () => {
+        app.relaunch();
+        app.exit(0);
+    });
+
+    ipcMain.handle('config:get', () => {
+        return configService.getAppConfig();
+    });
+
+    ipcMain.handle('config:save', (event, newConfig) => {
+        return configService.saveAppConfig(newConfig);
+    });
+
+    ipcMain.on('config:getSync', (event) => {
+        event.returnValue = configService.getAppConfig();
     });
 }
 

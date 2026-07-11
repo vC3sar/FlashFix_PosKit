@@ -100,5 +100,12 @@ contextBridge.exposeInMainWorld('api', {
     },
     system: {
         openExternal: (url) => shell.openExternal(url)
+    },
+    app: {
+        relaunch: () => ipcRenderer.invoke('app:relaunch')
+    },
+    config: {
+        get: () => ipcRenderer.invoke('config:get'),
+        save: (newConfig) => ipcRenderer.invoke('config:save', newConfig)
     }
 });

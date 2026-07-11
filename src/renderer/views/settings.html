@@ -34,6 +34,39 @@
         </div>
     </div>
 
+    <div class="detail-card settings-card electron-only" id="app-mode-card">
+        <div class="settings-header">
+            <div>
+                <h3>Modo de la Aplicación</h3>
+                <p>Configura cómo arranca FlashFix en este equipo.</p>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <div class="form-group">
+                <label for="settings-electron-mode">Modo de Arranque</label>
+                <select id="settings-electron-mode" class="select-input">
+                    <option value="full">Completo (DB + Servidor + UI)</option>
+                    <option value="server-only">Solo Servidor (Segundo plano, sin UI)</option>
+                    <option value="client-only">Solo Cliente (Conecta a servidor remoto)</option>
+                </select>
+            </div>
+            
+            <div class="form-group" id="settings-remote-url-group" style="display: none;">
+                <label for="settings-remote-server-url">URL del Servidor Remoto (Ej: http://192.168.1.100:3861)</label>
+                <input type="url" id="settings-remote-server-url" class="date-input" placeholder="http://192.168.1.X:3861">
+            </div>
+
+            <div class="sale-cancel-actions settings-actions">
+                <button type="button" class="btn btn-primary" id="btn-save-electron-mode">
+                    <i class="fa-solid fa-power-off"></i> Guardar y Reiniciar
+                </button>
+            </div>
+
+            <div class="settings-status" id="settings-electron-mode-status" aria-live="polite"></div>
+        </div>
+    </div>
+
     <div class="detail-card settings-card">
         <div class="settings-header">
             <div>

@@ -183,6 +183,11 @@ const App = {
             btnSaveTheme.addEventListener('click', () => this.saveThemeMode());
         }
 
+        const btnSaveAppMode = document.getElementById('btn-save-electron-mode');
+        if (btnSaveAppMode) {
+            btnSaveAppMode.addEventListener('click', () => this.saveAppModeSettings());
+        }
+
         const autostartCheckbox = document.getElementById('settings-inventory-server-autostart');
         if (autostartCheckbox) {
             autostartCheckbox.addEventListener('change', () => this.saveInventoryServerSettings());
