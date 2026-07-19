@@ -696,6 +696,13 @@ const App = {
         }
     },
 
+    logout() {
+        if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+            localStorage.removeItem('flashfix.authToken');
+            window.location.reload();
+        }
+    },
+
     bindLoginForm() {
         const form = document.getElementById('login-form');
         if (!form) return;
@@ -788,6 +795,11 @@ const App = {
         const btnSaveSecurity = document.getElementById('btn-save-security-credentials');
         if (btnSaveSecurity) {
             btnSaveSecurity.addEventListener('click', () => this.saveSecurityCredentials());
+        }
+
+        const btnLogout = document.getElementById('btn-logout');
+        if (btnLogout) {
+            btnLogout.addEventListener('click', () => this.logout());
         }
     },
 

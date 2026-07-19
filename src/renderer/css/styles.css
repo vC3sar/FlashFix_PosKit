@@ -3933,7 +3933,9 @@ body {
     align-items: center;
     justify-content: center;
     pointer-events: auto;
-    background: linear-gradient(135deg, #dbeafe 0%, #ecfdf5 50%, #f8fafc 100%);
+    background: linear-gradient(135deg, rgba(219, 234, 254, 0.45) 0%, rgba(236, 253, 245, 0.45) 50%, rgba(248, 250, 252, 0.6) 100%);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
 }
 
 .login-overlay.is-hidden {
@@ -4076,7 +4078,16 @@ body {
     outline: none;
     border-color: var(--primary-color, #0f5bdc);
     box-shadow: 0 0 0 3px rgba(15, 91, 220, 0.1);
-    background: #fff;
+    background: var(--surface-color, #ffffff);
+}
+
+.login-input:-webkit-autofill,
+.login-input:-webkit-autofill:hover, 
+.login-input:-webkit-autofill:focus, 
+.login-input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 40px var(--input-bg, #ffffff) inset !important;
+    -webkit-text-fill-color: var(--text-main, #0f172a) !important;
+    transition: background-color 5000s ease-in-out 0s;
 }
 
 .login-error {
