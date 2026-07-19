@@ -6,280 +6,327 @@
                 Producción</span>
         </div>
     </div>
-    <div class="detail-card settings-card">
-        <div class="settings-header">
-            <div>
-                <h3>Apariencia</h3>
-                <p>Elige entre tema claro, oscuro o sigue la preferencia del sistema.</p>
-            </div>
-        </div>
 
-        <div class="settings-section">
-            <div class="form-group settings-theme-field">
-                <label for="settings-theme-mode">Tema visual</label>
-                <select id="settings-theme-mode" class="select-input">
-                    <option value="system">Sistema</option>
-                    <option value="light">Claro</option>
-                    <option value="dark">Oscuro</option>
-                    <option value="purple-lowspec">Morado (Bajo recursos)</option>
-                </select>
-            </div>
+    <div class="settings-layout">
+        <!-- Sidebar de pestañas -->
+        <nav class="settings-sidebar" aria-label="Categorías de ajustes">
+            <div class="settings-sidebar-title">Ajustes</div>
+            <button type="button" class="settings-tab-btn active" data-tab="general" id="settings-tab-general">
+                <i class="fa-solid fa-sliders"></i> General
+            </button>
+            <button type="button" class="settings-tab-btn" data-tab="servers" id="settings-tab-servers">
+                <i class="fa-solid fa-server"></i> Servidores
+            </button>
+            <button type="button" class="settings-tab-btn" data-tab="security" id="settings-tab-security">
+                <i class="fa-solid fa-shield-halved"></i> Seguridad
+            </button>
+            <button type="button" class="settings-tab-btn" data-tab="data" id="settings-tab-data">
+                <i class="fa-solid fa-database"></i> Datos
+            </button>
+        </nav>
 
-            <div class="sale-cancel-actions settings-actions">
-                <button type="button" class="btn btn-primary" id="btn-save-theme-mode"><i
-                        class="fa-solid fa-palette"></i> Guardar tema</button>
-            </div>
+        <!-- Contenido de cada pestaña -->
+        <div class="settings-content">
 
-            <div class="settings-status" id="settings-theme-status" aria-live="polite"></div>
-        </div>
-    </div>
+            <!-- ── Pestaña: General ── -->
+            <div class="settings-tab-panel active" id="settings-panel-general">
 
-    <div class="detail-card settings-card electron-only" id="app-mode-card">
-        <div class="settings-header">
-            <div>
-                <h3>Modo de la Aplicación</h3>
-                <p>Configura cómo arranca FlashFix en este equipo.</p>
-            </div>
-        </div>
-
-        <div class="settings-section">
-            <div class="form-group">
-                <label for="settings-electron-mode">Modo de Arranque</label>
-                <select id="settings-electron-mode" class="select-input">
-                    <option value="full">Completo (DB + Servidor + UI)</option>
-                    <option value="server-only">Solo Servidor (Segundo plano, sin UI)</option>
-                    <option value="client-only">Solo Cliente (Conecta a servidor remoto)</option>
-                </select>
-            </div>
-            
-            <div class="form-group" id="settings-remote-url-group" style="display: none;">
-                <label for="settings-remote-server-url">URL del Servidor Remoto (Ej: http://192.168.1.100:3861)</label>
-                <input type="url" id="settings-remote-server-url" class="date-input" placeholder="http://192.168.1.X:3861">
-            </div>
-
-            <div class="sale-cancel-actions settings-actions">
-                <button type="button" class="btn btn-primary" id="btn-save-electron-mode">
-                    <i class="fa-solid fa-power-off"></i> Guardar y Reiniciar
-                </button>
-            </div>
-
-            <div class="settings-status" id="settings-electron-mode-status" aria-live="polite"></div>
-        </div>
-    </div>
-
-    <div class="detail-card settings-card">
-        <div class="settings-header">
-            <div>
-                <h3>Identidad del negocio</h3>
-                <p>Cambia el nombre que aparece en la barra lateral, tickets, PDFs y mensajes.</p>
-            </div>
-        </div>
-
-        <div class="settings-section">
-            <div class="form-group settings-business-field">
-                <label>Nombre del negocio</label>
-                <input type="text" id="settings-business-name" class="date-input"
-                    placeholder="ReparaCell Cabada">
-            </div>
-
-            <div class="sale-cancel-actions settings-actions">
-                <button type="button" class="btn btn-primary" id="btn-save-business-name"><i
-                        class="fa-solid fa-floppy-disk"></i> Guardar nombre</button>
-            </div>
-
-            <div class="settings-status" id="settings-business-status" aria-live="polite"></div>
-        </div>
-    </div>
-
-    <div class="detail-card settings-card">
-        <div class="settings-header">
-            <div>
-                <h3>Servidor Móvil de Inventario</h3>
-                <p>Configura si el servidor de inventario local se iniciará automáticamente al abrir la aplicación.</p>
-            </div>
-        </div>
-
-        <div class="settings-section">
-            <div class="form-group settings-business-field" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0;">
-                <label class="backup-toggle" style="margin-bottom: 0;">
-                    <input type="checkbox" id="settings-inventory-server-autostart">
-                    <span>Iniciar servidor automáticamente al arrancar la app</span>
-                </label>
-            </div>
-
-            <div class="settings-status" id="settings-inventory-server-status" aria-live="polite"></div>
-        </div>
-    </div>
-
-    <div class="detail-card settings-card">
-        <div class="settings-header">
-            <div>
-                <h3><i class="fa-solid fa-globe" style="color: var(--primary-color);"></i> App HTTP Server (Cliente Web)</h3>
-                <p>Permite acceder a la aplicación completa desde cualquier PC o dispositivo en tu red local. El cliente web es una copia funcional de la app con lectura y escritura en tiempo real.</p>
-            </div>
-        </div>
-
-        <div class="settings-section">
-            <div class="form-group settings-business-field" style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-                <label class="backup-toggle" style="margin-bottom: 0;">
-                    <input type="checkbox" id="settings-app-server-autostart">
-                    <span>Iniciar App HTTP Server automáticamente al arrancar la app</span>
-                </label>
-            </div>
-
-            <!-- Estado del servidor y enlace -->
-            <div id="app-server-status-card" class="payment-form" style="padding: 14px; border-radius: 10px; margin-bottom: 12px; display: none;">
-                <div class="sale-totals" style="margin: 0; gap: 8px;">
-                    <div>
-                        <span>Estado</span>
-                        <strong id="app-server-status-badge">–</strong>
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3>Apariencia</h3>
+                            <p>Elige entre tema claro, oscuro o sigue la preferencia del sistema.</p>
+                        </div>
                     </div>
-                    <div>
-                        <span>Dirección</span>
-                        <a id="app-server-url-link" href="#" target="_blank" style="font-weight: 700; color: var(--primary-color); word-break: break-all; font-size: 0.9rem;">–</a>
+                    <div class="settings-section">
+                        <div class="form-group settings-theme-field">
+                            <label for="settings-theme-mode">Tema visual</label>
+                            <select id="settings-theme-mode" class="select-input">
+                                <option value="system">Sistema</option>
+                                <option value="light">Claro</option>
+                                <option value="dark">Oscuro</option>
+                                <option value="purple-lowspec">Morado (Bajo recursos)</option>
+                            </select>
+                        </div>
+                        <div class="sale-cancel-actions settings-actions">
+                            <button type="button" class="btn btn-primary" id="btn-save-theme-mode"><i
+                                    class="fa-solid fa-palette"></i> Guardar tema</button>
+                        </div>
+                        <div class="settings-status" id="settings-theme-status" aria-live="polite"></div>
                     </div>
                 </div>
-            </div>
 
-            <div class="sale-cancel-actions settings-actions" style="display: flex; gap: 10px;">
-                <button type="button" class="btn btn-primary" id="btn-start-app-server" style="flex: 1;">
-                    <i class="fa-solid fa-play"></i> Iniciar Servidor
-                </button>
-                <button type="button" class="btn btn-secondary" id="btn-stop-app-server" style="flex: 1;">
-                    <i class="fa-solid fa-stop"></i> Detener
-                </button>
-            </div>
-
-            <div class="settings-status" id="settings-app-server-status" aria-live="polite"></div>
-        </div>
-    </div>
-
-    <div class="detail-card settings-card backup-card">
-        <div class="settings-header">
-            <div>
-                <h3>Respaldo de datos</h3>
-                <p>Genera copias completas de la base, evidencia y PDFs. Puedes usar una carpeta
-                    interna o una ruta personalizada.</p>
-            </div>
-        </div>
-
-        <div class="settings-section backup-section">
-            <div class="form-group backup-destination-field">
-                <label>Carpeta de destino</label>
-                <div class="backup-path-row">
-                    <input type="text" id="backup-destination" class="date-input" readonly>
-                    <button type="button" class="btn btn-secondary" id="btn-choose-backup-folder">
-                        <i class="fa-solid fa-folder-open"></i> Elegir carpeta
-                    </button>
-                    <button type="button" class="btn btn-secondary" id="btn-reset-backup-folder">
-                        <i class="fa-solid fa-rotate-left"></i> Usar predeterminada
-                    </button>
-                </div>
-                <small class="detail-note-help" id="backup-default-path-note"></small>
-            </div>
-
-            <div class="backup-options-grid">
-                <div class="form-group">
-                    <label for="backup-max-backups">Máximo de backups a conservar</label>
-                    <input type="number" id="backup-max-backups" class="date-input" min="1" step="1"
-                        value="10">
+                <div class="detail-card settings-card electron-only" id="app-mode-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3>Modo de la Aplicación</h3>
+                            <p>Configura cómo arranca FlashFix en este equipo.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group">
+                            <label for="settings-electron-mode">Modo de Arranque</label>
+                            <select id="settings-electron-mode" class="select-input">
+                                <option value="full">Completo (DB + Servidor + UI)</option>
+                                <option value="server-only">Solo Servidor (Segundo plano, sin UI)</option>
+                                <option value="client-only">Solo Cliente (Conecta a servidor remoto)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="settings-remote-url-group" style="display: none;">
+                            <label for="settings-remote-server-url">URL del Servidor Remoto (Ej: http://192.168.1.100:3861)</label>
+                            <input type="url" id="settings-remote-server-url" class="date-input" placeholder="http://192.168.1.X:3861">
+                        </div>
+                        <div class="sale-cancel-actions settings-actions">
+                            <button type="button" class="btn btn-primary" id="btn-save-electron-mode">
+                                <i class="fa-solid fa-power-off"></i> Guardar y Reiniciar
+                            </button>
+                        </div>
+                        <div class="settings-status" id="settings-electron-mode-status" aria-live="polite"></div>
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="backup-last-auto-at">Último backup automático</label>
-                    <input type="text" id="backup-last-auto-at" class="date-input" readonly>
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3>Identidad del negocio</h3>
+                            <p>Cambia el nombre que aparece en la barra lateral, tickets, PDFs y mensajes.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group settings-business-field">
+                            <label>Nombre del negocio</label>
+                            <input type="text" id="settings-business-name" class="date-input"
+                                placeholder="ReparaCell Cabada">
+                        </div>
+                        <div class="sale-cancel-actions settings-actions">
+                            <button type="button" class="btn btn-primary" id="btn-save-business-name"><i
+                                    class="fa-solid fa-floppy-disk"></i> Guardar nombre</button>
+                        </div>
+                        <div class="settings-status" id="settings-business-status" aria-live="polite"></div>
+                    </div>
                 </div>
 
-                <div class="form-group backup-toggle-field">
-                    <label class="backup-toggle">
-                        <input type="checkbox" id="backup-auto-enabled">
-                        <span>Backup automático activado</span>
-                    </label>
+            </div><!-- /panel-general -->
+
+            <!-- ── Pestaña: Servidores ── -->
+            <div class="settings-tab-panel" id="settings-panel-servers">
+
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3>Servidor Móvil de Inventario</h3>
+                            <p>Configura si el servidor de inventario local se iniciará automáticamente al abrir la aplicación.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group settings-business-field" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0;">
+                            <label class="backup-toggle" style="margin-bottom: 0;">
+                                <input type="checkbox" id="settings-inventory-server-autostart">
+                                <span>Iniciar servidor automáticamente al arrancar la app</span>
+                            </label>
+                        </div>
+                        <div class="settings-status" id="settings-inventory-server-status" aria-live="polite"></div>
+                    </div>
                 </div>
-            </div>
 
-            <div class="sale-cancel-actions backup-actions">
-                <button type="button" class="btn btn-primary" id="btn-backup-now"><i
-                        class="fa-solid fa-floppy-disk"></i> Hacer backup ahora</button>
-                <button type="button" class="btn btn-secondary" id="btn-refresh-backups"><i
-                        class="fa-solid fa-rotate"></i> Actualizar lista</button>
-            </div>
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3><i class="fa-solid fa-globe" style="color: var(--primary-color);"></i> App HTTP Server (Cliente Web)</h3>
+                            <p>Permite acceder a la aplicación completa desde cualquier PC o dispositivo en tu red local. El cliente web es una copia funcional de la app con lectura y escritura en tiempo real.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group settings-business-field" style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                            <label class="backup-toggle" style="margin-bottom: 0;">
+                                <input type="checkbox" id="settings-app-server-autostart">
+                                <span>Iniciar App HTTP Server automáticamente al arrancar la app</span>
+                            </label>
+                        </div>
+                        <!-- Estado del servidor y enlace -->
+                        <div id="app-server-status-card" class="payment-form" style="padding: 14px; border-radius: 10px; margin-bottom: 12px; display: none;">
+                            <div class="sale-totals" style="margin: 0; gap: 8px;">
+                                <div>
+                                    <span>Estado</span>
+                                    <strong id="app-server-status-badge">–</strong>
+                                </div>
+                                <div>
+                                    <span>Dirección</span>
+                                    <a id="app-server-url-link" href="#" target="_blank" style="font-weight: 700; color: var(--primary-color); word-break: break-all; font-size: 0.9rem;">–</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sale-cancel-actions settings-actions" style="display: flex; gap: 10px;">
+                            <button type="button" class="btn btn-primary" id="btn-start-app-server" style="flex: 1;">
+                                <i class="fa-solid fa-play"></i> Iniciar Servidor
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="btn-stop-app-server" style="flex: 1;">
+                                <i class="fa-solid fa-stop"></i> Detener
+                            </button>
+                        </div>
+                        <div class="settings-status" id="settings-app-server-status" aria-live="polite"></div>
+                    </div>
+                </div>
 
-            <div class="settings-status" id="backup-status" aria-live="polite"></div>
-        </div>
+            </div><!-- /panel-servers -->
 
-        <div class="table-container backup-table-container">
-            <table class="data-table backup-table">
-                <thead>
-                    <tr>
-                        <th>Fecha</th>
-                        <th>Carpeta</th>
-                        <th>Tamaño</th>
-                        <th>Tipo</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="backups-tbody"></tbody>
-            </table>
-        </div>
-    </div>
+            <!-- ── Pestaña: Seguridad ── -->
+            <div class="settings-tab-panel" id="settings-panel-security">
 
-    <div class="detail-card settings-card">
-        <div class="settings-header">
-            <div>
-                <h3>Portabilidad de datos</h3>
-                <p>Exporta toda la información (base de datos, imágenes de evidencia y comprobantes) en
-                    un archivo portable para moverlo a otra computadora, o importa un archivo
-                    previamente exportado.</p>
-            </div>
-        </div>
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3><i class="fa-solid fa-user-shield" style="color: var(--primary-color);"></i> Credenciales del Superadmin</h3>
+                            <p>Cambia el usuario y contraseña usados para entrar a la aplicación. Los cambios aplican en el siguiente inicio de sesión.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group settings-business-field">
+                            <label>Usuario actual</label>
+                            <input type="text" id="security-current-username" class="date-input" readonly style="background: var(--secondary-color); cursor: default;">
+                        </div>
+                        <div class="form-group settings-business-field">
+                            <label for="security-new-username">Nuevo usuario</label>
+                            <input type="text" id="security-new-username" class="date-input" placeholder="Ej. admin" autocomplete="off">
+                        </div>
+                        <div class="form-group settings-business-field">
+                            <label for="security-new-password">Nueva contraseña</label>
+                            <input type="password" id="security-new-password" class="date-input" placeholder="Escribe la nueva contraseña" autocomplete="new-password">
+                        </div>
+                        <div class="form-group settings-business-field">
+                            <label for="security-confirm-password">Confirmar contraseña</label>
+                            <input type="password" id="security-confirm-password" class="date-input" placeholder="Repite la contraseña" autocomplete="new-password">
+                        </div>
+                        <div class="sale-cancel-actions settings-actions">
+                            <button type="button" class="btn btn-primary" id="btn-save-security-credentials">
+                                <i class="fa-solid fa-key"></i> Guardar credenciales
+                            </button>
+                        </div>
+                        <div class="settings-status" id="settings-security-status" aria-live="polite"></div>
+                    </div>
+                </div>
 
-        <div class="settings-section">
-            <div class="sale-cancel-actions settings-actions">
-                <button type="button" class="btn btn-primary" id="btn-export-data">
-                    <i class="fa-solid fa-file-export"></i> Exportar datos (.zip)
-                </button>
-                <button type="button" class="btn btn-secondary" id="btn-import-data">
-                    <i class="fa-solid fa-file-import"></i> Importar datos (.zip)
-                </button>
-            </div>
+            </div><!-- /panel-security -->
 
-            <div class="settings-status" id="portability-status" aria-live="polite"></div>
-        </div>
-    </div>
+            <!-- ── Pestaña: Datos y Mantenimiento ── -->
+            <div class="settings-tab-panel" id="settings-panel-data">
 
-    <div class="detail-card settings-card">
-        <div class="settings-header">
-            <div>
-                <h3>Limpieza total de datos</h3>
-                <p>Elimina toda la información de ventas y órdenes. Esta acción no se puede deshacer.
-                </p>
-            </div>
-        </div>
+                <div class="detail-card settings-card backup-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3>Respaldo de datos</h3>
+                            <p>Genera copias completas de la base, evidencia y PDFs. Puedes usar una carpeta
+                                interna o una ruta personalizada.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section backup-section">
+                        <div class="form-group backup-destination-field">
+                            <label>Carpeta de destino</label>
+                            <div class="backup-path-row">
+                                <input type="text" id="backup-destination" class="date-input" readonly>
+                                <button type="button" class="btn btn-secondary" id="btn-choose-backup-folder">
+                                    <i class="fa-solid fa-folder-open"></i> Elegir carpeta
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="btn-reset-backup-folder">
+                                    <i class="fa-solid fa-rotate-left"></i> Usar predeterminada
+                                </button>
+                            </div>
+                            <small class="detail-note-help" id="backup-default-path-note"></small>
+                        </div>
+                        <div class="backup-options-grid">
+                            <div class="form-group">
+                                <label for="backup-max-backups">Máximo de backups a conservar</label>
+                                <input type="number" id="backup-max-backups" class="date-input" min="1" step="1" value="10">
+                            </div>
+                            <div class="form-group">
+                                <label for="backup-last-auto-at">Último backup automático</label>
+                                <input type="text" id="backup-last-auto-at" class="date-input" readonly>
+                            </div>
+                            <div class="form-group backup-toggle-field">
+                                <label class="backup-toggle">
+                                    <input type="checkbox" id="backup-auto-enabled">
+                                    <span>Backup automático activado</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="sale-cancel-actions backup-actions">
+                            <button type="button" class="btn btn-primary" id="btn-backup-now"><i
+                                    class="fa-solid fa-floppy-disk"></i> Hacer backup ahora</button>
+                            <button type="button" class="btn btn-secondary" id="btn-refresh-backups"><i
+                                    class="fa-solid fa-rotate"></i> Actualizar lista</button>
+                        </div>
+                        <div class="settings-status" id="backup-status" aria-live="polite"></div>
+                    </div>
+                    <div class="table-container backup-table-container">
+                        <table class="data-table backup-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Carpeta</th>
+                                    <th>Tamaño</th>
+                                    <th>Tipo</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="backups-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
 
-        <div class="settings-warning">
-            <i class="fa-solid fa-circle-exclamation"></i>
-            <div>
-                <strong>Acción destructiva</strong>
-                <p>Borra ventas, conceptos, órdenes, abonos, evidencia y archivos generados
-                    relacionados.</p>
-            </div>
-        </div>
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3>Portabilidad de datos</h3>
+                            <p>Exporta toda la información (base de datos, imágenes de evidencia y comprobantes) en
+                                un archivo portable para moverlo a otra computadora, o importa un archivo
+                                previamente exportado.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="sale-cancel-actions settings-actions">
+                            <button type="button" class="btn btn-primary" id="btn-export-data">
+                                <i class="fa-solid fa-file-export"></i> Exportar datos (.zip)
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="btn-import-data">
+                                <i class="fa-solid fa-file-import"></i> Importar datos (.zip)
+                            </button>
+                        </div>
+                        <div class="settings-status" id="portability-status" aria-live="polite"></div>
+                    </div>
+                </div>
 
-        <p class="settings-meta" id="settings-meta">Cargando estado actual...</p>
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3>Limpieza total de datos</h3>
+                            <p>Elimina toda la información de ventas y órdenes. Esta acción no se puede deshacer.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="settings-warning">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <div>
+                            <strong>Acción destructiva</strong>
+                            <p>Borra ventas, conceptos, órdenes, abonos, evidencia y archivos generados
+                                relacionados.</p>
+                        </div>
+                    </div>
+                    <p class="settings-meta" id="settings-meta">Cargando estado actual...</p>
+                    <div class="form-group settings-confirm-group">
+                        <label>Escribe <code>BORRAR TODO</code> para habilitar la limpieza</label>
+                        <input type="text" id="settings-clear-confirm" class="date-input" placeholder="BORRAR TODO">
+                    </div>
+                    <div class="sale-cancel-actions">
+                        <button type="button" class="btn btn-danger" id="btn-clear-sales-orders" disabled><i
+                                class="fa-solid fa-broom"></i> Limpiar ventas y órdenes</button>
+                        <button type="button" class="btn btn-secondary" id="btn-refresh-settings-status"><i
+                                class="fa-solid fa-rotate"></i> Actualizar estado</button>
+                    </div>
+                    <div class="settings-status" id="settings-status" aria-live="polite"></div>
+                </div>
 
-        <div class="form-group settings-confirm-group">
-            <label>Escribe <code>BORRAR TODO</code> para habilitar la limpieza</label>
-            <input type="text" id="settings-clear-confirm" class="date-input" placeholder="BORRAR TODO">
-        </div>
+            </div><!-- /panel-data -->
 
-        <div class="sale-cancel-actions">
-            <button type="button" class="btn btn-danger" id="btn-clear-sales-orders" disabled><i
-                    class="fa-solid fa-broom"></i> Limpiar ventas y órdenes</button>
-            <button type="button" class="btn btn-secondary" id="btn-refresh-settings-status"><i
-                    class="fa-solid fa-rotate"></i> Actualizar estado</button>
-        </div>
-
-        <div class="settings-status" id="settings-status" aria-live="polite"></div>
-    </div>
+        </div><!-- /settings-content -->
+    </div><!-- /settings-layout -->
 </div>

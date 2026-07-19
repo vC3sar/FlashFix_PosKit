@@ -18,7 +18,9 @@ function getAppConfig() {
     const configPath = getConfigPath();
     const defaultConfig = {
         electron_mode: 'full', // 'full', 'server-only', 'client-only'
-        remote_server_url: ''
+        remote_server_url: '',
+        superadmin_user: 'admin',
+        superadmin_password: 'admin'
     };
 
     if (!fs.existsSync(configPath)) {

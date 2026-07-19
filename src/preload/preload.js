@@ -107,5 +107,10 @@ contextBridge.exposeInMainWorld('api', {
     config: {
         get: () => ipcRenderer.invoke('config:get'),
         save: (newConfig) => ipcRenderer.invoke('config:save', newConfig)
+    },
+    auth: {
+        login: (username, password) => ipcRenderer.invoke('auth:login', { username, password }),
+        changeCredentials: (username, password) => ipcRenderer.invoke('auth:changeCredentials', { username, password }),
+        getSuperadminUsername: () => ipcRenderer.invoke('auth:getSuperadminUsername')
     }
 });

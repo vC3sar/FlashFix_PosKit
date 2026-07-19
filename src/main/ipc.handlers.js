@@ -437,6 +437,32 @@ function initIpcHandlers(getMainWindow, mode = 'full') {
     ipcMain.on('config:getSync', (event) => {
         event.returnValue = configService.getAppConfig();
     });
+
+    // Auth
+    ipcMain.handle('auth:login', (event, { username, password }) => {
+        const config = configService.getAppConfig();
+        const validUser = config.superadmin_user || 'admin';
+        const validPass = config.superadmin_password || 'admin';
+        if (username === validUser && password === validPass) {
+            return { ok: true };
+        }
+        return { ok: false, message: 'Usuario o contraseña incorrectos.' };
+    });
+
+    ipcMain.handle('auth:changeCredentials', (event, { username, password }) => {
+        if (!username || !password) {
+            throw new Error('El usuario y la contraseña son obligatorios.');
+        }
+        return configService.saveAppConfig({
+            superadmin_user: String(username).trim(),
+            superadmin_password: String(password)
+        });
+    });
+
+    ipcMain.handle('auth:getSuperadminUsername', () => {
+        const config = configService.getAppConfig();
+        return config.superadmin_user || 'admin';
+    });
 }
 
 module.exports = {

@@ -89,6 +89,10 @@ const App = {
         this.initInventory();
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
+
+        // Auth: mostrar login si no hay sesión activa
+        await this.showLoginOverlay();
+
         this.showView('overview');
     },
 
@@ -641,6 +645,9 @@ const App = {
         if (btnStopAppServer) {
             btnStopAppServer.addEventListener('click', () => this.stopAppServer());
         }
+
+        this.bindLoginForm();
+        this.bindSettingsTabs();
     },
 
     setupDevPanel() {
@@ -653,6 +660,127 @@ const App = {
         }
 
         this.renderDevPanel(null);
+    },
+
+    // ─── Auth ──────────────────────────────────────────────────────────────────
+    async showLoginOverlay() {
+        const overlay = document.getElementById('login-overlay');
+        if (!overlay) return;
+
+        // Already authenticated in this session?
+        if (sessionStorage.getItem('flashfix.authenticated') === '1') {
+            overlay.classList.add('is-hidden');
+            return;
+        }
+
+        overlay.classList.remove('is-hidden');
+
+        // Block until login succeeds
+        await new Promise((resolve) => {
+            overlay._loginResolve = resolve;
+        });
+    },
+
+    hideLoginOverlay() {
+        const overlay = document.getElementById('login-overlay');
+        if (!overlay) return;
+        overlay.classList.add('is-hidden');
+        sessionStorage.setItem('flashfix.authenticated', '1');
+        if (overlay._loginResolve) {
+            overlay._loginResolve();
+            delete overlay._loginResolve;
+        }
+    },
+
+    bindLoginForm() {
+        const form = document.getElementById('login-form');
+        if (!form) return;
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username')?.value.trim();
+            const password = document.getElementById('login-password')?.value;
+            const errorBox = document.getElementById('login-error');
+            const errorText = document.getElementById('login-error-text');
+            const submitBtn = document.getElementById('login-submit-btn');
+
+            if (errorBox) errorBox.classList.remove('is-visible');
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+                const result = await window.api.auth.login(username, password);
+                if (result?.ok) {
+                    this.hideLoginOverlay();
+                } else {
+                    if (errorText) errorText.textContent = result?.message || 'Usuario o contraseña incorrectos.';
+                    if (errorBox) errorBox.classList.add('is-visible');
+                    document.getElementById('login-password')?.focus();
+                }
+            } catch (err) {
+                if (errorText) errorText.textContent = err.message || 'Error al iniciar sesión.';
+                if (errorBox) errorBox.classList.add('is-visible');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        });
+    },
+
+    async loadSecurityCredentials() {
+        try {
+            const username = await window.api.auth.getSuperadminUsername();
+            const currentInput = document.getElementById('security-current-username');
+            if (currentInput) currentInput.value = username;
+        } catch (_) {}
+    },
+
+    async saveSecurityCredentials() {
+        const newUser = document.getElementById('security-new-username')?.value.trim();
+        const newPass = document.getElementById('security-new-password')?.value;
+        const confirmPass = document.getElementById('security-confirm-password')?.value;
+        const statusEl = document.getElementById('settings-security-status');
+
+        const show = (msg, ok) => {
+            if (!statusEl) return;
+            statusEl.innerHTML = `<span class="${ok ? 'status-success' : 'status-error'}"><i class="fa-solid fa-${ok ? 'check' : 'triangle-exclamation'}"></i> ${msg}</span>`;
+        };
+
+        if (!newUser || !newPass) return show('El usuario y la contraseña son obligatorios.', false);
+        if (newPass !== confirmPass) return show('Las contraseñas no coinciden.', false);
+
+        try {
+            await window.api.auth.changeCredentials(newUser, newPass);
+            show('Credenciales actualizadas. Tendrás que volver a iniciar sesión la próxima vez.', true);
+            const currentInput = document.getElementById('security-current-username');
+            if (currentInput) currentInput.value = newUser;
+            document.getElementById('security-new-username').value = '';
+            document.getElementById('security-new-password').value = '';
+            document.getElementById('security-confirm-password').value = '';
+        } catch (err) {
+            show(err.message || 'Error al guardar credenciales.', false);
+        }
+    },
+
+    // ─── Settings Tabs ────────────────────────────────────────────────────────
+    bindSettingsTabs() {
+        document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.dataset.tab;
+                document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.settings-tab-panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                const panel = document.getElementById(`settings-panel-${tabId}`);
+                if (panel) panel.classList.add('active');
+
+                if (tabId === 'security') {
+                    this.loadSecurityCredentials().catch(() => {});
+                }
+            });
+        });
+
+        const btnSaveSecurity = document.getElementById('btn-save-security-credentials');
+        if (btnSaveSecurity) {
+            btnSaveSecurity.addEventListener('click', () => this.saveSecurityCredentials());
+        }
     },
 
     updateClock() {

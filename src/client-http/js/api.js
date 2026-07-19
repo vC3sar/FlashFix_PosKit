@@ -88,6 +88,12 @@ async function req(method, path, body) {
     };
     if (body !== undefined) opts.body = JSON.stringify(body);
 
+    // Inject session token if present
+    const token = localStorage.getItem('flashfix.authToken');
+    if (token) {
+        opts.headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const res = await fetch(BASE + path, opts);
     const json = await res.json().catch(() => ({ ok: false, message: 'Error en la respuesta del servidor.' }));
 
@@ -284,6 +290,33 @@ const api = {
     data: {
         export: () => { showToast('La exportación de datos solo está disponible en la app Electron.', 'warning'); return Promise.resolve({ canceled: true }); },
         import: () => { showToast('La importación de datos solo está disponible en la app Electron.', 'warning'); return Promise.resolve({ canceled: true }); }
+    },
+
+    // Auth
+    auth: {
+        login: async (username, password) => {
+            const opts = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            };
+            const res = await fetch(BASE + '/api/auth/login', opts);
+            const json = await res.json().catch(() => ({ ok: false, message: 'Error de red.' }));
+            return json;
+        },
+        checkSession: async () => {
+            const token = localStorage.getItem('flashfix.authToken');
+            if (!token) return { ok: true, data: { valid: false } };
+            const opts = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+            };
+            const res = await fetch(BASE + '/api/auth/check-session', opts);
+            const json = await res.json().catch(() => ({ ok: true, data: { valid: false } }));
+            return json;
+        },
+        changeCredentials: (username, password) => post('/api/auth/change-credentials', { username, password }),
+        getSuperadminUsername: () => get('/api/auth/username').then(d => d?.username || 'admin')
     }
 };
 

@@ -22,6 +22,12 @@ let appInstance = null;
 let httpServer = null;
 let serverPort = 3861;
 let serverBaseUrl = null;
+const activeSessions = new Set();
+
+function generateToken() {
+    const crypto = require('crypto');
+    return crypto.randomBytes(32).toString('hex');
+}
 
 function getLocalIPv4() {
     const nets = os.networkInterfaces();
@@ -106,6 +112,64 @@ async function startAppServer(options = {}) {
         if (req.method === 'OPTIONS') return res.sendStatus(204);
         next();
     });
+
+    // ─── Auth middleware ──────────────────────────────────────────────────────
+    appInstance.use((req, res, next) => {
+        // Only protect /api/ routes, skip the auth endpoints themselves
+        if (!req.path.startsWith('/api/')) return next();
+        if (req.path === '/api/auth/login') return next();
+        if (req.path === '/api/auth/check-session') return next();
+
+        const authHeader = req.headers['authorization'] || '';
+        const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+
+        if (token && activeSessions.has(token)) return next();
+        return res.status(401).json({ ok: false, message: 'No autorizado. Inicia sesión.' });
+    });
+
+    // ─── API: Auth ────────────────────────────────────────────────────────────
+    appInstance.post('/api/auth/login', (req, res) => {
+        try {
+            const configService = require('./config.service');
+            const config = configService.getAppConfig();
+            const validUser = config.superadmin_user || 'admin';
+            const validPass = config.superadmin_password || 'admin';
+            const { username, password } = req.body || {};
+            if (username === validUser && password === validPass) {
+                const token = generateToken();
+                activeSessions.add(token);
+                return res.json({ ok: true, data: { token } });
+            }
+            return res.status(401).json({ ok: false, message: 'Usuario o contraseña incorrectos.' });
+        } catch (e) {
+            res.status(500).json({ ok: false, message: e.message });
+        }
+    });
+
+    appInstance.post('/api/auth/check-session', (req, res) => {
+        const authHeader = req.headers['authorization'] || '';
+        const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+        if (token && activeSessions.has(token)) {
+            return res.json({ ok: true, data: { valid: true } });
+        }
+        return res.json({ ok: true, data: { valid: false } });
+    });
+
+    appInstance.post('/api/auth/change-credentials', wrap((req) => {
+        const configService = require('./config.service');
+        const { username, password } = req.body || {};
+        if (!username || !password) throw new Error('El usuario y la contraseña son obligatorios.');
+        return configService.saveAppConfig({
+            superadmin_user: String(username).trim(),
+            superadmin_password: String(password)
+        });
+    }));
+
+    appInstance.get('/api/auth/username', wrap(() => {
+        const configService = require('./config.service');
+        const config = configService.getAppConfig();
+        return { username: config.superadmin_user || 'admin' };
+    }));
 
     // ─── Static Files ─────────────────────────────────────────────────────────
     const clientDir = path.join(__dirname, '../client-http');
