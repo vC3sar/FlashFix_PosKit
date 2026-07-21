@@ -83,6 +83,75 @@ connectWs();
 
 let authToken = localStorage.getItem('flashfix.consoleAuthToken') || '';
 
+const loginOverlay = document.getElementById('login-overlay');
+const consoleApp = document.getElementById('console-app');
+const loginForm = document.getElementById('login-form');
+const loginError = document.getElementById('login-error');
+const loginSubmit = document.getElementById('login-submit');
+const btnText = loginSubmit.querySelector('.btn-text');
+const btnLoader = loginSubmit.querySelector('.btn-loader');
+const usernameInput = document.getElementById('username');
+const passwordInput = document.getElementById('password');
+
+function showConsole() {
+    loginOverlay.classList.add('hidden');
+    consoleApp.classList.remove('hidden');
+    setTimeout(() => {
+        input.focus();
+    }, 100);
+}
+
+function showLogin() {
+    loginOverlay.classList.remove('hidden');
+    consoleApp.classList.add('hidden');
+    usernameInput.value = '';
+    passwordInput.value = '';
+    loginError.textContent = '';
+    usernameInput.focus();
+}
+
+if (authToken) {
+    showConsole();
+} else {
+    showLogin();
+}
+
+loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const username = usernameInput.value;
+    const password = passwordInput.value;
+    
+    loginError.textContent = '';
+    btnText.style.display = 'none';
+    btnLoader.style.display = 'inline-block';
+    loginSubmit.disabled = true;
+
+    try {
+        const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const json = await res.json();
+        
+        if (json.ok) {
+            authToken = json.data.token;
+            localStorage.setItem('flashfix.consoleAuthToken', authToken);
+            appendLog({ level: 'RES', message: 'Sesión iniciada correctamente.', timestamp: new Date().toISOString() });
+            showConsole();
+        } else {
+            loginError.textContent = json.message || 'Usuario o contraseña incorrectos.';
+        }
+    } catch (err) {
+        loginError.textContent = 'Error al conectar con el servidor.';
+    } finally {
+        btnText.style.display = 'inline-block';
+        btnLoader.style.display = 'none';
+        loginSubmit.disabled = false;
+    }
+});
+
 // ─── Command Handling ───────────────────────────────────────────────────────
 async function sendCommand(cmd) {
     if (!cmd.trim()) return;
@@ -100,6 +169,7 @@ async function sendCommand(cmd) {
         authToken = '';
         localStorage.removeItem('flashfix.consoleAuthToken');
         appendLog({ level: 'RES', message: 'Sesión cerrada.', timestamp: new Date().toISOString() });
+        showLogin();
         return;
     }
 
@@ -148,6 +218,13 @@ async function sendCommand(cmd) {
                 appendLog({ level: 'RES', message: json.data.response, timestamp: new Date().toISOString() });
             }
         } else {
+            if (res.status === 401 || res.status === 403 || json.message === 'Unauthorized' || json.message === 'Token inválido o expirado.') {
+                authToken = '';
+                localStorage.removeItem('flashfix.consoleAuthToken');
+                appendLog({ level: 'ERROR', message: 'Sesión expirada. Por favor, inicia sesión nuevamente.', timestamp: new Date().toISOString() });
+                showLogin();
+                return;
+            }
             appendLog({ level: 'ERROR', message: json.message || 'Error executing command', timestamp: new Date().toISOString() });
         }
     } catch (err) {
@@ -164,6 +241,7 @@ input.addEventListener('keypress', (e) => {
 });
 
 // Focus input whenever clicking on console
-document.addEventListener('click', () => {
+consoleApp.addEventListener('click', () => {
+    if (window.getSelection().toString()) return;
     input.focus();
 });
