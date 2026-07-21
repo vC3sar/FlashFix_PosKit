@@ -54,6 +54,13 @@ USO DE COMANDOS
 En la barra inferior de la consola web, puedes ingresar los siguientes 
 comandos y presionar ENTER:
 
+* login <usuario> <contraseña>
+  (Requerido) Inicia sesión para autorizar la ejecución de los demás comandos.
+  Ejemplo: login admin 1234
+  
+* logout
+  Cierra tu sesión en la consola actual.
+
 * status
   Muestra estadísticas de salud del servidor (Tiempo encendido, memoria RAM
   en uso por el proceso de Node.js).

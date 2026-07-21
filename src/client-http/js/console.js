@@ -81,22 +81,62 @@ function connectWs() {
 
 connectWs();
 
+let authToken = localStorage.getItem('flashfix.consoleAuthToken') || '';
+
 // ─── Command Handling ───────────────────────────────────────────────────────
 async function sendCommand(cmd) {
     if (!cmd.trim()) return;
 
+    const safeEcho = cmd.startsWith('login ') ? 'login ***' : cmd;
     // Echo command
-    appendLog({ level: 'CMD', message: cmd, timestamp: new Date().toISOString() });
+    appendLog({ level: 'CMD', message: safeEcho, timestamp: new Date().toISOString() });
     
     if (cmd === 'clear') {
         clearOutput();
         return;
     }
 
+    if (cmd === 'logout') {
+        authToken = '';
+        localStorage.removeItem('flashfix.consoleAuthToken');
+        appendLog({ level: 'RES', message: 'Sesión cerrada.', timestamp: new Date().toISOString() });
+        return;
+    }
+
+    if (cmd.startsWith('login ')) {
+        const parts = cmd.split(' ');
+        const username = parts[1];
+        const password = parts.slice(2).join(' ');
+        
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const json = await res.json();
+            if (json.ok) {
+                authToken = json.data.token;
+                localStorage.setItem('flashfix.consoleAuthToken', authToken);
+                appendLog({ level: 'RES', message: 'Sesión iniciada correctamente. Ahora puedes ejecutar comandos.', timestamp: new Date().toISOString() });
+            } else {
+                appendLog({ level: 'ERROR', message: json.message || 'Usuario o contraseña incorrectos.', timestamp: new Date().toISOString() });
+            }
+        } catch (err) {
+            appendLog({ level: 'ERROR', message: 'Error al conectar con el servidor para login.', timestamp: new Date().toISOString() });
+        }
+        return;
+    }
+
     try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (authToken) {
+            headers['Authorization'] = 'Bearer ' + authToken;
+        }
+
         const res = await fetch('/api/server/command', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: headers,
             body: JSON.stringify({ command: cmd })
         });
         

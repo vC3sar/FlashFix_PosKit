@@ -220,7 +220,7 @@
             </div>
             <h2 class="login-title" id="login-heading">Bienvenido</h2>
             <p class="login-subtitle">Inicia sesión para continuar</p>
-            <form class="login-form" id="login-form" autocomplete="on" novalidate>
+            <form class="login-form" id="login-form" autocomplete="on" novalidate onsubmit="event.preventDefault();">
                 <div class="login-input-group">
                     <label for="login-username">Usuario</label>
                     <div class="login-input-wrap">
