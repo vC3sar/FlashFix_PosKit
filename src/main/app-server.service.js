@@ -410,7 +410,7 @@ async function startAppServer(options = {}) {
                 return { response: 'pong' };
             case 'backup':
                 const res = await backupService.createBackup({ mode: 'manual' });
-                return { response: `Backup completado con éxito: ${res.filename}` };
+                return { response: `Backup completado con éxito: ${res.folder_name}` };
             case 'clear':
                 return { action: 'clear' };
             case 'help':
