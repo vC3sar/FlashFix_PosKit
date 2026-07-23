@@ -45,9 +45,10 @@
         <div class="console-output" id="output">
             <!-- Logs will appear here -->
         </div>
-        <div class="console-input-container">
+        <div class="console-input-container" style="position: relative;">
             <span class="prompt">&gt;</span>
-            <input type="text" id="command-input" class="console-input" placeholder="Escribe un comando (ej. help, status, clients)..." autocomplete="off" autofocus>
+            <input type="text" id="command-input" class="console-input" placeholder="Escribe un comando (status, clients, ping, backup, clear, mode, exit, help)..." autocomplete="off" autofocus>
+            <div id="autocomplete-suggestions" class="autocomplete-suggestions hidden"></div>
         </div>
     </div>
     <script src="js/console.js"></script>

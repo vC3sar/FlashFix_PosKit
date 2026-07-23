@@ -232,10 +232,115 @@ async function sendCommand(cmd) {
     }
 }
 
-input.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
+// Commands available
+const availableCommands = ['status', 'clients', 'ping', 'backup', 'clear', 'mode', 'exit', 'help', 'login', 'logout'];
+const autocompleteSuggestions = document.getElementById('autocomplete-suggestions');
+let currentSuggestions = [];
+let suggestionIndex = -1;
+
+// History
+const commandHistory = [];
+let historyIndex = -1;
+
+input.addEventListener('input', () => {
+    const val = input.value.trim().toLowerCase();
+    if (!val) {
+        hideSuggestions();
+        return;
+    }
+    
+    currentSuggestions = availableCommands.filter(cmd => cmd.startsWith(val) && cmd !== val);
+    
+    if (currentSuggestions.length > 0) {
+        showSuggestions();
+    } else {
+        hideSuggestions();
+    }
+});
+
+function showSuggestions() {
+    autocompleteSuggestions.innerHTML = '';
+    currentSuggestions.forEach((cmd, idx) => {
+        const div = document.createElement('div');
+        div.className = 'suggestion-item';
+        div.textContent = cmd;
+        div.addEventListener('click', () => {
+            input.value = cmd + ' ';
+            input.focus();
+            hideSuggestions();
+        });
+        autocompleteSuggestions.appendChild(div);
+    });
+    suggestionIndex = -1;
+    autocompleteSuggestions.classList.remove('hidden');
+}
+
+function hideSuggestions() {
+    autocompleteSuggestions.classList.add('hidden');
+    currentSuggestions = [];
+    suggestionIndex = -1;
+}
+
+function updateSuggestionHighlight() {
+    const items = autocompleteSuggestions.querySelectorAll('.suggestion-item');
+    items.forEach((item, idx) => {
+        if (idx === suggestionIndex) {
+            item.classList.add('selected');
+            item.scrollIntoView({ block: 'nearest' });
+        } else {
+            item.classList.remove('selected');
+        }
+    });
+}
+
+input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (currentSuggestions.length > 0) {
+            if (e.key === 'ArrowUp') {
+                suggestionIndex = suggestionIndex > 0 ? suggestionIndex - 1 : currentSuggestions.length - 1;
+            } else {
+                suggestionIndex = suggestionIndex < currentSuggestions.length - 1 ? suggestionIndex + 1 : 0;
+            }
+            updateSuggestionHighlight();
+        } else {
+            if (commandHistory.length === 0) return;
+            if (e.key === 'ArrowUp') {
+                if (historyIndex === -1) {
+                    historyIndex = commandHistory.length - 1;
+                } else if (historyIndex > 0) {
+                    historyIndex--;
+                }
+                input.value = commandHistory[historyIndex];
+            } else if (e.key === 'ArrowDown') {
+                if (historyIndex !== -1) {
+                    if (historyIndex < commandHistory.length - 1) {
+                        historyIndex++;
+                        input.value = commandHistory[historyIndex];
+                    } else {
+                        historyIndex = -1;
+                        input.value = '';
+                    }
+                }
+            }
+        }
+    } else if (e.key === 'Tab') {
+        e.preventDefault();
+        if (currentSuggestions.length > 0) {
+            const selected = suggestionIndex >= 0 ? currentSuggestions[suggestionIndex] : currentSuggestions[0];
+            input.value = selected + ' ';
+            hideSuggestions();
+        }
+    } else if (e.key === 'Enter') {
         const cmd = input.value;
+        if (cmd.trim()) {
+            if (commandHistory[commandHistory.length - 1] !== cmd) {
+                commandHistory.push(cmd);
+            }
+            historyIndex = -1;
+        }
         input.value = '';
+        hideSuggestions();
         sendCommand(cmd);
     }
 });

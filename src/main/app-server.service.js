@@ -414,7 +414,7 @@ async function startAppServer(options = {}) {
             case 'clear':
                 return { action: 'clear' };
             case 'help':
-                return { response: 'Comandos disponibles: status, clients, ping, backup, clear, mode <new_mode>, exit, help' };
+                return { response: 'Comandos disponibles: status, clients, ping, backup, clear, mode <new_mode>, login, logout, exit, help' };
             case 'exit':
             case 'quit':
                 setTimeout(() => {
