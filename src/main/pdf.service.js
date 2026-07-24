@@ -44,7 +44,9 @@ function getWorkDoneText(order) {
 async function generatePdf(order) {
     return new Promise(async (resolve, reject) => {
         try {
-            const businessName = getAppSettings().business_name;
+            const appSettings = getAppSettings();
+            const businessName = appSettings.business_name;
+            const businessLogo = appSettings.business_logo;
 
             const pdfsDir = getPdfsDir();
             const fileName = `Nota_Entrega_${order.folio}.pdf`;
@@ -57,6 +59,7 @@ async function generatePdf(order) {
 
             drawHeader(doc, {
                 businessName,
+                businessLogo,
                 title: 'Nota de entrega / garantía',
                 subtitle: 'Documento comercial y de respaldo técnico',
                 badge: `Folio ${order.folio}`

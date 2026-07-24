@@ -42,12 +42,13 @@ function ensureSpace(doc, neededHeight) {
     return false;
 }
 
-function drawHeader(doc, { businessName, title, subtitle, badge }) {
+function drawHeader(doc, { businessName, businessLogo, title, subtitle, badge }) {
     const { left, right, top } = doc.page.margins;
     const width = getContentWidth(doc);
     const x = left;
     const y = top;
     const height = 92;
+    let textOffsetX = 32;
 
     doc.save();
     doc.roundedRect(x, y, width, height, 14).fillAndStroke(PDF_THEME.soft, PDF_THEME.border);
@@ -55,21 +56,31 @@ function drawHeader(doc, { businessName, title, subtitle, badge }) {
     doc.roundedRect(x + 14, y + 18, 5, 54, 3).fill(PDF_THEME.accent);
     doc.restore();
 
+    if (businessLogo && businessLogo.startsWith('data:image')) {
+        try {
+            // Intenta renderizar el logo base64
+            doc.image(businessLogo, x + 24, y + 18, { fit: [54, 54], align: 'center', valign: 'center' });
+            textOffsetX = 88; // Desplazar el texto a la derecha
+        } catch (e) {
+            // Si falla al cargar, ignorarlo
+        }
+    }
+
     doc.fillColor(PDF_THEME.text).font('Helvetica-Bold').fontSize(20)
-        .text(safeText(businessName, 'ReparaCell Cabada'), x + 32, y + 18, {
-            width: width - 190,
+        .text(safeText(businessName, 'ReparaCell Cabada'), x + textOffsetX, y + 18, {
+            width: width - textOffsetX - 158,
             ellipsis: true
         });
 
     doc.fillColor(PDF_THEME.primary).font('Helvetica-Bold').fontSize(12)
-        .text(safeText(title, ''), x + 32, y + 46, {
-            width: width - 190,
+        .text(safeText(title, ''), x + textOffsetX, y + 46, {
+            width: width - textOffsetX - 158,
             ellipsis: true
         });
 
     doc.fillColor(PDF_THEME.muted).font('Helvetica').fontSize(9.5)
-        .text(safeText(subtitle, ''), x + 32, y + 64, {
-            width: width - 190,
+        .text(safeText(subtitle, ''), x + textOffsetX, y + 64, {
+            width: width - textOffsetX - 158,
             ellipsis: true
         });
 

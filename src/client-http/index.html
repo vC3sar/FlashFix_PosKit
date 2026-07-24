@@ -27,11 +27,12 @@
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <div class="sidebar-brand">
-                    <div class="brand-icon-wrapper">
+                <div class="sidebar-brand" style="display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 12px 0;">
+                    <img id="app-logo" style="display: none; width: 40px; height: 40px; object-fit: contain; border-radius: 6px; flex-shrink: 0;">
+                    <div class="brand-icon-wrapper" id="brand-icon-wrapper" style="flex-shrink: 0;">
                         <i class="fa-solid fa-screwdriver-wrench"></i>
                     </div>
-                    <h2 id="sidebar-business-name">FlashFix</h2>
+                    <h2 id="sidebar-business-name" style="margin: 0; font-size: 1.1rem; line-height: 1.2; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">ReparaCell Cabada</h2>
                 </div>
             </div>
             <nav class="sidebar-nav">
@@ -211,10 +212,11 @@
     <!-- LOGIN OVERLAY -->
     <div class="login-overlay" id="login-overlay" role="dialog" aria-modal="true" aria-labelledby="login-heading">
         <div class="login-card">
-            <div class="login-brand">
-                <div class="login-brand-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+            <div class="login-brand" style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+                <img id="login-app-logo" style="display: none; width: 64px; height: 64px; object-fit: contain; border-radius: 12px; margin-bottom: 16px;">
+                <div class="login-brand-icon" id="login-brand-icon" style="margin-bottom: 12px;"><i class="fa-solid fa-screwdriver-wrench"></i></div>
                 <div class="login-brand-text">
-                    <h1>FlashFix Toolkit</h1>
+                    <h1 id="login-business-name">FlashFix Toolkit</h1>
                     <p>Cliente Web</p>
                 </div>
             </div>

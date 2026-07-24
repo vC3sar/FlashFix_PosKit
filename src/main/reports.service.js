@@ -153,7 +153,9 @@ function getReportData(params = {}) {
 async function generateReportPdf(reportData) {
     return new Promise((resolve, reject) => {
         try {
-            const businessName = getAppSettings().business_name;
+            const appSettings = getAppSettings();
+            const businessName = appSettings.business_name;
+            const businessLogo = appSettings.business_logo;
             const pdfsDir = getPdfsDir();
             const fileName = `Reporte_${reportData.type}_${dayjs().format('YYYYMMDD_HHmmss')}.pdf`;
             const filePath = path.join(pdfsDir, fileName);
@@ -166,6 +168,7 @@ async function generateReportPdf(reportData) {
             // Cabecera Principal
             drawHeader(doc, {
                 businessName,
+                businessLogo,
                 title: `Reporte de ${reportData.typeName}`,
                 subtitle: `Rango: del ${dayjs(reportData.startDate).format('DD/MM/YYYY')} al ${dayjs(reportData.endDate).format('DD/MM/YYYY')}`,
                 badge: `Caja Total: $${formatMoney(reportData.cashTotal)}`

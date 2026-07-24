@@ -276,7 +276,9 @@ async function generateSaleTicket(sale) {
 
     return new Promise((resolve, reject) => {
         try {
-            const businessName = getAppSettings().business_name;
+            const appSettings = getAppSettings();
+            const businessName = appSettings.business_name;
+            const businessLogo = appSettings.business_logo;
             const pdfsDir = getPdfsDir();
             const filePath = path.join(pdfsDir, `Ticket_${saleWithItems.folio}.pdf`);
             const doc = new PDFDocument({ margin: 42, size: 'A4' });
@@ -286,6 +288,7 @@ async function generateSaleTicket(sale) {
 
             drawHeader(doc, {
                 businessName,
+                businessLogo,
                 title: 'Ticket de venta',
                 subtitle: 'Comprobante comercial listo para imprimir o compartir por WhatsApp',
                 badge: `Folio ${saleWithItems.folio}`

@@ -102,6 +102,24 @@
                             <input type="text" id="settings-business-name" class="date-input"
                                 placeholder="ReparaCell Cabada">
                         </div>
+                        <div class="form-group settings-business-field">
+                            <label>Logo del negocio (Opcional)</label>
+                            <p style="font-size: 0.85rem; color: var(--text-muted, #9ca3af); margin-top: -5px; margin-bottom: 8px;">Pega una URL de internet o sube una imagen de tu computadora.</p>
+                            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+                                <input type="text" id="settings-business-logo-url" class="date-input" placeholder="https://ejemplo.com/logo.png" style="flex: 1;">
+                                <span>o</span>
+                                <input type="file" id="settings-business-logo-file" accept="image/*" style="display: none;">
+                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('settings-business-logo-file').click()" style="white-space: nowrap;">
+                                    <i class="fa-solid fa-upload"></i> Subir imagen
+                                </button>
+                            </div>
+                            <div id="settings-business-logo-preview-container" style="display: none; margin-top: 10px; border: 1px dashed var(--border-color, #4b5563); padding: 10px; border-radius: 8px; text-align: center; position: relative;">
+                                <img id="settings-business-logo-preview" style="max-height: 80px; max-width: 100%; object-fit: contain;">
+                                <button type="button" id="btn-remove-logo" class="btn btn-icon btn-danger" style="position: absolute; top: -10px; right: -10px; border-radius: 50%; padding: 4px 8px;" title="Eliminar logo">
+                                    <i class="fa-solid fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
                         <div class="sale-cancel-actions settings-actions">
                             <button type="button" class="btn btn-primary" id="btn-save-business-name"><i
                                     class="fa-solid fa-floppy-disk"></i> Guardar nombre</button>

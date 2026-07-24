@@ -65,6 +65,7 @@ function setSettingValue(key, value) {
 function getAppSettings() {
     return {
         business_name: getSettingValue('business_name', DEFAULT_BUSINESS_NAME) || DEFAULT_BUSINESS_NAME,
+        business_logo: getSettingValue('business_logo', ''),
         theme_mode: normalizeThemeMode(getSettingValue('theme_mode', DEFAULT_THEME_MODE)),
         inventory_server_autostart: normalizeBooleanSetting(getSettingValue('inventory_server_autostart', '0'), false),
         app_server_autostart: normalizeBooleanSetting(getSettingValue('app_server_autostart', '0'), false)
@@ -87,6 +88,11 @@ function updateAppSettings(updates = {}) {
     if (Object.prototype.hasOwnProperty.call(updates, 'business_name')) {
         const nextBusinessName = String(updates.business_name ?? '').trim() || DEFAULT_BUSINESS_NAME;
         setSettingValue('business_name', nextBusinessName);
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'business_logo')) {
+        const nextBusinessLogo = String(updates.business_logo ?? '').trim();
+        setSettingValue('business_logo', nextBusinessLogo);
     }
 
     if (Object.prototype.hasOwnProperty.call(updates, 'theme_mode')) {

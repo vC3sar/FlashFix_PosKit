@@ -106,6 +106,62 @@ export const settingsMethods = {
             input.value = nextName;
         }
 
+        const logoUrlInput = document.getElementById('settings-business-logo-url');
+        const previewContainer = document.getElementById('settings-business-logo-preview-container');
+        const previewImg = document.getElementById('settings-business-logo-preview');
+        const logoData = this.currentAppSettings?.business_logo;
+
+        if (logoUrlInput && logoData) {
+            if (!logoData.startsWith('data:image')) {
+                logoUrlInput.value = logoData;
+            } else {
+                logoUrlInput.value = '';
+                logoUrlInput.placeholder = 'Imagen local subida...';
+            }
+            if (previewImg && previewContainer) {
+                previewImg.src = logoData;
+                previewContainer.style.display = 'block';
+            }
+        } else if (previewContainer) {
+            if (logoUrlInput) {
+                logoUrlInput.value = '';
+                logoUrlInput.placeholder = 'https://ejemplo.com/logo.png';
+            }
+            previewContainer.style.display = 'none';
+            if (previewImg) previewImg.src = '';
+        }
+
+        const appLogo = document.getElementById('app-logo');
+        const iconWrapper = document.getElementById('brand-icon-wrapper');
+        if (appLogo) {
+            if (logoData) {
+                appLogo.src = logoData;
+                appLogo.style.display = 'block';
+                if (iconWrapper) iconWrapper.style.display = 'none';
+            } else {
+                appLogo.style.display = 'none';
+                if (iconWrapper) iconWrapper.style.display = 'flex';
+            }
+        }
+        
+        const loginLogo = document.getElementById('login-app-logo');
+        const loginIconWrapper = document.getElementById('login-brand-icon');
+        if (loginLogo) {
+            if (logoData) {
+                loginLogo.src = logoData;
+                loginLogo.style.display = 'block';
+                if (loginIconWrapper) loginIconWrapper.style.display = 'none';
+            } else {
+                loginLogo.style.display = 'none';
+                if (loginIconWrapper) loginIconWrapper.style.display = 'flex';
+            }
+        }
+        
+        const loginName = document.getElementById('login-business-name');
+        if (loginName) {
+            loginName.textContent = nextName;
+        }
+
         document.title = nextName;
     },
 
@@ -126,6 +182,58 @@ export const settingsMethods = {
             const businessInput = document.getElementById('settings-business-name');
             if (businessInput && businessInput.value !== this.currentAppSettings.business_name) {
                 businessInput.value = this.currentAppSettings.business_name;
+            }
+
+            // Setup logo file input listener
+            const logoFileInput = document.getElementById('settings-business-logo-file');
+            const logoUrlInput = document.getElementById('settings-business-logo-url');
+            const previewContainer = document.getElementById('settings-business-logo-preview-container');
+            const previewImg = document.getElementById('settings-business-logo-preview');
+            const btnRemoveLogo = document.getElementById('btn-remove-logo');
+
+            if (logoFileInput) {
+                logoFileInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (evt) => {
+                            if (previewImg && previewContainer) {
+                                previewImg.src = evt.target.result;
+                                previewContainer.style.display = 'block';
+                            }
+                            if (logoUrlInput) {
+                                logoUrlInput.value = '';
+                                logoUrlInput.placeholder = 'Imagen local cargada (lista para guardar)';
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+
+            if (logoUrlInput) {
+                logoUrlInput.addEventListener('input', (e) => {
+                    const url = e.target.value.trim();
+                    if (url && previewImg && previewContainer) {
+                        previewImg.src = url;
+                        previewContainer.style.display = 'block';
+                        if (logoFileInput) logoFileInput.value = '';
+                    } else if (!url && previewContainer) {
+                        previewContainer.style.display = 'none';
+                    }
+                });
+            }
+
+            if (btnRemoveLogo) {
+                btnRemoveLogo.addEventListener('click', () => {
+                    if (previewImg) previewImg.src = '';
+                    if (previewContainer) previewContainer.style.display = 'none';
+                    if (logoUrlInput) {
+                        logoUrlInput.value = '';
+                        logoUrlInput.placeholder = 'https://ejemplo.com/logo.png';
+                    }
+                    if (logoFileInput) logoFileInput.value = '';
+                });
             }
 
             const themeModeInput = document.getElementById('settings-theme-mode');
@@ -274,6 +382,7 @@ export const settingsMethods = {
 
     async saveBusinessName() {
         const input = document.getElementById('settings-business-name');
+        const previewImg = document.getElementById('settings-business-logo-preview');
         if (!input) return;
 
         const nextName = String(input.value || '').trim();
@@ -282,18 +391,26 @@ export const settingsMethods = {
             return;
         }
 
-        this.renderSettingsBusinessStatus('Guardando nombre del negocio...', 'info');
+        let nextLogo = '';
+        if (previewImg && previewImg.src && previewImg.src !== window.location.href) {
+            nextLogo = previewImg.src;
+        }
+
+        this.renderSettingsBusinessStatus('Guardando identidad del negocio...', 'info');
 
         try {
-            const settings = await window.api.settings.update({ business_name: nextName });
+            const settings = await window.api.settings.update({ 
+                business_name: nextName,
+                business_logo: nextLogo
+            });
             this.currentAppSettings = {
                 ...(this.currentAppSettings || {}),
                 ...(settings || {})
             };
             this.applyBusinessName(this.currentAppSettings.business_name);
-            this.renderSettingsBusinessStatus('Nombre actualizado correctamente.', 'success');
+            this.renderSettingsBusinessStatus('Identidad actualizada correctamente.', 'success');
         } catch (e) {
-            this.renderSettingsBusinessStatus('No se pudo guardar el nombre: ' + e.message, 'error');
+            this.renderSettingsBusinessStatus('No se pudo guardar la identidad: ' + e.message, 'error');
         }
     },
 
