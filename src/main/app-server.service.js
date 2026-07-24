@@ -121,7 +121,11 @@ async function startAppServer(options = {}) {
         if (req.path === '/api/auth/check-session') return next();
 
         const authHeader = req.headers['authorization'] || '';
-        const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+        let token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+        
+        if (!token && req.query.token) {
+            token = req.query.token;
+        }
 
         if (token && activeSessions.has(token)) return next();
         return res.status(401).json({ ok: false, message: 'No autorizado. Inicia sesión.' });
@@ -318,7 +322,7 @@ async function startAppServer(options = {}) {
         return sale;
     }));
 
-    appInstance.post('/api/sales/:id/ticket-pdf', async (req, res) => {
+    appInstance.get('/api/sales/:id/ticket-pdf', async (req, res) => {
         try {
             const sale = salesService.getSaleById(Number(req.params.id));
             if (!sale) return res.status(404).json({ ok: false, message: 'Venta no encontrada.' });

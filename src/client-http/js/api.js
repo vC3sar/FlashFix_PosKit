@@ -108,13 +108,28 @@ const del  = (path) => req('DELETE', path);
 
 // ─── Download helper (for PDFs) ───────────────────────────────────────────
 function downloadBlob(path, filename) {
-    const a = document.createElement('a');
-    a.href = BASE + path;
-    a.download = filename || 'archivo.pdf';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => a.remove(), 1000);
-    return Promise.resolve(path);
+    const token = localStorage.getItem('flashfix.authToken');
+    const headers = {};
+    if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    return fetch(BASE + path, { headers })
+        .then(res => {
+            if (!res.ok) throw new Error('Error descargando archivo');
+            return res.blob();
+        })
+        .then(blob => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename || 'archivo.pdf';
+            document.body.appendChild(a);
+            a.click();
+            URL.revokeObjectURL(url);
+            setTimeout(() => a.remove(), 1000);
+            return path;
+        });
 }
 
 // ─── Toast Notifications ─────────────────────────────────────────────────
@@ -214,9 +229,15 @@ const api = {
         exportPdf:  (reportData) => post('/api/reports/pdf', reportData).catch(() => {
             // fallback: trigger download
             showToast('Generando PDF...', 'info');
+            const token = localStorage.getItem('flashfix.authToken');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
             return fetch('/api/reports/pdf', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers,
                 body: JSON.stringify(reportData)
             }).then(res => {
                 if (!res.ok) throw new Error('Error generando PDF');
