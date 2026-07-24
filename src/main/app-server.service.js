@@ -15,6 +15,7 @@ const qrService = require('./qr.service');
 const maintenanceService = require('./maintenance.service');
 const backupService = require('./backup.service');
 const loggerService = require('./logger.service');
+const { generatePdf } = require('./pdf.service');
 
 let server = null;
 let wss = null;
@@ -217,6 +218,18 @@ async function startAppServer(options = {}) {
             warranty_status: ordersService.calculateWarrantyStatus(o)
         }));
     }));
+
+    appInstance.get('/api/orders/:id/pdf', async (req, res) => {
+        try {
+            const order = ordersService.getOrderById(Number(req.params.id));
+            if (!order) return res.status(404).json({ ok: false, message: 'Orden no encontrada.' });
+            
+            const filePath = await generatePdf(order);
+            res.download(filePath);
+        } catch (err) {
+            res.status(500).json({ ok: false, message: err.message });
+        }
+    });
 
     appInstance.get('/api/orders/:id', wrap(req => {
         const order = ordersService.getOrderById(Number(req.params.id));

@@ -265,12 +265,9 @@ const api = {
         open: () => { showToast('WhatsApp no disponible en el cliente web.', 'warning'); }
     },
 
-    // PDF (not available as native open in web — downloads instead)
+    // PDF
     pdf: {
-        generate: (order) => {
-            showToast('PDFs se generan desde la app Electron.', 'warning');
-            return Promise.resolve(null);
-        }
+        generate: (order) => downloadBlob(`/api/orders/${order.id}/pdf`, `Nota_Entrega_${order.folio}.pdf`)
     },
 
     // Backups (read-only from web)
@@ -293,7 +290,7 @@ const api = {
     },
 
     // Evidence (limited in web — no server-side camera)
-    evidence: {
+    evidenceCapture: {
         startCapture:  () => { showToast('Captura de evidencia solo disponible en la app Electron.', 'warning'); return Promise.resolve(null); },
         getInfo:       () => Promise.resolve({ all_photos: [] }),
         closeCapture:  () => Promise.resolve(null),
