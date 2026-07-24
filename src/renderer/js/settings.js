@@ -79,6 +79,10 @@ export const settingsMethods = {
     async loadAppSettings() {
         try {
             const settings = await window.api.settings.getAppSettings();
+            this.currentAppSettings = {
+                ...(this.currentAppSettings || {}),
+                ...(settings || {})
+            };
             this.applyBusinessName(settings?.business_name);
             this.applyThemeMode(this.getStoredThemeMode(), { updateSelect: true, saveCache: true });
             return settings;

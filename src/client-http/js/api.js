@@ -161,6 +161,7 @@ const api = {
     // Settings
     settings: {
         getAppSettings: () => get('/api/settings'),
+        getPublicAppSettings: () => get('/api/settings/public'),
         update: (updates) => put('/api/settings', updates)
     },
 

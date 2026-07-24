@@ -119,6 +119,7 @@ async function startAppServer(options = {}) {
         if (!req.path.startsWith('/api/')) return next();
         if (req.path === '/api/auth/login') return next();
         if (req.path === '/api/auth/check-session') return next();
+        if (req.path === '/api/settings/public') return next();
 
         const authHeader = req.headers['authorization'] || '';
         let token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
@@ -179,7 +180,13 @@ async function startAppServer(options = {}) {
     const clientDir = path.join(__dirname, '../client-http');
     appInstance.use(express.static(clientDir));
 
-    // ─── API: Settings ────────────────────────────────────────────────────────
+    appInstance.get('/api/settings/public', wrap(() => {
+        const settings = settingsService.getAppSettings();
+        return {
+            business_name: settings.business_name,
+            business_logo: settings.business_logo
+        };
+    }));
     appInstance.get('/api/settings', wrap(() => settingsService.getAppSettings()));
     appInstance.put('/api/settings', wrap(req => {
         const result = settingsService.updateAppSettings(req.body);

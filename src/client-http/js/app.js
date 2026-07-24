@@ -59,6 +59,11 @@ const App = {
         // Cargar vistas modulares de HTML
         await this.loadViews();
 
+        // Cargar vista pública (logo, nombre, tema) antes de auth
+        try {
+            await this.loadPublicAppSettings();
+        } catch(e) {}
+
         // Auth FIRST: bind form y mostrar overlay antes de cualquier otra cosa
         this.bindLoginForm();
         await this.showLoginOverlay();

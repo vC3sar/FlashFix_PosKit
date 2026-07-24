@@ -79,6 +79,10 @@ export const settingsMethods = {
     async loadAppSettings() {
         try {
             const settings = await window.api.settings.getAppSettings();
+            this.currentAppSettings = {
+                ...(this.currentAppSettings || {}),
+                ...(settings || {})
+            };
             this.applyBusinessName(settings?.business_name);
             this.applyThemeMode(this.getStoredThemeMode(), { updateSelect: true, saveCache: true });
             return settings;
@@ -87,6 +91,19 @@ export const settingsMethods = {
             this.applyThemeMode(this.getStoredThemeMode(), { updateSelect: true, saveCache: true });
             return this.currentAppSettings;
         }
+    },
+
+    async loadPublicAppSettings() {
+        try {
+            if (window.api.settings.getPublicAppSettings) {
+                const publicSettings = await window.api.settings.getPublicAppSettings();
+                this.currentAppSettings = {
+                    ...(this.currentAppSettings || {}),
+                    ...publicSettings
+                };
+                this.applyBusinessName(publicSettings?.business_name);
+            }
+        } catch(e) {}
     },
 
     applyBusinessName(name) {
