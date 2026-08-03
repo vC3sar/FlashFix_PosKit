@@ -16,6 +16,9 @@ const maintenanceService = require('./maintenance.service');
 const backupService = require('./backup.service');
 const loggerService = require('./logger.service');
 const { generatePdf } = require('./pdf.service');
+const evidenceServerService = require('./evidence-server.service');
+const evidenceSessionService = require('./evidence-session.service');
+const evidencePhotoService = require('./evidence-photo.service');
 
 let server = null;
 let wss = null;
@@ -289,6 +292,28 @@ async function startAppServer(options = {}) {
     appInstance.get('/api/orders/:id/payments', wrap(req =>
         ordersService.listPaymentsForOrder(Number(req.params.id))
     ));
+
+    // ─── API: Evidence ────────────────────────────────────────────────────────
+    appInstance.get('/api/evidence/:id/info', wrap(req => {
+        const orderId = Number(req.params.id);
+        const snapshot = evidenceServerService.getCaptureSnapshotForOrder(orderId);
+        return {
+            ...snapshot,
+            all_photos: evidencePhotoService.getOrderEvidencePhotos(orderId)
+        };
+    }));
+
+    appInstance.post('/api/evidence/:id/start', wrap(req => {
+        return evidenceServerService.startCaptureForOrder(Number(req.params.id));
+    }));
+
+    appInstance.post('/api/evidence/:id/close', wrap(req => {
+        return evidenceSessionService.closeLatestSession(Number(req.params.id));
+    }));
+
+    appInstance.delete('/api/evidence/photo/:photoId', wrap(req => {
+        return evidencePhotoService.deleteEvidencePhoto(Number(req.params.photoId));
+    }));
 
     appInstance.post('/api/orders/:id/payments', wrap(req => {
         const order = ordersService.addPayment(Number(req.params.id), req.body);

@@ -289,12 +289,12 @@ const api = {
         clearOrdersAndSales:  () => { showToast('Esta acción solo está disponible en la app Electron.', 'warning'); return Promise.resolve({ orders: 0, sales: 0 }); }
     },
 
-    // Evidence (limited in web — no server-side camera)
+    // Evidence Capture
     evidenceCapture: {
-        startCapture:  () => { showToast('Captura de evidencia solo disponible en la app Electron.', 'warning'); return Promise.resolve(null); },
-        getInfo:       () => Promise.resolve({ all_photos: [] }),
-        closeCapture:  () => Promise.resolve(null),
-        deletePhoto:   () => Promise.resolve(null),
+        start:         (orderId) => post(`/api/evidence/${orderId}/start`),
+        getInfo:       (orderId) => get(`/api/evidence/${orderId}/info`),
+        close:         (orderId) => post(`/api/evidence/${orderId}/close`),
+        deletePhoto:   (photoId) => del(`/api/evidence/photo/${photoId}`),
         openFolder:    () => { showToast('Abrir carpeta solo disponible en la app Electron.', 'warning'); return Promise.resolve(null); }
     },
 
