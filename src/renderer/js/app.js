@@ -566,9 +566,9 @@ const App = {
             });
         });
 
-        document.querySelectorAll('#view-dashboard .tab-sub-btn').forEach(btn => {
+        document.querySelectorAll('#view-overview .tab-sub-btn[data-top]').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                document.querySelectorAll('#view-dashboard .tab-sub-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('#view-overview .tab-sub-btn[data-top]').forEach(b => b.classList.remove('active'));
                 e.currentTarget.classList.add('active');
                 const topType = e.currentTarget.dataset.top;
                 this.renderDashboardTops(topType);

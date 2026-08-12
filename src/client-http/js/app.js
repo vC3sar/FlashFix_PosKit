@@ -572,14 +572,24 @@ const App = {
             });
         });
 
-        document.querySelectorAll('#view-dashboard .tab-sub-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                document.querySelectorAll('#view-dashboard .tab-sub-btn').forEach(b => b.classList.remove('active'));
-                e.currentTarget.classList.add('active');
-                const topType = e.currentTarget.dataset.top;
+        // Event delegation para los tabs de Tops (Marcas/Modelos/Tipos)
+        // Usar delegation en el contenedor evita problemas de timing y z-index
+        const viewsContainer = document.getElementById('views-container');
+        if (viewsContainer) {
+            viewsContainer.addEventListener('click', (e) => {
+                const btn = e.target.closest('.tab-sub-btn');
+                if (!btn) return;
+                const topType = btn.dataset.top;
+                if (!topType) return;
+                // Quitar active de todos los tab-sub-btn hermanos dentro del mismo contenedor padre
+                const tabsWrapper = btn.closest('.tabs-sublevel');
+                if (tabsWrapper) {
+                    tabsWrapper.querySelectorAll('.tab-sub-btn').forEach(b => b.classList.remove('active'));
+                }
+                btn.classList.add('active');
                 this.renderDashboardTops(topType);
             });
-        });
+        }
 
         // Eventos de Inventario
         const inventorySearchInput = document.getElementById('inventory-search-input');

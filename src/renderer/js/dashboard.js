@@ -34,7 +34,7 @@ export const dashboardMethods = {
             this.renderDashboardReadyToDeliver();
 
             // Tops de marcas, modelos y tipos
-            const activeTopTab = document.querySelector('.tab-sub-btn.active');
+            const activeTopTab = document.querySelector('#view-overview .tab-sub-btn[data-top].active');
             const topType = activeTopTab ? activeTopTab.dataset.top : 'marcas';
             this.renderDashboardTops(topType);
 

@@ -14,14 +14,19 @@ async function getDashboardStats() {
     const db = getDb();
     const nowISO = dayjs().toISOString();
     const startDateISO = dayjs().subtract(30, 'day').startOf('day').toISOString();
+    const startOfMonthISO = dayjs().startOf('month').toISOString();
 
-    // 1. KPIs Financieros
-    const salesTotalQuery = db.prepare("SELECT COALESCE(SUM(total), 0) AS total FROM sales WHERE status = 'Completada'");
-    const paymentsTotalQuery = db.prepare("SELECT COALESCE(SUM(amount), 0) AS total FROM order_payments");
+    // 1. KPIs Financieros — Caja del mes actual (del día 1 al día de hoy)
+    const salesTotalQuery = db.prepare(
+        "SELECT COALESCE(SUM(total), 0) AS total FROM sales WHERE status = 'Completada' AND datetime(created_at) >= datetime(?)"
+    );
+    const paymentsTotalQuery = db.prepare(
+        "SELECT COALESCE(SUM(amount), 0) AS total FROM order_payments WHERE datetime(created_at) >= datetime(?)"
+    );
     const pendingBalanceQuery = db.prepare("SELECT COALESCE(SUM(remaining_balance), 0) AS total FROM orders WHERE trashed_at IS NULL AND status != 'Cancelado'");
     
-    const salesTotal = normalizeMoney(salesTotalQuery.get()?.total || 0);
-    const paymentsTotal = normalizeMoney(paymentsTotalQuery.get()?.total || 0);
+    const salesTotal = normalizeMoney(salesTotalQuery.get(startOfMonthISO)?.total || 0);
+    const paymentsTotal = normalizeMoney(paymentsTotalQuery.get(startOfMonthISO)?.total || 0);
     const cajaTotal = normalizeMoney(salesTotal + paymentsTotal);
     const saldoPendiente = normalizeMoney(pendingBalanceQuery.get()?.total || 0);
 
