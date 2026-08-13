@@ -177,6 +177,8 @@ export const saleMethods = {
             this.resetSaleForm();
             await this.loadSaleDetail(sale.id);
             await this.loadSales().catch(() => {});
+            
+            if (this.playNotificationSound) this.playNotificationSound();
         } catch (e) {
             alert('No se pudo registrar la venta: ' + e.message);
         }
@@ -354,6 +356,8 @@ export const saleMethods = {
             this.currentSale = updatedSale;
             this.renderSaleDetail();
             this.hideSaleNoteEditBox();
+            
+            if (this.playNotificationSound) this.playNotificationSound();
         } catch (e) {
             alert('No se pudo guardar la nota de la venta: ' + e.message);
         }

@@ -99,7 +99,29 @@ const App = {
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
 
-        this.showView('overview');
+        // Aplica preferencias visuales y de accesibilidad
+        this.applyTextScale(this.loadTextScale());
+        this.applyBorderRadius(this.loadBorderRadius());
+        this.applyReducedMotion(this.loadReducedMotion());
+        this.applyDensity(this.loadDensity());
+        this.restoreZoom();
+        this.applySidebarLocked(this.getPreference('sidebarLocked', '0') === '1');
+        this.applyStartFullscreen();
+        this.setupAutoLock();
+
+        // Al iniciar, mostramos la vista configurada como inicio si ya está autenticado
+        try {
+            if (sessionStorage.getItem('flashfix.authenticated') === '1') {
+                const startView = this.getStartView();
+                this.showView(startView);
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                document.querySelector(`.nav-item[data-view="${startView}"]`)?.classList.add('active');
+            } else {
+                this.showView('overview');
+            }
+        } catch (_) {
+            this.showView('overview');
+        }
     },
 
     async loadViews() {
@@ -823,13 +845,14 @@ const App = {
         if (!clockEl) return;
         
         const now = new Date();
+        const is24h = this.loadClock24h ? this.loadClock24h() : false;
         
         const dateOptions = { weekday: 'short', day: 'numeric', month: 'short' };
         let dateStr = now.toLocaleDateString('es-MX', dateOptions);
         // Capitalizar la primera letra del día
         dateStr = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
         
-        const timeOptions = { hour: '2-digit', minute: '2-digit', hour12: true };
+        const timeOptions = { hour: '2-digit', minute: '2-digit', hour12: !is24h };
         let timeStr = now.toLocaleTimeString('es-MX', timeOptions).toUpperCase();
         timeStr = timeStr.replace(/\./g, '').trim();
 

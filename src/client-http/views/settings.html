@@ -23,6 +23,9 @@
             <button type="button" class="settings-tab-btn" data-tab="data" id="settings-tab-data">
                 <i class="fa-solid fa-database"></i> Datos
             </button>
+            <button type="button" class="settings-tab-btn" data-tab="accessibility" id="settings-tab-accessibility">
+                <i class="fa-solid fa-universal-access"></i> Accesibilidad
+            </button>
             <div style="flex-grow: 1;"></div>
             <button type="button" class="settings-tab-btn" id="btn-logout" style="color: var(--danger, #ef4444); margin-top: 15px;">
                 <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
@@ -250,6 +253,276 @@
                 </div>
             </div><!-- /panel-data -->
 
+            <!-- ── Pestaña: Accesibilidad ── -->
+            <div class="settings-tab-panel" id="settings-panel-accessibility">
+
+                <!-- ── Tarjeta 1: Atajos ── -->
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3><i class="fa-solid fa-keyboard" style="color: var(--primary-color);"></i> Atajos de teclado</h3>
+                            <p>Accede rápidamente a acciones y vistas desde cualquier pantalla. Los atajos se ignoran mientras escribes en un campo.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+
+                        <!-- Atajo: Nueva Orden -->
+                        <div class="shortcut-row">
+                            <div class="shortcut-label">
+                                <span class="shortcut-action-name"><i class="fa-solid fa-screwdriver-wrench"></i> Crear nueva orden</span>
+                                <span class="shortcut-preview" id="sc-new-order-preview">Ctrl + Shift + O</span>
+                            </div>
+                            <div class="shortcut-modifiers">
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-new-order-ctrl" checked><span>Ctrl</span></label>
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-new-order-alt"><span>Alt</span></label>
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-new-order-shift" checked><span>Shift</span></label>
+                                <span class="shortcut-plus">+</span>
+                                <input type="text" id="sc-new-order-key" class="shortcut-key-input" maxlength="1" value="O" placeholder="Tecla" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="shortcut-divider"></div>
+
+                        <!-- Atajo: Nueva Venta -->
+                        <div class="shortcut-row">
+                            <div class="shortcut-label">
+                                <span class="shortcut-action-name"><i class="fa-solid fa-cash-register"></i> Crear nueva venta</span>
+                                <span class="shortcut-preview" id="sc-new-sale-preview">Ctrl + Shift + V</span>
+                            </div>
+                            <div class="shortcut-modifiers">
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-new-sale-ctrl" checked><span>Ctrl</span></label>
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-new-sale-alt"><span>Alt</span></label>
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-new-sale-shift" checked><span>Shift</span></label>
+                                <span class="shortcut-plus">+</span>
+                                <input type="text" id="sc-new-sale-key" class="shortcut-key-input" maxlength="1" value="V" placeholder="Tecla" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="shortcut-divider"></div>
+
+                        <!-- Atajo: Ir a Visión General -->
+                        <div class="shortcut-row">
+                            <div class="shortcut-label">
+                                <span class="shortcut-action-name"><i class="fa-solid fa-gauge-high"></i> Ir a Visión General</span>
+                                <span class="shortcut-preview" id="sc-go-overview-preview">Ctrl + Shift + H</span>
+                            </div>
+                            <div class="shortcut-modifiers">
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-go-overview-ctrl" checked><span>Ctrl</span></label>
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-go-overview-alt"><span>Alt</span></label>
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-go-overview-shift" checked><span>Shift</span></label>
+                                <span class="shortcut-plus">+</span>
+                                <input type="text" id="sc-go-overview-key" class="shortcut-key-input" maxlength="1" value="H" placeholder="Tecla" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="shortcut-divider"></div>
+
+                        <!-- Atajo: Ir a Órdenes -->
+                        <div class="shortcut-row">
+                            <div class="shortcut-label">
+                                <span class="shortcut-action-name"><i class="fa-solid fa-clipboard-list"></i> Ir a Órdenes</span>
+                                <span class="shortcut-preview" id="sc-go-orders-preview">Ctrl + Shift + D</span>
+                            </div>
+                            <div class="shortcut-modifiers">
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-go-orders-ctrl" checked><span>Ctrl</span></label>
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-go-orders-alt"><span>Alt</span></label>
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-go-orders-shift" checked><span>Shift</span></label>
+                                <span class="shortcut-plus">+</span>
+                                <input type="text" id="sc-go-orders-key" class="shortcut-key-input" maxlength="1" value="D" placeholder="Tecla" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="shortcut-divider"></div>
+
+                        <!-- Atajo: Ir a Ventas -->
+                        <div class="shortcut-row">
+                            <div class="shortcut-label">
+                                <span class="shortcut-action-name"><i class="fa-solid fa-cart-shopping"></i> Ir a Ventas</span>
+                                <span class="shortcut-preview" id="sc-go-sales-preview">Ctrl + Shift + W</span>
+                            </div>
+                            <div class="shortcut-modifiers">
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-go-sales-ctrl" checked><span>Ctrl</span></label>
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-go-sales-alt"><span>Alt</span></label>
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-go-sales-shift" checked><span>Shift</span></label>
+                                <span class="shortcut-plus">+</span>
+                                <input type="text" id="sc-go-sales-key" class="shortcut-key-input" maxlength="1" value="W" placeholder="Tecla" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="shortcut-divider"></div>
+
+                        <!-- Atajo: Ir a Inventario -->
+                        <div class="shortcut-row">
+                            <div class="shortcut-label">
+                                <span class="shortcut-action-name"><i class="fa-solid fa-boxes-stacked"></i> Ir a Inventario</span>
+                                <span class="shortcut-preview" id="sc-go-inventory-preview">Ctrl + Shift + I</span>
+                            </div>
+                            <div class="shortcut-modifiers">
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-go-inventory-ctrl" checked><span>Ctrl</span></label>
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-go-inventory-alt"><span>Alt</span></label>
+                                <label class="shortcut-mod-check"><input type="checkbox" id="sc-go-inventory-shift" checked><span>Shift</span></label>
+                                <span class="shortcut-plus">+</span>
+                                <input type="text" id="sc-go-inventory-key" class="shortcut-key-input" maxlength="1" value="I" placeholder="Tecla" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="sale-cancel-actions settings-actions" style="margin-top: 20px;">
+                            <button type="button" class="btn btn-primary" id="btn-save-accessibility">
+                                <i class="fa-solid fa-floppy-disk"></i> Guardar atajos
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="btn-reset-accessibility">
+                                <i class="fa-solid fa-rotate-left"></i> Restaurar predeterminados
+                            </button>
+                        </div>
+                        <div class="settings-status" id="accessibility-status" aria-live="polite"></div>
+                    </div>
+                </div>
+
+                <!-- ── Tarjeta 2: Tipografía ── -->
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3><i class="fa-solid fa-text-height" style="color: var(--primary-color);"></i> Tipografía</h3>
+                            <p>Ajusta el tamaño del texto, el estilo de los bordes y el formato del reloj. Los cambios se aplican al instante.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group">
+                            <label>Escala de texto</label>
+                            <div class="a11y-pill-group" id="text-scale-group">
+                                <button type="button" class="a11y-pill" data-scale="small" style="font-size: 0.78rem;">Pequeño</button>
+                                <button type="button" class="a11y-pill active" data-scale="normal">Normal</button>
+                                <button type="button" class="a11y-pill" data-scale="large" style="font-size: 0.94rem;">Grande</button>
+                                <button type="button" class="a11y-pill" data-scale="xl" style="font-size: 1.02rem;">Extra grande</button>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 18px;">
+                            <label>Radio de bordes</label>
+                            <div class="a11y-pill-group" id="border-radius-group">
+                                <button type="button" class="a11y-pill" data-radius="sharp" style="border-radius: 2px;">⬛ Afilado</button>
+                                <button type="button" class="a11y-pill active" data-radius="normal">⬜ Normal</button>
+                                <button type="button" class="a11y-pill" data-radius="rounded" style="border-radius: 16px;">🔵 Redondeado</button>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 18px;">
+                            <label class="backup-toggle" style="margin-bottom: 0;">
+                                <input type="checkbox" id="pref-clock24h">
+                                <span>Reloj en formato 24 horas</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Tarjeta 3: Comportamiento visual ── -->
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--primary-color);"></i> Comportamiento visual</h3>
+                            <p>Controla las animaciones y el espaciado de la información. Útil para equipos lentos o preferencias visuales específicas.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group">
+                            <label class="backup-toggle" style="margin-bottom: 0;">
+                                <input type="checkbox" id="pref-reduced-motion">
+                                <span>Reducir animaciones y transiciones</span>
+                            </label>
+                        </div>
+                        <div class="form-group" style="margin-top: 18px;">
+                            <label>Densidad de la interfaz</label>
+                            <div class="a11y-pill-group" id="density-group">
+                                <button type="button" class="a11y-pill" data-density="compact"><i class="fa-solid fa-compress"></i> Compacto</button>
+                                <button type="button" class="a11y-pill active" data-density="normal"><i class="fa-solid fa-equals"></i> Normal</button>
+                                <button type="button" class="a11y-pill" data-density="spacious"><i class="fa-solid fa-expand"></i> Espacioso</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Tarjeta 4: Ventana (Navegador) ── -->
+                <div class="detail-card settings-card" id="a11y-window-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3><i class="fa-solid fa-display" style="color: var(--primary-color);"></i> Ventana</h3>
+                            <p>Configura el modo de inicio.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group">
+                            <label class="backup-toggle" style="margin-bottom: 0;">
+                                <input type="checkbox" id="pref-start-fullscreen">
+                                <span>Iniciar la app web en pantalla completa</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Tarjeta 5: Sesión ── -->
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary-color);"></i> Sesión</h3>
+                            <p>Configura la vista que se abre al iniciar sesión y el bloqueo automático por inactividad.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group settings-business-field">
+                            <label for="pref-start-view">Vista al iniciar sesión</label>
+                            <select id="pref-start-view" class="select-input">
+                                <option value="overview">Visión General</option>
+                                <option value="dashboard">Órdenes</option>
+                                <option value="sales">Ventas</option>
+                                <option value="inventory">Inventario</option>
+                            </select>
+                        </div>
+                        <div class="form-group settings-business-field" style="margin-top: 12px;">
+                            <label for="pref-auto-lock">Bloqueo automático por inactividad</label>
+                            <select id="pref-auto-lock" class="select-input">
+                                <option value="0">Nunca</option>
+                                <option value="5">5 minutos</option>
+                                <option value="15">15 minutos</option>
+                                <option value="30">30 minutos</option>
+                                <option value="60">1 hora</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Tarjeta 6: Extras ── -->
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3><i class="fa-solid fa-sliders" style="color: var(--primary-color);"></i> Extras</h3>
+                            <p>Funciones adicionales para personalizar tu experiencia de uso diaria.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group">
+                            <label class="backup-toggle" style="margin-bottom: 0;">
+                                <input type="checkbox" id="pref-notification-sound">
+                                <span>Sonido de confirmación al guardar</span>
+                            </label>
+                        </div>
+                        <div id="pref-sound-volume-group" class="form-group" style="margin-top: 10px; display: none;">
+                            <label>Volumen del sonido</label>
+                            <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
+                                <i class="fa-solid fa-volume-low" style="color: var(--text-muted);"></i>
+                                <input type="range" id="pref-sound-volume" min="1" max="10" value="4" style="flex: 1;">
+                                <i class="fa-solid fa-volume-high" style="color: var(--text-muted);"></i>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 16px;">
+                            <label class="backup-toggle" style="margin-bottom: 0;">
+                                <input type="checkbox" id="pref-compact-currency">
+                                <span>Mostrar montos compactos en KPIs <span style="font-size: 0.78rem; opacity: 0.7;">($12.4k en lugar de $12,400.00)</span></span>
+                            </label>
+                        </div>
+                        <div class="form-group" style="margin-top: 16px;">
+                            <label class="backup-toggle" style="margin-bottom: 0;">
+                                <input type="checkbox" id="pref-sidebar-locked">
+                                <span>Fijar sidebar siempre expandida</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /panel-accessibility -->
+            
             <!-- Placeholder para backup-status etc. (oculto en cliente web) -->
             <div style="display:none">
                 <div id="backups-tbody"></div>

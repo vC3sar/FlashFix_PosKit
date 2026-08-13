@@ -83,6 +83,8 @@ export const orderMethods = {
 
             document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
             document.querySelector('.nav-item[data-view="dashboard"]').classList.add('active');
+            
+            if (this.playNotificationSound) this.playNotificationSound();
         } catch (e) {
             alert('Error guardando la orden: ' + e.message);
         }
@@ -323,6 +325,8 @@ export const orderMethods = {
                 note: noteInput.value
             });
             await this.refreshCurrentOrderPayments();
+            
+            if (this.playNotificationSound) this.playNotificationSound();
         } catch (e) {
             alert('No se pudo editar el abono: ' + e.message);
         }
@@ -361,6 +365,8 @@ export const orderMethods = {
             amountInput.value = '';
             noteInput.value = '';
             await this.refreshCurrentOrderPayments();
+            
+            if (this.playNotificationSound) this.playNotificationSound();
         } catch (e) {
             alert('No se pudo registrar el abono: ' + e.message);
         }
