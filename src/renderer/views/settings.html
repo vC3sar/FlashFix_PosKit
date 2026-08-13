@@ -23,6 +23,9 @@
             <button type="button" class="settings-tab-btn" data-tab="data" id="settings-tab-data">
                 <i class="fa-solid fa-database"></i> Datos
             </button>
+            <button type="button" class="settings-tab-btn" data-tab="accessibility" id="settings-tab-accessibility">
+                <i class="fa-solid fa-universal-access"></i> Accesibilidad
+            </button>
             <div style="flex-grow: 1;"></div>
             <button type="button" class="settings-tab-btn" id="btn-logout" style="color: var(--danger, #ef4444); margin-top: 15px;">
                 <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
@@ -348,6 +351,82 @@
                 </div>
 
             </div><!-- /panel-data -->
+
+            <!-- ── Pestaña: Accesibilidad ── -->
+            <div class="settings-tab-panel" id="settings-panel-accessibility">
+
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3><i class="fa-solid fa-keyboard" style="color: var(--primary-color);"></i> Atajos de teclado globales</h3>
+                            <p>Define combinaciones de teclas para acceder rápidamente a las acciones más frecuentes desde cualquier pantalla.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+
+                        <!-- Atajo: Nueva Orden -->
+                        <div class="shortcut-row">
+                            <div class="shortcut-label">
+                                <span class="shortcut-action-name"><i class="fa-solid fa-screwdriver-wrench"></i> Crear nueva orden</span>
+                                <span class="shortcut-preview" id="sc-new-order-preview">Ctrl + Shift + O</span>
+                            </div>
+                            <div class="shortcut-modifiers">
+                                <label class="shortcut-mod-check">
+                                    <input type="checkbox" id="sc-new-order-ctrl" checked>
+                                    <span>Ctrl</span>
+                                </label>
+                                <label class="shortcut-mod-check">
+                                    <input type="checkbox" id="sc-new-order-alt">
+                                    <span>Alt</span>
+                                </label>
+                                <label class="shortcut-mod-check">
+                                    <input type="checkbox" id="sc-new-order-shift" checked>
+                                    <span>Shift</span>
+                                </label>
+                                <span class="shortcut-plus">+</span>
+                                <input type="text" id="sc-new-order-key" class="shortcut-key-input" maxlength="1" value="O" placeholder="Tecla" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="shortcut-divider"></div>
+
+                        <!-- Atajo: Nueva Venta -->
+                        <div class="shortcut-row">
+                            <div class="shortcut-label">
+                                <span class="shortcut-action-name"><i class="fa-solid fa-cash-register"></i> Crear nueva venta</span>
+                                <span class="shortcut-preview" id="sc-new-sale-preview">Ctrl + Shift + V</span>
+                            </div>
+                            <div class="shortcut-modifiers">
+                                <label class="shortcut-mod-check">
+                                    <input type="checkbox" id="sc-new-sale-ctrl" checked>
+                                    <span>Ctrl</span>
+                                </label>
+                                <label class="shortcut-mod-check">
+                                    <input type="checkbox" id="sc-new-sale-alt">
+                                    <span>Alt</span>
+                                </label>
+                                <label class="shortcut-mod-check">
+                                    <input type="checkbox" id="sc-new-sale-shift" checked>
+                                    <span>Shift</span>
+                                </label>
+                                <span class="shortcut-plus">+</span>
+                                <input type="text" id="sc-new-sale-key" class="shortcut-key-input" maxlength="1" value="V" placeholder="Tecla" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="sale-cancel-actions settings-actions" style="margin-top: 20px;">
+                            <button type="button" class="btn btn-primary" id="btn-save-accessibility">
+                                <i class="fa-solid fa-floppy-disk"></i> Guardar atajos
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="btn-reset-accessibility">
+                                <i class="fa-solid fa-rotate-left"></i> Restaurar predeterminados
+                            </button>
+                        </div>
+                        <div class="settings-status" id="accessibility-status" aria-live="polite"></div>
+                    </div>
+                </div>
+
+            </div><!-- /panel-accessibility -->
 
         </div><!-- /settings-content -->
     </div><!-- /settings-layout -->

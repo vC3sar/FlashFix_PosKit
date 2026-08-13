@@ -30,6 +30,10 @@ const App = {
         business_name: 'ReparaCell Cabada',
         theme_mode: 'system'
     },
+    shortcuts: {
+        newOrder: { ctrl: true, shift: true, alt: false, key: 'O' },
+        newSale:  { ctrl: true, shift: true, alt: false, key: 'V' }
+    },
     evidenceViewerIndex: -1,
     evidenceViewerTouchStartX: 0,
     evidenceViewerTouchStartY: 0,
@@ -89,6 +93,8 @@ const App = {
         this.initInventory();
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
+        this.loadShortcuts();
+        this.setupGlobalShortcuts();
 
         // Auth: mostrar login si no hay sesión activa
         await this.showLoginOverlay();
@@ -513,6 +519,8 @@ const App = {
             }
         });
 
+        // Global shortcuts (handled by setupGlobalShortcuts after shortcuts are loaded)
+
         const devCopyUrl = document.getElementById('btn-dev-copy-url');
         const devOpenUrl = document.getElementById('btn-dev-open-url');
         const devRegenerate = document.getElementById('btn-dev-regenerate');
@@ -781,6 +789,8 @@ const App = {
 
                 if (tabId === 'security') {
                     this.loadSecurityCredentials().catch(() => {});
+                } else if (tabId === 'accessibility') {
+                    this.loadAccessibilityUI();
                 }
             });
         });
@@ -793,6 +803,16 @@ const App = {
         const btnLogout = document.getElementById('btn-logout');
         if (btnLogout) {
             btnLogout.addEventListener('click', () => this.logout());
+        }
+
+        const btnSaveAccessibility = document.getElementById('btn-save-accessibility');
+        if (btnSaveAccessibility) {
+            btnSaveAccessibility.addEventListener('click', () => this.saveAccessibilitySettings());
+        }
+
+        const btnResetAccessibility = document.getElementById('btn-reset-accessibility');
+        if (btnResetAccessibility) {
+            btnResetAccessibility.addEventListener('click', () => this.resetAccessibilitySettings());
         }
     },
 

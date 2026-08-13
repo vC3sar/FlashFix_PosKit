@@ -4253,3 +4253,129 @@ body {
         box-shadow: inset 0 -3px 0 var(--primary-color, #0f5bdc);
     }
 }
+
+/* ─── Accessibility / Shortcut UI ──────────────────────────────────────────── */
+
+.shortcut-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 0;
+}
+
+.shortcut-label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 180px;
+}
+
+.shortcut-action-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.shortcut-action-name i {
+    color: var(--primary-color);
+    width: 16px;
+    text-align: center;
+}
+
+.shortcut-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    background: rgba(15, 91, 220, 0.08);
+    border: 1px solid rgba(15, 91, 220, 0.18);
+    padding: 3px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.03em;
+    align-self: flex-start;
+    font-family: 'Inter', monospace;
+}
+
+.shortcut-modifiers {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.shortcut-mod-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.shortcut-mod-check input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--primary-color);
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.shortcut-mod-check span {
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 4px 9px;
+    background: var(--secondary-color);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-main);
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    font-family: 'Inter', monospace;
+}
+
+.shortcut-mod-check input[type="checkbox"]:checked + span {
+    background: rgba(15, 91, 220, 0.1);
+    border-color: rgba(15, 91, 220, 0.3);
+    color: var(--primary-color);
+}
+
+.shortcut-plus {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 0 2px;
+}
+
+.shortcut-key-input {
+    width: 52px;
+    height: 42px;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    border: 1.5px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-family: 'Inter', monospace;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    padding: 0;
+}
+
+.shortcut-key-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(15, 91, 220, 0.12);
+}
+
+.shortcut-divider {
+    height: 1px;
+    background: var(--border-color);
+    margin: 2px 0;
+}

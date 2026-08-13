@@ -575,6 +575,180 @@ export const settingsMethods = {
         } catch (e) {
             this.renderSettingsAppServerStatus('No se pudo guardar: ' + e.message, 'error');
         }
+    },
+
+    // ─── Accesibilidad / Atajos globales ──────────────────────────────────────
+
+    /**
+     * Carga los atajos guardados en localStorage y los aplica al estado de la app.
+     */
+    loadShortcuts() {
+        const DEFAULTS = {
+            newOrder: { ctrl: true, shift: true, alt: false, key: 'O' },
+            newSale:  { ctrl: true, shift: true, alt: false, key: 'V' }
+        };
+        try {
+            const raw = localStorage.getItem('flashfix.shortcuts');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                this.shortcuts = {
+                    newOrder: { ...DEFAULTS.newOrder, ...(parsed.newOrder || {}) },
+                    newSale:  { ...DEFAULTS.newSale,  ...(parsed.newSale  || {}) }
+                };
+            } else {
+                this.shortcuts = { ...DEFAULTS };
+            }
+        } catch (_) {
+            this.shortcuts = { ...DEFAULTS };
+        }
+    },
+
+    /**
+     * Persiste el estado actual de `this.shortcuts` en localStorage.
+     */
+    saveShortcuts() {
+        try {
+            localStorage.setItem('flashfix.shortcuts', JSON.stringify(this.shortcuts));
+        } catch (_) {}
+    },
+
+    /**
+     * Registra el listener global para los atajos de teclado.
+     * Llama de nuevo cuando se actualicen los shortcuts para reusar el mismo handler.
+     */
+    setupGlobalShortcuts() {
+        if (this._globalShortcutHandler) {
+            document.removeEventListener('keydown', this._globalShortcutHandler);
+        }
+
+        this._globalShortcutHandler = (event) => {
+            // Ignorar si el foco está en un input / textarea / select
+            const tag = document.activeElement?.tagName?.toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+            const match = (sc) =>
+                !!sc.key &&
+                event.key.toUpperCase() === sc.key.toUpperCase() &&
+                !!event.ctrlKey  === !!sc.ctrl &&
+                !!event.shiftKey === !!sc.shift &&
+                !!event.altKey   === !!sc.alt;
+
+            if (match(this.shortcuts.newOrder)) {
+                event.preventDefault();
+                // Navegar a nueva orden
+                const formOrderId = document.getElementById('form-order-id');
+                if (formOrderId) formOrderId.value = '';
+                const orderForm = document.getElementById('order-form');
+                if (orderForm) orderForm.reset();
+                this.showView('order-form');
+                // Resaltar el nav item correspondiente
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                document.querySelector('.nav-item[data-view="order-form"]')?.classList.add('active');
+            } else if (match(this.shortcuts.newSale)) {
+                event.preventDefault();
+                this.resetSaleForm();
+                this.showView('sale-form');
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            }
+        };
+
+        document.addEventListener('keydown', this._globalShortcutHandler);
+    },
+
+    /**
+     * Devuelve una cadena legible para el atajo, ej. "Ctrl + Shift + O"
+     */
+    formatShortcut(sc) {
+        if (!sc || !sc.key) return '—';
+        const parts = [];
+        if (sc.ctrl)  parts.push('Ctrl');
+        if (sc.alt)   parts.push('Alt');
+        if (sc.shift) parts.push('Shift');
+        parts.push(sc.key.toUpperCase());
+        return parts.join(' + ');
+    },
+
+    /**
+     * Rellena los inputs de la sección Accesibilidad con los valores actuales.
+     */
+    loadAccessibilityUI() {
+        this.loadShortcuts();
+
+        const renderRow = (id, sc) => {
+            const ctrlCb  = document.getElementById(`sc-${id}-ctrl`);
+            const shiftCb = document.getElementById(`sc-${id}-shift`);
+            const altCb   = document.getElementById(`sc-${id}-alt`);
+            const keyIn   = document.getElementById(`sc-${id}-key`);
+            const preview = document.getElementById(`sc-${id}-preview`);
+            if (ctrlCb)  ctrlCb.checked  = !!sc.ctrl;
+            if (shiftCb) shiftCb.checked = !!sc.shift;
+            if (altCb)   altCb.checked   = !!sc.alt;
+            if (keyIn)   keyIn.value     = sc.key || '';
+            if (preview) preview.textContent = this.formatShortcut(sc);
+        };
+
+        renderRow('new-order', this.shortcuts.newOrder);
+        renderRow('new-sale',  this.shortcuts.newSale);
+    },
+
+    /**
+     * Lee los inputs de la UI de Accesibilidad, guarda y re-registra el handler.
+     */
+    saveAccessibilitySettings() {
+        const readRow = (id) => {
+            const ctrlCb  = document.getElementById(`sc-${id}-ctrl`);
+            const shiftCb = document.getElementById(`sc-${id}-shift`);
+            const altCb   = document.getElementById(`sc-${id}-alt`);
+            const keyIn   = document.getElementById(`sc-${id}-key`);
+            return {
+                ctrl:  ctrlCb  ? ctrlCb.checked  : false,
+                shift: shiftCb ? shiftCb.checked : false,
+                alt:   altCb   ? altCb.checked   : false,
+                key:   (keyIn  ? keyIn.value.trim().toUpperCase() : '') || ''
+            };
+        };
+
+        const newOrder = readRow('new-order');
+        const newSale  = readRow('new-sale');
+
+        const statusEl = document.getElementById('accessibility-status');
+        const show = (msg, ok) => {
+            if (!statusEl) return;
+            statusEl.innerHTML = `<span class="${ok ? 'status-success' : 'status-error'}"><i class="fa-solid fa-${ok ? 'check' : 'triangle-exclamation'}"></i> ${msg}</span>`;
+        };
+
+        if (!newOrder.key || !newSale.key) {
+            show('Cada atajo debe tener al menos una tecla asignada.', false);
+            return;
+        }
+
+        this.shortcuts = { newOrder, newSale };
+        this.saveShortcuts();
+        this.setupGlobalShortcuts();
+
+        // Actualizar previews
+        document.getElementById('sc-new-order-preview').textContent = this.formatShortcut(newOrder);
+        document.getElementById('sc-new-sale-preview').textContent  = this.formatShortcut(newSale);
+
+        show('Atajos actualizados correctamente.', true);
+    },
+
+    /**
+     * Restaura los atajos predeterminados.
+     */
+    resetAccessibilitySettings() {
+        this.shortcuts = {
+            newOrder: { ctrl: true, shift: true, alt: false, key: 'O' },
+            newSale:  { ctrl: true, shift: true, alt: false, key: 'V' }
+        };
+        this.saveShortcuts();
+        this.setupGlobalShortcuts();
+        this.loadAccessibilityUI();
+
+        const statusEl = document.getElementById('accessibility-status');
+        if (statusEl) {
+            statusEl.innerHTML = `<span class="status-success"><i class="fa-solid fa-check"></i> Atajos restablecidos a los valores predeterminados.</span>`;
+        }
     }
 };
 
