@@ -27,6 +27,12 @@
     --radius: 8px;
     --radius-lg: 8px;
     --radius-xl: 8px;
+    /* Density tokens (overridden by [data-density] selectors) */
+    --d-card-pad: 20px clamp(18px, 2vw, 28px);
+    --d-table-row-h: 52px;
+    --d-table-pad: 14px 16px;
+    --d-view-pad: 28px;
+    --d-col-gap: 16px;
 }
 
 * {
@@ -4378,4 +4384,156 @@ body {
     height: 1px;
     background: var(--border-color);
     margin: 2px 0;
+}
+
+/* ─── Border Radius Variants ─────────────────────────────────────── */
+[data-border-radius="sharp"] {
+    --radius: 2px;
+    --radius-lg: 4px;
+    --radius-xl: 4px;
+}
+[data-border-radius="rounded"] {
+    --radius: 16px;
+    --radius-lg: 20px;
+    --radius-xl: 24px;
+}
+
+/* ─── Reduced Motion ─────────────────────────────────────────────── */
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+}
+
+/* ─── Density: Compact ───────────────────────────────────────────── */
+[data-density="compact"] .view-container {
+    padding: 14px;
+}
+[data-density="compact"] .detail-card,
+[data-density="compact"] .form-section {
+    padding: 12px 14px;
+}
+[data-density="compact"] .data-table th,
+[data-density="compact"] .data-table td {
+    padding: 7px 10px;
+    height: 38px;
+}
+[data-density="compact"] .detail-column {
+    gap: 8px;
+}
+[data-density="compact"] .detail-grid {
+    gap: 10px;
+}
+[data-density="compact"] .btn {
+    min-height: 36px;
+    padding: 7px 12px;
+}
+[data-density="compact"] .search-bar-container {
+    padding: 9px;
+    margin-bottom: 10px;
+}
+[data-density="compact"] .search-input,
+[data-density="compact"] .select-input {
+    min-height: 36px;
+    padding: 7px 10px;
+}
+[data-density="compact"] .detail-header {
+    padding: 12px 16px;
+    margin-bottom: 10px;
+}
+
+/* ─── Density: Spacious ──────────────────────────────────────────── */
+[data-density="spacious"] .view-container {
+    padding: 40px clamp(28px, 3vw, 48px);
+}
+[data-density="spacious"] .detail-card,
+[data-density="spacious"] .form-section {
+    padding: 28px 30px;
+}
+[data-density="spacious"] .data-table th,
+[data-density="spacious"] .data-table td {
+    padding: 18px 20px;
+    height: 64px;
+}
+[data-density="spacious"] .detail-column {
+    gap: 24px;
+}
+[data-density="spacious"] .detail-grid {
+    gap: 28px;
+}
+[data-density="spacious"] .detail-header {
+    padding: 26px 32px;
+    margin-bottom: 28px;
+}
+
+/* ─── A11y Pill Group (escala, radius, densidad) ─────────────────── */
+.a11y-pill-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.a11y-pill {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-color);
+    background: var(--secondary-color);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.18s, background 0.18s, color 0.18s, box-shadow 0.18s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.a11y-pill:hover {
+    border-color: rgba(15, 91, 220, 0.4);
+    background: rgba(15, 91, 220, 0.05);
+    color: var(--primary-color);
+}
+
+.a11y-pill.active {
+    background: rgba(15, 91, 220, 0.1);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(15, 91, 220, 0.1);
+}
+
+/* ─── A11y Zoom Controls ─────────────────────────────────────────── */
+.a11y-zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.a11y-zoom-value {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-main);
+    font-family: 'Inter', monospace;
+    min-width: 48px;
+    text-align: center;
+    padding: 6px 12px;
+    background: var(--secondary-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+/* ─── A11y Section spacing ───────────────────────────────────────── */
+.settings-card .settings-section {
+    padding-top: 8px;
+}
+
+.settings-card .form-group + .form-group {
+    margin-top: 4px;
 }

@@ -9,10 +9,13 @@ export const dashboardMethods = {
             this.dashboardStatsData = stats;
 
             // KPIs principales
-            document.getElementById('val-kpi-caja').textContent = `$${this.formatMoney(stats.kpis.caja_total)}`;
+            const useCompact = this.getPreference ? this.getPreference('compactCurrency', '0') === '1' : false;
+            const moneyFormatter = (val) => useCompact ? this.formatCompactMoney(val) : this.formatMoney(val);
+
+            document.getElementById('val-kpi-caja').textContent = `$${moneyFormatter(stats.kpis.caja_total)}`;
             document.getElementById('sub-kpi-caja').textContent = `Ventas: $${this.formatCompactMoney(stats.kpis.ventas_directas)} | Abonos: $${this.formatCompactMoney(stats.kpis.abonos_ordenes)}`;
             
-            document.getElementById('val-kpi-saldo').textContent = `$${this.formatMoney(stats.kpis.saldo_pendiente)}`;
+            document.getElementById('val-kpi-saldo').textContent = `$${moneyFormatter(stats.kpis.saldo_pendiente)}`;
             document.getElementById('val-kpi-trabajos').textContent = stats.kpis.trabajos_activos;
             
             document.getElementById('val-kpi-garantias').textContent = stats.kpis.garantias_vigentes;

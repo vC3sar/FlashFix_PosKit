@@ -102,7 +102,10 @@ contextBridge.exposeInMainWorld('api', {
         openExternal: (url) => shell.openExternal(url)
     },
     app: {
-        relaunch: () => ipcRenderer.invoke('app:relaunch')
+        relaunch: () => ipcRenderer.invoke('app:relaunch'),
+        setZoom: (factor) => ipcRenderer.invoke('app:setZoom', factor),
+        getZoom: () => ipcRenderer.invoke('app:getZoom'),
+        setFullscreen: (fullscreen) => ipcRenderer.invoke('app:setFullscreen', fullscreen)
     },
     config: {
         get: () => ipcRenderer.invoke('config:get'),

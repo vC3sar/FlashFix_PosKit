@@ -83,6 +83,8 @@ export const orderMethods = {
 
             document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
             document.querySelector('.nav-item[data-view="dashboard"]').classList.add('active');
+            
+            if (this.playNotificationSound) this.playNotificationSound();
         } catch (e) {
             alert('Error guardando la orden: ' + e.message);
         }

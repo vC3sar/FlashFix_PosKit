@@ -426,6 +426,26 @@ function initIpcHandlers(getMainWindow, mode = 'full') {
         app.exit(0);
     });
 
+    ipcMain.handle('app:setZoom', (event, factor) => {
+        const mainWindow = getMainWindow();
+        if (!mainWindow || mainWindow.isDestroyed()) return 1.0;
+        const clamped = Math.max(0.5, Math.min(2.0, Number(factor) || 1.0));
+        mainWindow.webContents.setZoomFactor(clamped);
+        return mainWindow.webContents.getZoomFactor();
+    });
+
+    ipcMain.handle('app:getZoom', () => {
+        const mainWindow = getMainWindow();
+        if (!mainWindow || mainWindow.isDestroyed()) return 1.0;
+        return mainWindow.webContents.getZoomFactor();
+    });
+
+    ipcMain.handle('app:setFullscreen', (event, fullscreen) => {
+        const mainWindow = getMainWindow();
+        if (!mainWindow || mainWindow.isDestroyed()) return;
+        mainWindow.setFullScreen(Boolean(fullscreen));
+    });
+
     ipcMain.handle('config:get', () => {
         return configService.getAppConfig();
     });

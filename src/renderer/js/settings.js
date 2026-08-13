@@ -577,23 +577,208 @@ export const settingsMethods = {
         }
     },
 
-    // ─── Accesibilidad / Atajos globales ──────────────────────────────────────
+    // ─── Accesibilidad — Helpers de preferencias ──────────────────────────────
+
+    /**
+     * Lee un valor de localStorage con namespace 'flashfix.'
+     */
+    getPreference(key, defaultVal = null) {
+        try {
+            const val = localStorage.getItem(`flashfix.${key}`);
+            return val !== null ? val : defaultVal;
+        } catch (_) { return defaultVal; }
+    },
+
+    /**
+     * Escribe un valor en localStorage con namespace 'flashfix.'
+     */
+    setPreference(key, value) {
+        try { localStorage.setItem(`flashfix.${key}`, String(value)); } catch (_) {}
+    },
+
+    // ─── Escala de texto ──────────────────────────────────────────────────────
+
+    loadTextScale() {
+        return this.getPreference('textScale', 'normal');
+    },
+
+    applyTextScale(scale) {
+        const sizes = { small: '13px', normal: '15px', large: '17px', xl: '19px' };
+        document.documentElement.style.fontSize = sizes[scale] || sizes.normal;
+    },
+
+    // ─── Radio de bordes ──────────────────────────────────────────────────────
+
+    loadBorderRadius() {
+        return this.getPreference('borderRadius', 'normal');
+    },
+
+    applyBorderRadius(style) {
+        document.documentElement.dataset.borderRadius = style || 'normal';
+    },
+
+    // ─── Reloj 24h ────────────────────────────────────────────────────────────
+
+    loadClock24h() {
+        return this.getPreference('clock24h', '0') === '1';
+    },
+
+    // ─── Reducir animaciones ──────────────────────────────────────────────────
+
+    loadReducedMotion() {
+        const stored = this.getPreference('reducedMotion');
+        if (stored !== null) return stored === '1';
+        return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    },
+
+    applyReducedMotion(enabled) {
+        document.documentElement.dataset.reducedMotion = enabled ? 'true' : 'false';
+    },
+
+    // ─── Densidad de la interfaz ──────────────────────────────────────────────
+
+    loadDensity() {
+        return this.getPreference('density', 'normal');
+    },
+
+    applyDensity(density) {
+        document.documentElement.dataset.density = density || 'normal';
+    },
+
+    // ─── Zoom de ventana (Electron) ───────────────────────────────────────────
+
+    async applyZoom(factor) {
+        try {
+            if (window.api?.app?.setZoom) {
+                await window.api.app.setZoom(factor);
+            }
+            const display = document.getElementById('zoom-value-display');
+            if (display) display.textContent = Math.round(factor * 100) + '%';
+        } catch (_) {}
+    },
+
+    async adjustZoom(delta, reset = false) {
+        const currentFactor = parseFloat(this.getPreference('zoomFactor', '1.0')) || 1.0;
+        let newFactor = reset ? 1.0 : Math.round((currentFactor + delta) * 10) / 10;
+        newFactor = Math.max(0.5, Math.min(2.0, newFactor));
+        this.setPreference('zoomFactor', String(newFactor));
+        await this.applyZoom(newFactor);
+    },
+
+    async restoreZoom() {
+        const factor = parseFloat(this.getPreference('zoomFactor', '1.0')) || 1.0;
+        await this.applyZoom(factor);
+    },
+
+    // ─── Pantalla completa al inicio ──────────────────────────────────────────
+
+    async applyStartFullscreen() {
+        if (this.getPreference('startFullscreen', '0') === '1' && window.api?.app?.setFullscreen) {
+            try { await window.api.app.setFullscreen(true); } catch (_) {}
+        }
+    },
+
+    // ─── Vista de inicio ──────────────────────────────────────────────────────
+
+    getStartView() {
+        const view = this.getPreference('startView', 'overview');
+        const validViews = ['overview', 'dashboard', 'sales', 'inventory'];
+        return validViews.includes(view) ? view : 'overview';
+    },
+
+    // ─── Bloqueo automático por inactividad ───────────────────────────────────
+
+    setupAutoLock() {
+        if (this._autoLockTimer) {
+            clearInterval(this._autoLockTimer);
+            this._autoLockTimer = null;
+        }
+        if (this._autoLockListeners) {
+            this._autoLockListeners.forEach(({ event, fn }) => {
+                document.removeEventListener(event, fn);
+            });
+        }
+
+        const minutes = parseInt(this.getPreference('autoLockMinutes', '0'), 10);
+        if (!minutes || minutes <= 0) return;
+
+        let lastActivity = Date.now();
+        const resetActivity = () => { lastActivity = Date.now(); };
+        const events = ['mousedown', 'mousemove', 'keydown', 'touchstart', 'scroll'];
+        this._autoLockListeners = events.map(event => {
+            document.addEventListener(event, resetActivity, { passive: true });
+            return { event, fn: resetActivity };
+        });
+
+        const ms = minutes * 60 * 1000;
+        this._autoLockTimer = setInterval(() => {
+            if (Date.now() - lastActivity >= ms) {
+                try { sessionStorage.removeItem('flashfix.authenticated'); } catch (_) {}
+                window.location.reload();
+            }
+        }, 15000);
+    },
+
+    // ─── Sonido de confirmación ───────────────────────────────────────────────
+
+    playNotificationSound() {
+        if (this.getPreference('notificationSound', '0') !== '1') return;
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            const volume = Math.min(1, Math.max(0.05, parseFloat(this.getPreference('soundVolume', '0.4')) || 0.4));
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1100, ctx.currentTime + 0.08);
+            gain.gain.setValueAtTime(volume * 0.5, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.32);
+            osc.start(ctx.currentTime);
+            osc.stop(ctx.currentTime + 0.35);
+        } catch (_) {}
+    },
+
+    // ─── Sidebar fija ─────────────────────────────────────────────────────────
+
+    applySidebarLocked(locked) {
+        const toggleBtn = document.getElementById('sidebar-toggle');
+        if (toggleBtn) toggleBtn.style.display = locked ? 'none' : '';
+        if (locked) {
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                sidebar.classList.remove('is-collapsed');
+                localStorage.setItem('flashfix.sidebarCollapsed', 'false');
+            }
+        }
+    },
+
+    // ─── Atajos / Shortcuts ───────────────────────────────────────────────────
 
     /**
      * Carga los atajos guardados en localStorage y los aplica al estado de la app.
      */
     loadShortcuts() {
         const DEFAULTS = {
-            newOrder: { ctrl: true, shift: true, alt: false, key: 'O' },
-            newSale:  { ctrl: true, shift: true, alt: false, key: 'V' }
+            newOrder:    { ctrl: true, shift: true, alt: false, key: 'O' },
+            newSale:     { ctrl: true, shift: true, alt: false, key: 'V' },
+            goOverview:  { ctrl: true, shift: true, alt: false, key: 'H' },
+            goOrders:    { ctrl: true, shift: true, alt: false, key: 'D' },
+            goSales:     { ctrl: true, shift: true, alt: false, key: 'W' },
+            goInventory: { ctrl: true, shift: true, alt: false, key: 'I' }
         };
         try {
             const raw = localStorage.getItem('flashfix.shortcuts');
             if (raw) {
                 const parsed = JSON.parse(raw);
                 this.shortcuts = {
-                    newOrder: { ...DEFAULTS.newOrder, ...(parsed.newOrder || {}) },
-                    newSale:  { ...DEFAULTS.newSale,  ...(parsed.newSale  || {}) }
+                    newOrder:    { ...DEFAULTS.newOrder,    ...(parsed.newOrder    || {}) },
+                    newSale:     { ...DEFAULTS.newSale,     ...(parsed.newSale     || {}) },
+                    goOverview:  { ...DEFAULTS.goOverview,  ...(parsed.goOverview  || {}) },
+                    goOrders:    { ...DEFAULTS.goOrders,    ...(parsed.goOrders    || {}) },
+                    goSales:     { ...DEFAULTS.goSales,     ...(parsed.goSales     || {}) },
+                    goInventory: { ...DEFAULTS.goInventory, ...(parsed.goInventory || {}) }
                 };
             } else {
                 this.shortcuts = { ...DEFAULTS };
@@ -614,7 +799,6 @@ export const settingsMethods = {
 
     /**
      * Registra el listener global para los atajos de teclado.
-     * Llama de nuevo cuando se actualicen los shortcuts para reusar el mismo handler.
      */
     setupGlobalShortcuts() {
         if (this._globalShortcutHandler) {
@@ -633,15 +817,22 @@ export const settingsMethods = {
                 !!event.shiftKey === !!sc.shift &&
                 !!event.altKey   === !!sc.alt;
 
+            const navTo = (view, navDataView) => {
+                event.preventDefault();
+                this.showView(view);
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                if (navDataView) {
+                    document.querySelector(`.nav-item[data-view="${navDataView}"]`)?.classList.add('active');
+                }
+            };
+
             if (match(this.shortcuts.newOrder)) {
                 event.preventDefault();
-                // Navegar a nueva orden
                 const formOrderId = document.getElementById('form-order-id');
                 if (formOrderId) formOrderId.value = '';
                 const orderForm = document.getElementById('order-form');
                 if (orderForm) orderForm.reset();
                 this.showView('order-form');
-                // Resaltar el nav item correspondiente
                 document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
                 document.querySelector('.nav-item[data-view="order-form"]')?.classList.add('active');
             } else if (match(this.shortcuts.newSale)) {
@@ -649,6 +840,14 @@ export const settingsMethods = {
                 this.resetSaleForm();
                 this.showView('sale-form');
                 document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            } else if (match(this.shortcuts.goOverview)) {
+                navTo('overview', 'overview');
+            } else if (match(this.shortcuts.goOrders)) {
+                navTo('dashboard', 'dashboard');
+            } else if (match(this.shortcuts.goSales)) {
+                navTo('sales', 'sales');
+            } else if (match(this.shortcuts.goInventory)) {
+                navTo('inventory', 'inventory');
             }
         };
 
@@ -669,11 +868,13 @@ export const settingsMethods = {
     },
 
     /**
-     * Rellena los inputs de la sección Accesibilidad con los valores actuales.
+     * Rellena todos los controles de la sección Accesibilidad con los valores actuales
+     * y registra los event listeners (una sola vez).
      */
     loadAccessibilityUI() {
         this.loadShortcuts();
 
+        // ── Render shortcut rows ──────────────────────────────────────────────
         const renderRow = (id, sc) => {
             const ctrlCb  = document.getElementById(`sc-${id}-ctrl`);
             const shiftCb = document.getElementById(`sc-${id}-shift`);
@@ -687,8 +888,183 @@ export const settingsMethods = {
             if (preview) preview.textContent = this.formatShortcut(sc);
         };
 
-        renderRow('new-order', this.shortcuts.newOrder);
-        renderRow('new-sale',  this.shortcuts.newSale);
+        renderRow('new-order',    this.shortcuts.newOrder);
+        renderRow('new-sale',     this.shortcuts.newSale);
+        renderRow('go-overview',  this.shortcuts.goOverview);
+        renderRow('go-orders',    this.shortcuts.goOrders);
+        renderRow('go-sales',     this.shortcuts.goSales);
+        renderRow('go-inventory', this.shortcuts.goInventory);
+
+        // Live preview for shortcut key inputs
+        const liveShortcutPreview = (id) => {
+            const ctrlCb  = document.getElementById(`sc-${id}-ctrl`);
+            const shiftCb = document.getElementById(`sc-${id}-shift`);
+            const altCb   = document.getElementById(`sc-${id}-alt`);
+            const keyIn   = document.getElementById(`sc-${id}-key`);
+            const preview = document.getElementById(`sc-${id}-preview`);
+            if (!preview || !keyIn) return;
+            const sc = {
+                ctrl:  ctrlCb  ? ctrlCb.checked  : false,
+                shift: shiftCb ? shiftCb.checked : false,
+                alt:   altCb   ? altCb.checked   : false,
+                key:   keyIn.value.trim().toUpperCase() || ''
+            };
+            preview.textContent = this.formatShortcut(sc);
+        };
+
+        const scIds = ['new-order', 'new-sale', 'go-overview', 'go-orders', 'go-sales', 'go-inventory'];
+        scIds.forEach(id => {
+            ['ctrl', 'shift', 'alt'].forEach(mod => {
+                document.getElementById(`sc-${id}-${mod}`)?.addEventListener('change', () => liveShortcutPreview(id));
+            });
+            document.getElementById(`sc-${id}-key`)?.addEventListener('input', (e) => {
+                e.target.value = e.target.value.slice(-1).toUpperCase();
+                liveShortcutPreview(id);
+            });
+        });
+
+        // ── Tipografía ────────────────────────────────────────────────────────
+        const textScale = this.loadTextScale();
+        document.querySelectorAll('#text-scale-group .a11y-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.scale === textScale);
+        });
+        document.querySelectorAll('#text-scale-group .a11y-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const scale = btn.dataset.scale;
+                this.setPreference('textScale', scale);
+                this.applyTextScale(scale);
+                document.querySelectorAll('#text-scale-group .a11y-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        const borderRadius = this.loadBorderRadius();
+        document.querySelectorAll('#border-radius-group .a11y-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.radius === borderRadius);
+        });
+        document.querySelectorAll('#border-radius-group .a11y-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const radius = btn.dataset.radius;
+                this.setPreference('borderRadius', radius);
+                this.applyBorderRadius(radius);
+                document.querySelectorAll('#border-radius-group .a11y-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        const clock24El = document.getElementById('pref-clock24h');
+        if (clock24El) {
+            clock24El.checked = this.loadClock24h();
+            clock24El.addEventListener('change', (e) => {
+                this.setPreference('clock24h', e.target.checked ? '1' : '0');
+                this.updateClock();
+            });
+        }
+
+        // ── Comportamiento visual ─────────────────────────────────────────────
+        const reducedMotionEl = document.getElementById('pref-reduced-motion');
+        if (reducedMotionEl) {
+            reducedMotionEl.checked = this.loadReducedMotion();
+            reducedMotionEl.addEventListener('change', (e) => {
+                this.setPreference('reducedMotion', e.target.checked ? '1' : '0');
+                this.applyReducedMotion(e.target.checked);
+            });
+        }
+
+        const density = this.loadDensity();
+        document.querySelectorAll('#density-group .a11y-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.density === density);
+        });
+        document.querySelectorAll('#density-group .a11y-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const d = btn.dataset.density;
+                this.setPreference('density', d);
+                this.applyDensity(d);
+                document.querySelectorAll('#density-group .a11y-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // ── Ventana ───────────────────────────────────────────────────────────
+        const zoomFactor = parseFloat(this.getPreference('zoomFactor', '1.0')) || 1.0;
+        const zoomDisplay = document.getElementById('zoom-value-display');
+        if (zoomDisplay) zoomDisplay.textContent = Math.round(zoomFactor * 100) + '%';
+
+        document.getElementById('btn-zoom-out')?.addEventListener('click', () => this.adjustZoom(-0.1));
+        document.getElementById('btn-zoom-in')?.addEventListener('click', () => this.adjustZoom(0.1));
+        document.getElementById('btn-zoom-reset')?.addEventListener('click', () => this.adjustZoom(0, true));
+
+        const fullscreenEl = document.getElementById('pref-start-fullscreen');
+        if (fullscreenEl) {
+            fullscreenEl.checked = this.getPreference('startFullscreen', '0') === '1';
+            fullscreenEl.addEventListener('change', (e) => {
+                this.setPreference('startFullscreen', e.target.checked ? '1' : '0');
+            });
+        }
+
+        // ── Sesión ────────────────────────────────────────────────────────────
+        const startViewEl = document.getElementById('pref-start-view');
+        if (startViewEl) {
+            startViewEl.value = this.getStartView();
+            startViewEl.addEventListener('change', (e) => {
+                this.setPreference('startView', e.target.value);
+            });
+        }
+
+        const autoLockEl = document.getElementById('pref-auto-lock');
+        if (autoLockEl) {
+            autoLockEl.value = this.getPreference('autoLockMinutes', '0');
+            autoLockEl.addEventListener('change', (e) => {
+                this.setPreference('autoLockMinutes', e.target.value);
+                this.setupAutoLock();
+            });
+        }
+
+        // ── Extras ────────────────────────────────────────────────────────────
+        const soundEl = document.getElementById('pref-notification-sound');
+        const soundVolumeGroup = document.getElementById('pref-sound-volume-group');
+        const soundEnabled = this.getPreference('notificationSound', '0') === '1';
+        if (soundEl) {
+            soundEl.checked = soundEnabled;
+            if (soundVolumeGroup) soundVolumeGroup.style.display = soundEnabled ? '' : 'none';
+            soundEl.addEventListener('change', (e) => {
+                this.setPreference('notificationSound', e.target.checked ? '1' : '0');
+                if (soundVolumeGroup) soundVolumeGroup.style.display = e.target.checked ? '' : 'none';
+                if (e.target.checked) this.playNotificationSound();
+            });
+        }
+
+        const soundVolEl = document.getElementById('pref-sound-volume');
+        if (soundVolEl) {
+            const storedVol = parseFloat(this.getPreference('soundVolume', '0.4')) || 0.4;
+            soundVolEl.value = Math.round(storedVol * 10);
+            soundVolEl.addEventListener('input', (e) => {
+                const vol = parseInt(e.target.value, 10) / 10;
+                this.setPreference('soundVolume', vol.toString());
+            });
+            soundVolEl.addEventListener('change', () => this.playNotificationSound());
+        }
+
+        const compactCurrencyEl = document.getElementById('pref-compact-currency');
+        if (compactCurrencyEl) {
+            compactCurrencyEl.checked = this.getPreference('compactCurrency', '0') === '1';
+            compactCurrencyEl.addEventListener('change', (e) => {
+                this.setPreference('compactCurrency', e.target.checked ? '1' : '0');
+                // Recargar dashboard si está activo
+                if (document.getElementById('view-overview')?.classList.contains('active')) {
+                    this.loadDashboardStats().catch(() => {});
+                }
+            });
+        }
+
+        const sidebarLockedEl = document.getElementById('pref-sidebar-locked');
+        if (sidebarLockedEl) {
+            sidebarLockedEl.checked = this.getPreference('sidebarLocked', '0') === '1';
+            sidebarLockedEl.addEventListener('change', (e) => {
+                this.setPreference('sidebarLocked', e.target.checked ? '1' : '0');
+                this.applySidebarLocked(e.target.checked);
+            });
+        }
     },
 
     /**
@@ -708,27 +1084,29 @@ export const settingsMethods = {
             };
         };
 
-        const newOrder = readRow('new-order');
-        const newSale  = readRow('new-sale');
+        const newOrder    = readRow('new-order');
+        const newSale     = readRow('new-sale');
+        const goOverview  = readRow('go-overview');
+        const goOrders    = readRow('go-orders');
+        const goSales     = readRow('go-sales');
+        const goInventory = readRow('go-inventory');
 
         const statusEl = document.getElementById('accessibility-status');
         const show = (msg, ok) => {
             if (!statusEl) return;
             statusEl.innerHTML = `<span class="${ok ? 'status-success' : 'status-error'}"><i class="fa-solid fa-${ok ? 'check' : 'triangle-exclamation'}"></i> ${msg}</span>`;
+            setTimeout(() => { if (statusEl) statusEl.innerHTML = ''; }, 4000);
         };
 
-        if (!newOrder.key || !newSale.key) {
+        const allRows = [newOrder, newSale, goOverview, goOrders, goSales, goInventory];
+        if (allRows.some(r => !r.key)) {
             show('Cada atajo debe tener al menos una tecla asignada.', false);
             return;
         }
 
-        this.shortcuts = { newOrder, newSale };
+        this.shortcuts = { newOrder, newSale, goOverview, goOrders, goSales, goInventory };
         this.saveShortcuts();
         this.setupGlobalShortcuts();
-
-        // Actualizar previews
-        document.getElementById('sc-new-order-preview').textContent = this.formatShortcut(newOrder);
-        document.getElementById('sc-new-sale-preview').textContent  = this.formatShortcut(newSale);
 
         show('Atajos actualizados correctamente.', true);
     },
@@ -738,8 +1116,12 @@ export const settingsMethods = {
      */
     resetAccessibilitySettings() {
         this.shortcuts = {
-            newOrder: { ctrl: true, shift: true, alt: false, key: 'O' },
-            newSale:  { ctrl: true, shift: true, alt: false, key: 'V' }
+            newOrder:    { ctrl: true, shift: true, alt: false, key: 'O' },
+            newSale:     { ctrl: true, shift: true, alt: false, key: 'V' },
+            goOverview:  { ctrl: true, shift: true, alt: false, key: 'H' },
+            goOrders:    { ctrl: true, shift: true, alt: false, key: 'D' },
+            goSales:     { ctrl: true, shift: true, alt: false, key: 'W' },
+            goInventory: { ctrl: true, shift: true, alt: false, key: 'I' }
         };
         this.saveShortcuts();
         this.setupGlobalShortcuts();
@@ -748,6 +1130,7 @@ export const settingsMethods = {
         const statusEl = document.getElementById('accessibility-status');
         if (statusEl) {
             statusEl.innerHTML = `<span class="status-success"><i class="fa-solid fa-check"></i> Atajos restablecidos a los valores predeterminados.</span>`;
+            setTimeout(() => { statusEl.innerHTML = ''; }, 4000);
         }
     }
 };
