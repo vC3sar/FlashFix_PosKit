@@ -108,12 +108,12 @@ function getSaleById(id) {
 
 function listSales(filters = {}) {
     const db = getDb();
-    let query = 'SELECT * FROM sales WHERE 1=1';
+    let baseQuery = ' FROM sales WHERE 1=1';
     const params = {};
 
     if (filters.search) {
         const search = String(filters.search).trim();
-        query += ` AND (
+        baseQuery += ` AND (
             folio LIKE @search OR
             customer_name LIKE @search OR
             customer_phone LIKE @search OR
@@ -126,12 +126,16 @@ function listSales(filters = {}) {
     if (filters.status) {
         const status = String(filters.status).trim();
         if (SALE_STATUSES.includes(status)) {
-            query += ' AND status = @status';
+            baseQuery += ' AND status = @status';
             params.status = status;
         }
     }
 
-    query += ' ORDER BY datetime(created_at) DESC, id DESC LIMIT @limit OFFSET @offset';
+    // Count total matches
+    const totalResult = db.prepare('SELECT COUNT(*) as count' + baseQuery).get(params);
+    const total = totalResult ? totalResult.count : 0;
+
+    let query = 'SELECT *' + baseQuery + ' ORDER BY datetime(created_at) DESC, id DESC LIMIT @limit OFFSET @offset';
     
     let limit = parseInt(filters.limit, 10);
     if (isNaN(limit) || limit <= 0) {
@@ -145,7 +149,8 @@ function listSales(filters = {}) {
     params.limit = limit;
     params.offset = offset;
 
-    return db.prepare(query).all(params);
+    const data = db.prepare(query).all(params);
+    return { data, total };
 }
 
 function createSale(saleData = {}) {

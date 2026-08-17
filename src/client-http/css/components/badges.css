@@ -1,0 +1,38 @@
+/* Badges */
+.badge {
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    display: inline-block;
+    line-height: 1;
+    white-space: nowrap;
+}
+.badge.status-recibido { background: #eaf2ff; color: #175cd3; }
+.badge.status-en-revisión { background: #fff1c7; color: #8a5a00; }
+.badge.status-en-reparación { background: #d8ecff; color: #164f79; }
+.badge.status-listo-para-entregar { background: #daf8e8; color: #077249; }
+.badge.status-entregado { background: #c9f4da; color: #087443; }
+.badge.status-en-garantía { background: #d1fae5; color: #065f46; }
+.badge.status-cancelado { background: #fee2e2; color: #991b1b; }
+
+.badge.status-inventory-ok { background: #daf8e8; color: #077249; }
+.badge.status-inventory-low { background: #fee2e2; color: #991b1b; }
+.badge.status-inventory-out { background: #fee2e2; color: #991b1b; }
+
+.badge.warranty-vigente { background: #d1fae5; color: #065f46; }
+.badge.warranty-vencida { background: #fee2e2; color: #991b1b; }
+.badge.warranty-sin { background: #f1f5f9; color: #475569; }
+.badge.warranty-pendiente { background: #fef3c7; color: #92400e; }
+.badge.warranty-archivada { background: #e2e8f0; color: #334155; }
+.badge.warranty-papelera { background: #fee2e2; color: #991b1b; }
+.badge.evidence-status--activa { background: #d1fae5; color: #065f46; }
+.badge.evidence-status--vencida { background: #fef3c7; color: #92400e; }
+.badge.evidence-status--cerrada { background: #e2e8f0; color: #334155; }
+
+/* Badge semánticos generales */
+.badge.badge-info    { background: #dbeafe; color: #1e40af; }
+.badge.badge-warning { background: #fef3c7; color: #92400e; }
+.badge.badge-error   { background: #fee2e2; color: #991b1b; }
+.badge.badge-success { background: #d1fae5; color: #065f46; }

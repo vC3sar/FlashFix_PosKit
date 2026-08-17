@@ -1,0 +1,130 @@
+/* ==================== WEB CLIENT ADDITIONS ==================== */
+
+/* WebSocket Status Bar */
+.ws-status-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 9999;
+    padding: 8px 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.4s ease;
+    transform: translateY(-100%);
+    pointer-events: none;
+}
+
+.ws-status-bar.ws-disconnected {
+    background: var(--danger);
+    color: #fff;
+    transform: translateY(0);
+}
+
+.ws-status-bar.ws-reconnecting {
+    background: var(--warning);
+    color: #fff;
+    transform: translateY(0);
+}
+
+.ws-status-bar.ws-connected {
+    background: var(--success);
+    color: #fff;
+    transform: translateY(0);
+    animation: ws-connected-flash 1.5s ease forwards;
+}
+
+@keyframes ws-connected-flash {
+    0%   { transform: translateY(0); opacity: 1; }
+    70%  { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-100%); opacity: 0; }
+}
+
+/* Sidebar web client badge */
+.sidebar-web-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    margin: 8px 12px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(15, 91, 220, 0.1), rgba(0, 210, 255, 0.07));
+    border: 1px solid rgba(15, 91, 220, 0.2);
+    color: var(--primary-color);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.sidebar-web-badge i {
+    font-size: 0.85rem;
+}
+
+/* Web-specific layouts: keep them fixed to viewport height like Electron */
+body {
+    overflow: hidden !important;
+    height: 100vh !important;
+}
+
+html {
+    height: 100vh !important;
+    overflow: hidden !important;
+}
+
+.app-container {
+    height: 100vh !important;
+}
+
+.main-content {
+    height: 100vh !important;
+}
+
+.view-container {
+    height: calc(100vh - 64px) !important;
+    overflow-y: auto !important;
+}
+
+/* Toast notification */
+.toast-notification {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 14px 18px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    z-index: 9990;
+    max-width: 380px;
+    animation: toast-in 0.3s ease;
+}
+
+.toast-notification.toast-success { border-left: 4px solid var(--success); }
+.toast-notification.toast-error   { border-left: 4px solid var(--danger); }
+.toast-notification.toast-warning { border-left: 4px solid var(--warning); }
+.toast-notification.toast-info    { border-left: 4px solid var(--info); }
+
+@keyframes toast-in {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+}
+
+/* File upload button for evidence (web) */
+.evidence-upload-input {
+    display: none;
+}
+
+/* Disable PDF/WhatsApp native actions that are Electron-only */
+.electron-only {
+    display: none !important;
+}

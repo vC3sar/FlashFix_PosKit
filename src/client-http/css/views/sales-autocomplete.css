@@ -1,0 +1,101 @@
+/* Autocomplete suggestions in sales screen */
+.autocomplete-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: var(--shadow-md);
+}
+
+.autocomplete-suggestion-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+    font-size: 0.88rem;
+    transition: background 0.15s ease;
+}
+
+.autocomplete-suggestion-item:hover {
+    background: var(--bg-color);
+}
+
+.autocomplete-suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.suggestion-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+}
+
+.suggestion-code {
+    font-weight: bold;
+    font-size: 0.78rem;
+    color: var(--primary-color);
+}
+
+.suggestion-name {
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+.suggestion-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+
+.suggestion-stock {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.suggestion-stock.stock-ok {
+    color: var(--success);
+}
+
+.suggestion-stock.stock-low {
+    color: var(--warning);
+}
+
+.suggestion-stock.stock-out {
+    color: var(--danger);
+}
+
+.suggestion-price {
+    font-weight: bold;
+    color: var(--text-main);
+}
+
+.btn-link-code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--primary-color);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    outline: none;
+    text-align: left;
+    transition: color 0.15s ease;
+}
+
+.btn-link-code:hover {
+    color: var(--primary-hover);
+}

@@ -1,4 +1,7 @@
 export const saleMethods = {
+    currentSalesPage: 1,
+    salesPerPage: 50,
+
     getSaleSubtotal() {
         return this.saleCart.reduce((sum, item) => sum + item.line_total, 0);
     },
@@ -120,14 +123,17 @@ export const saleMethods = {
         const search = searchInput?.value || '';
         const status = statusFilter?.value || '';
 
-        const sales = await window.api.sales.list({ search, status });
-        console.log("List of sales loaded:", sales);
+        const limit = this.salesPerPage || 50;
+        const offset = ((this.currentSalesPage || 1) - 1) * limit;
+
+        const result = await window.api.sales.list({ search, status, limit, offset });
+        console.log("List of sales loaded:", result);
         const tbody = document.getElementById('sales-tbody');
         if (!tbody) return;
 
         tbody.innerHTML = '';
 
-        sales.forEach(sale => {
+        (result.data || []).forEach(sale => {
             const tr = document.createElement('tr');
             const statusClass = sale.status === 'Cancelada' ? 'badge-danger' : 'badge-success';
             tr.innerHTML = `
@@ -144,6 +150,51 @@ export const saleMethods = {
             tr.querySelector('button').addEventListener('click', () => this.loadSaleDetail(sale.id));
             tbody.appendChild(tr);
         });
+
+        this.renderSalePagination(result.total || 0);
+    },
+
+    renderSalePagination(total) {
+        const container = document.getElementById('sales-pagination');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const limit = this.salesPerPage || 50;
+        const totalPages = Math.ceil(total / limit) || 1;
+        const currentPage = this.currentSalesPage || 1;
+
+        if (total === 0) {
+            container.innerHTML = '<span class="text-muted" style="margin: 0 10px;">No hay registros</span>';
+            return;
+        }
+
+        const btnPrev = document.createElement('button');
+        btnPrev.className = 'btn btn-sm btn-secondary';
+        btnPrev.innerHTML = '<i class="fa-solid fa-chevron-left"></i> Anterior';
+        btnPrev.disabled = currentPage <= 1;
+        btnPrev.onclick = () => {
+            this.currentSalesPage--;
+            this.loadSales();
+        };
+
+        const spanInfo = document.createElement('span');
+        spanInfo.className = 'pagination-info';
+        spanInfo.style.margin = '0 15px';
+        spanInfo.style.fontWeight = '500';
+        spanInfo.textContent = `Página ${currentPage} de ${totalPages} (${total} en total)`;
+
+        const btnNext = document.createElement('button');
+        btnNext.className = 'btn btn-sm btn-secondary';
+        btnNext.innerHTML = 'Siguiente <i class="fa-solid fa-chevron-right"></i>';
+        btnNext.disabled = currentPage >= totalPages;
+        btnNext.onclick = () => {
+            this.currentSalesPage++;
+            this.loadSales();
+        };
+
+        container.appendChild(btnPrev);
+        container.appendChild(spanInfo);
+        container.appendChild(btnNext);
     },
 
     async completeSale() {
@@ -322,6 +373,7 @@ export const saleMethods = {
     },
 
     scheduleSalesSearch(delay = 250) {
+        this.currentSalesPage = 1;
         clearTimeout(this.salesSearchTimer);
         this.salesSearchTimer = setTimeout(() => {
             this.loadSales().catch(() => {});

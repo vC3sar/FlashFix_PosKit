@@ -1,0 +1,38 @@
+/* Buttons */
+.btn {
+    min-height: 46px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+}
+
+.btn-primary { background-color: var(--primary-color); color: white; }
+.btn-primary:hover { background-color: var(--primary-hover); box-shadow: 0 10px 18px rgba(15, 91, 220, 0.18); }
+
+.btn-secondary { background-color: #edf3f8; color: var(--text-main); border: 1px solid #d7e1eb; }
+.btn-secondary:hover { background-color: var(--secondary-hover); }
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.btn-success { background-color: var(--success); color: white; }
+.btn-wa { background-color: var(--wa-color); color: white; }
+.btn-pdf { background-color: var(--danger); color: white; }
+.btn-danger { background-color: var(--danger); color: white; }
+.btn-warning { background-color: var(--warning); color: #111827; }
+
+.btn-icon { padding: 8px; border-radius: 50%; width: 36px; height: 36px; justify-content: center;}
+
+.btn-block { width: 100%; justify-content: center; }
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; }

@@ -27,11 +27,12 @@ const { app } = require('electron');
 function initIpcHandlers(getMainWindow, mode = 'full') {
     // Orders
     ipcMain.handle('orders:list', (event, filters) => {
-        const orders = ordersService.listOrders(filters);
-        return orders.map(o => ({
+        const result = ordersService.listOrders(filters);
+        result.data = result.data.map(o => ({
             ...o,
             warranty_status: ordersService.calculateWarrantyStatus(o)
         }));
+        return result;
     });
 
     ipcMain.handle('orders:get', (event, id) => {

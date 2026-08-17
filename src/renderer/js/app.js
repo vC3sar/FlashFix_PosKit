@@ -110,16 +110,12 @@ const App = {
         // Auth: mostrar login si no hay sesión activa
         await this.showLoginOverlay();
 
-        // Al iniciar, mostramos la vista configurada como inicio si ya está autenticado
+        // Al iniciar, mostrar la vista configurada como inicio
         try {
-            if (sessionStorage.getItem('flashfix.authenticated') === '1') {
-                const startView = this.getStartView();
-                this.showView(startView);
-                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-                document.querySelector(`.nav-item[data-view="${startView}"]`)?.classList.add('active');
-            } else {
-                this.showView('overview');
-            }
+            const startView = this.getStartView();
+            this.showView(startView);
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.querySelector(`.nav-item[data-view="${startView}"]`)?.classList.add('active');
         } catch (_) {
             this.showView('overview');
         }

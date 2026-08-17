@@ -215,11 +215,12 @@ async function startAppServer(options = {}) {
 
     // ─── API: Orders ──────────────────────────────────────────────────────────
     appInstance.get('/api/orders', wrap(req => {
-        const orders = ordersService.listOrders(req.query);
-        return orders.map(o => ({
+        const result = ordersService.listOrders(req.query);
+        result.data = result.data.map(o => ({
             ...o,
             warranty_status: ordersService.calculateWarrantyStatus(o)
         }));
+        return result;
     }));
 
     appInstance.get('/api/orders/:id/pdf', async (req, res) => {

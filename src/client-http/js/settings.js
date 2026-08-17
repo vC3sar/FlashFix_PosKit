@@ -290,6 +290,9 @@ export const settingsMethods = {
             this.renderBackupStatus('No se pudo cargar la configuraciÃ³n de respaldos: ' + e.message, 'error');
         }
 
+        // Cargar UI de Accesibilidad y preferencias visuales
+        this.loadAccessibilityUI();
+
         // Cargar configuraciÃ³n de modo (Solo en Electron)
         await this.loadAppModeSettings().catch(() => {});
     },
@@ -628,7 +631,13 @@ export const settingsMethods = {
     },
 
     applyBorderRadius(style) {
-        document.documentElement.dataset.borderRadius = style || 'normal';
+        const valid = ['sharp', 'normal', 'rounded'];
+        const s = valid.includes(style) ? style : 'normal';
+        if (s === 'normal') {
+            delete document.documentElement.dataset.borderRadius;
+        } else {
+            document.documentElement.dataset.borderRadius = s;
+        }
     },
 
     // ─── Reloj 24h ────────────────────────────────────────────────────────────
@@ -728,7 +737,7 @@ export const settingsMethods = {
         this._autoLockTimer = setInterval(() => {
             if (Date.now() - lastActivity >= ms) {
                 try { sessionStorage.removeItem('flashfix.authenticated'); } catch (_) {}
-                window.location.reload();
+                this.showLoginOverlay();
             }
         }, 15000);
     },
@@ -887,6 +896,14 @@ export const settingsMethods = {
      */
     loadAccessibilityUI() {
         this.loadShortcuts();
+
+        // Prevenir duplicación de listeners al abrir Ajustes varias veces
+        if (this._a11yUiBound) {
+            // Solo actualizar estados visuales, no re-añadir listeners
+            this._a11yRefreshUI();
+            return;
+        }
+        this._a11yUiBound = true;
 
         // ── Render shortcut rows ──────────────────────────────────────────────
         const renderRow = (id, sc) => {
@@ -1079,6 +1096,72 @@ export const settingsMethods = {
                 this.applySidebarLocked(e.target.checked);
             });
         }
+
+        // Método para re-sincronizar UI sin re-añadir listeners
+        this._a11yRefreshUI = () => {
+            this.loadShortcuts();
+            const renderRow = (id, sc) => {
+                const ctrlCb  = document.getElementById(`sc-${id}-ctrl`);
+                const shiftCb = document.getElementById(`sc-${id}-shift`);
+                const altCb   = document.getElementById(`sc-${id}-alt`);
+                const keyIn   = document.getElementById(`sc-${id}-key`);
+                const preview = document.getElementById(`sc-${id}-preview`);
+                if (ctrlCb)  ctrlCb.checked  = !!sc.ctrl;
+                if (shiftCb) shiftCb.checked = !!sc.shift;
+                if (altCb)   altCb.checked   = !!sc.alt;
+                if (keyIn)   keyIn.value     = sc.key || '';
+                if (preview) preview.textContent = this.formatShortcut(sc);
+            };
+            renderRow('new-order',    this.shortcuts.newOrder);
+            renderRow('new-sale',     this.shortcuts.newSale);
+            renderRow('go-overview',  this.shortcuts.goOverview);
+            renderRow('go-orders',    this.shortcuts.goOrders);
+            renderRow('go-sales',     this.shortcuts.goSales);
+            renderRow('go-inventory', this.shortcuts.goInventory);
+
+            const textScale = this.loadTextScale();
+            document.querySelectorAll('#text-scale-group .a11y-pill').forEach(b => {
+                b.classList.toggle('active', b.dataset.scale === textScale);
+            });
+            const borderRadius = this.loadBorderRadius();
+            document.querySelectorAll('#border-radius-group .a11y-pill').forEach(b => {
+                b.classList.toggle('active', b.dataset.radius === borderRadius);
+            });
+            const density = this.loadDensity();
+            document.querySelectorAll('#density-group .a11y-pill').forEach(b => {
+                b.classList.toggle('active', b.dataset.density === density);
+            });
+
+            const clock24El = document.getElementById('pref-clock24h');
+            if (clock24El) clock24El.checked = this.loadClock24h();
+            const reducedMotionEl = document.getElementById('pref-reduced-motion');
+            if (reducedMotionEl) reducedMotionEl.checked = this.loadReducedMotion();
+            const zoomFactor = parseFloat(this.getPreference('zoomFactor', '1.0')) || 1.0;
+            const zoomDisplay = document.getElementById('zoom-value-display');
+            if (zoomDisplay) zoomDisplay.textContent = Math.round(zoomFactor * 100) + '%';
+            const fullscreenEl = document.getElementById('pref-start-fullscreen');
+            if (fullscreenEl) fullscreenEl.checked = this.getPreference('startFullscreen', '0') === '1';
+            const startViewEl = document.getElementById('pref-start-view');
+            if (startViewEl) startViewEl.value = this.getStartView();
+            const autoLockEl = document.getElementById('pref-auto-lock');
+            if (autoLockEl) autoLockEl.value = this.getPreference('autoLockMinutes', '0');
+            const soundEl = document.getElementById('pref-notification-sound');
+            const soundVolumeGroup = document.getElementById('pref-sound-volume-group');
+            if (soundEl) {
+                const soundEnabled = this.getPreference('notificationSound', '0') === '1';
+                soundEl.checked = soundEnabled;
+                if (soundVolumeGroup) soundVolumeGroup.style.display = soundEnabled ? '' : 'none';
+            }
+            const soundVolEl = document.getElementById('pref-sound-volume');
+            if (soundVolEl) {
+                const storedVol = parseFloat(this.getPreference('soundVolume', '0.4')) || 0.4;
+                soundVolEl.value = Math.round(storedVol * 10);
+            }
+            const compactCurrencyEl = document.getElementById('pref-compact-currency');
+            if (compactCurrencyEl) compactCurrencyEl.checked = this.getPreference('compactCurrency', '0') === '1';
+            const sidebarLockedEl = document.getElementById('pref-sidebar-locked');
+            if (sidebarLockedEl) sidebarLockedEl.checked = this.getPreference('sidebarLocked', '0') === '1';
+        };
     },
 
     /**

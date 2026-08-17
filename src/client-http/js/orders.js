@@ -1,4 +1,7 @@
 export const orderMethods = {
+    currentOrdersPage: 1,
+    ordersPerPage: 50,
+
     renderOrderLifecycleActions(order) {
         const archiveButton = document.getElementById('btn-archive-order');
         const trashButton = document.getElementById('btn-trash-order');
@@ -15,6 +18,7 @@ export const orderMethods = {
     },
 
     scheduleOrderSearch(delay = 250) {
+        this.currentOrdersPage = 1;
         clearTimeout(this.orderSearchTimer);
         this.orderSearchTimer = setTimeout(() => {
             this.loadOrders().catch(() => {});
@@ -33,12 +37,14 @@ export const orderMethods = {
         if (status) filters.status = status;
         filters.sortBy = 'created_at';
         filters.sortOrder = sortOrder;
+        filters.limit = this.ordersPerPage || 50;
+        filters.offset = ((this.currentOrdersPage || 1) - 1) * filters.limit;
 
-        const orders = await window.api.orders.list(filters);
+        const result = await window.api.orders.list(filters);
         const tbody = document.getElementById('orders-tbody');
         tbody.innerHTML = '';
 
-        orders.forEach(order => {
+        (result.data || []).forEach(order => {
             const tr = document.createElement('tr');
             const dashboardDate = this.getDashboardDate(order);
             tr.innerHTML = `
@@ -54,6 +60,51 @@ export const orderMethods = {
             `;
             tbody.appendChild(tr);
         });
+
+        this.renderOrderPagination(result.total || 0);
+    },
+
+    renderOrderPagination(total) {
+        const container = document.getElementById('orders-pagination');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const limit = this.ordersPerPage || 50;
+        const totalPages = Math.ceil(total / limit) || 1;
+        const currentPage = this.currentOrdersPage || 1;
+
+        if (total === 0) {
+            container.innerHTML = '<span class="text-muted" style="margin: 0 10px;">No hay registros</span>';
+            return;
+        }
+
+        const btnPrev = document.createElement('button');
+        btnPrev.className = 'btn btn-sm btn-secondary';
+        btnPrev.innerHTML = '<i class="fa-solid fa-chevron-left"></i> Anterior';
+        btnPrev.disabled = currentPage <= 1;
+        btnPrev.onclick = () => {
+            this.currentOrdersPage--;
+            this.loadOrders();
+        };
+
+        const spanInfo = document.createElement('span');
+        spanInfo.className = 'pagination-info';
+        spanInfo.style.margin = '0 15px';
+        spanInfo.style.fontWeight = '500';
+        spanInfo.textContent = `Página ${currentPage} de ${totalPages} (${total} en total)`;
+
+        const btnNext = document.createElement('button');
+        btnNext.className = 'btn btn-sm btn-secondary';
+        btnNext.innerHTML = 'Siguiente <i class="fa-solid fa-chevron-right"></i>';
+        btnNext.disabled = currentPage >= totalPages;
+        btnNext.onclick = () => {
+            this.currentOrdersPage++;
+            this.loadOrders();
+        };
+
+        container.appendChild(btnPrev);
+        container.appendChild(spanInfo);
+        container.appendChild(btnNext);
     },
 
     async saveOrder() {

@@ -99,6 +99,10 @@ const App = {
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
 
+        // Atajos de teclado globales
+        this.loadShortcuts();
+        this.setupGlobalShortcuts();
+
         // Aplica preferencias visuales y de accesibilidad
         this.applyTextScale(this.loadTextScale());
         this.applyBorderRadius(this.loadBorderRadius());
@@ -109,16 +113,12 @@ const App = {
         this.applyStartFullscreen();
         this.setupAutoLock();
 
-        // Al iniciar, mostramos la vista configurada como inicio si ya está autenticado
+        // Al iniciar, mostrar la vista configurada como inicio
         try {
-            if (sessionStorage.getItem('flashfix.authenticated') === '1') {
-                const startView = this.getStartView();
-                this.showView(startView);
-                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-                document.querySelector(`.nav-item[data-view="${startView}"]`)?.classList.add('active');
-            } else {
-                this.showView('overview');
-            }
+            const startView = this.getStartView();
+            this.showView(startView);
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.querySelector(`.nav-item[data-view="${startView}"]`)?.classList.add('active');
         } catch (_) {
             this.showView('overview');
         }
@@ -727,6 +727,7 @@ const App = {
         const overlay = document.getElementById('login-overlay');
         if (!overlay) return;
         overlay.classList.add('is-hidden');
+        sessionStorage.setItem('flashfix.authenticated', '1');
         if (overlay._loginResolve) {
             overlay._loginResolve();
             delete overlay._loginResolve;
@@ -825,6 +826,8 @@ const App = {
 
                 if (tabId === 'security') {
                     this.loadSecurityCredentials().catch(() => {});
+                } else if (tabId === 'accessibility') {
+                    this.loadAccessibilityUI();
                 }
             });
         });

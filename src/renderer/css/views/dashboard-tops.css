@@ -1,0 +1,161 @@
+/* Top Brand/Model/Type Icons */
+.top-item-icon-wrapper {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: white;
+    margin-right: 10px;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.top-item-icon-wrapper i {
+    font-size: 0.85rem;
+}
+
+/* Specific Brands */
+.top-item-icon-wrapper.brand-apple {
+    background: linear-gradient(135deg, #555555, #111111);
+    font-size: 0.95rem;
+}
+.top-item-icon-wrapper.brand-samsung {
+    background: linear-gradient(135deg, #1f4297, #0a1c4b);
+}
+.top-item-icon-wrapper.brand-xiaomi {
+    background: linear-gradient(135deg, #ff6900, #d45500);
+}
+.top-item-icon-wrapper.brand-huawei {
+    background: linear-gradient(135deg, #e60012, #aa000d);
+}
+.top-item-icon-wrapper.brand-motorola {
+    background: linear-gradient(135deg, #00b4d8, #0077b6);
+}
+.top-item-icon-wrapper.brand-oppo {
+    background: linear-gradient(135deg, #008f53, #005a34);
+}
+.top-item-icon-wrapper.brand-lg {
+    background: linear-gradient(135deg, #a50034, #730024);
+}
+.top-item-icon-wrapper.brand-sony {
+    background: linear-gradient(135deg, #222222, #000000);
+}
+
+/* Category Icons */
+.top-item-icon-wrapper.type-icon {
+    background: var(--secondary-color);
+    color: var(--text-muted);
+    border: 1px solid var(--border-color);
+}
+
+.top-item-icon-wrapper svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Dashboard warranties table enhancements */
+.folio-badge {
+    font-family: Consolas, Monaco, "Lucida Console", Courier, monospace;
+    background-color: var(--secondary-color);
+    color: var(--text-main);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border: 1px solid var(--border-color);
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    display: inline-block;
+}
+
+.customer-cell-name {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.device-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.device-name {
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+.btn-table-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-table-action:hover {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 4px 10px rgba(15, 91, 220, 0.15);
+    transform: translateY(-1.5px);
+}
+
+/* Premium Topbar Clock Pill Badge */
+#clock {
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--secondary-color);
+    border: 1px solid var(--border-color);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-main);
+    gap: 10px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    white-space: nowrap;
+}
+
+#clock i {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.clock-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.clock-divider {
+    width: 1px;
+    height: 12px;
+    background-color: var(--border-color);
+    align-self: center;
+}
+
+.clock-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 560px) {
+    .search-bar-container {
+        grid-template-columns: 1fr !important;
+        gap: 6px;
+    }
+    #view-dashboard .search-bar-container #search-input,
+    #view-dashboard .search-bar-container #lifecycle-filter,
+    #view-dashboard .search-bar-container #status-filter,
+    #view-dashboard .search-bar-container #sort-order-filter,
+    #view-dashboard .search-bar-container #btn-search {
+        grid-column: 1 / -1 !important;
+    }
+}

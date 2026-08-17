@@ -343,14 +343,14 @@ function listOrders(filters = {}) {
     const db = getDb();
     purgeExpiredTrash();
 
-    let query = 'SELECT * FROM orders WHERE 1=1';
+    let baseQuery = ' FROM orders WHERE 1=1';
     const params = {};
 
     if (filters.search) {
         const search = String(filters.search).trim();
         const searchDigits = normalizePhone(search);
 
-        query += ` AND (
+        baseQuery += ` AND (
             folio LIKE @search OR 
             customer_phone LIKE @search OR 
             imei_serial LIKE @search OR 
@@ -358,27 +358,31 @@ function listOrders(filters = {}) {
             device_model LIKE @search`;
 
         if (searchDigits) {
-            query += ` OR replace(replace(replace(replace(replace(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), '+', '') LIKE @searchDigits`;
+            baseQuery += ` OR replace(replace(replace(replace(replace(customer_phone, ' ', ''), '-', ''), '(', ''), ')', ''), '+', '') LIKE @searchDigits`;
             params.searchDigits = '%' + searchDigits + '%';
         }
 
-        query += `)`;
+        baseQuery += `)`;
         params.search = '%' + search + '%';
     }
 
     if (filters.status) {
-        query += ' AND status = @status';
+        baseQuery += ' AND status = @status';
         params.status = filters.status;
     }
 
     const lifecycle = String(filters.lifecycle || 'active').toLowerCase();
     if (lifecycle === 'active') {
-        query += ' AND archived_at IS NULL AND trashed_at IS NULL';
+        baseQuery += ' AND archived_at IS NULL AND trashed_at IS NULL';
     } else if (lifecycle === 'archived') {
-        query += ' AND archived_at IS NOT NULL AND trashed_at IS NULL';
+        baseQuery += ' AND archived_at IS NOT NULL AND trashed_at IS NULL';
     } else if (lifecycle === 'trash') {
-        query += ' AND trashed_at IS NOT NULL';
+        baseQuery += ' AND trashed_at IS NOT NULL';
     }
+
+    // Count total matches
+    const totalResult = db.prepare('SELECT COUNT(*) as count' + baseQuery).get(params);
+    const total = totalResult ? totalResult.count : 0;
 
     let sortColumn = 'datetime(created_at)';
     if (filters.sortBy === 'updated_at') {
@@ -392,7 +396,7 @@ function listOrders(filters = {}) {
         orderDirection = 'ASC';
     }
 
-    query += ` ORDER BY ${sortColumn} ${orderDirection}, datetime(created_at) DESC LIMIT @limit OFFSET @offset`;
+    let query = 'SELECT *' + baseQuery + ` ORDER BY ${sortColumn} ${orderDirection}, datetime(created_at) DESC LIMIT @limit OFFSET @offset`;
     
     let limit = parseInt(filters.limit, 10);
     if (isNaN(limit) || limit <= 0) {
@@ -406,7 +410,9 @@ function listOrders(filters = {}) {
     params.limit = limit;
     params.offset = offset;
 
-    return db.prepare(query).all(params);
+    const data = db.prepare(query).all(params);
+    
+    return { data, total };
 }
 
 // Helper para calcular estado de garantía dinámicamente

@@ -1,0 +1,14 @@
+/* Paginación */
+.pagination-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 15px;
+    padding: 10px 0;
+    gap: 10px;
+}
+
+.pagination-info {
+    font-size: 0.95rem;
+    color: var(--text-color);
+}
