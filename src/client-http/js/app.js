@@ -8,6 +8,7 @@ import { dashboardMethods } from './dashboard.js';
 import { settingsMethods } from './settings.js';
 import { reportsMethods } from './reports.js';
 import { inventoryMethods } from './inventory.js';
+import { patternCaptureMethods } from './patternCapture.js';
 
 const App = {
     currentOrder: null,
@@ -51,6 +52,7 @@ const App = {
     ...settingsMethods,
     ...reportsMethods,
     ...inventoryMethods,
+    ...patternCaptureMethods,
 
     async init() {
         this.isDev = !!window.api.runtime?.isDev;
@@ -96,6 +98,7 @@ const App = {
         this.initReports();
         this.setupSalesAutocomplete();
         this.initInventory();
+        this.setupPatternCapture();
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
 
@@ -187,6 +190,9 @@ const App = {
         });
 
         document.getElementById('btn-search').addEventListener('click', () => this.loadOrders());
+        document.getElementById('btn-new-order-dashboard')?.addEventListener('click', () => {
+            this.showView('order-form');
+        });
         document.getElementById('search-input').addEventListener('input', () => this.scheduleOrderSearch());
         document.getElementById('search-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') this.loadOrders();
@@ -208,6 +214,16 @@ const App = {
         const btnSaveBusiness = document.getElementById('btn-save-business-name');
         if (btnSaveBusiness) {
             btnSaveBusiness.addEventListener('click', () => this.saveBusinessName());
+        }
+
+        const btnSaveContactInfo = document.getElementById('btn-save-contact-info');
+        if (btnSaveContactInfo) {
+            btnSaveContactInfo.addEventListener('click', () => this.saveContactInfo());
+        }
+
+        const btnSavePdfTexts = document.getElementById('btn-save-pdf-texts');
+        if (btnSavePdfTexts) {
+            btnSavePdfTexts.addEventListener('click', () => this.savePdfTexts());
         }
 
         const btnSaveTheme = document.getElementById('btn-save-theme-mode');
@@ -949,6 +965,10 @@ const App = {
     showView(viewId) {
         if (viewId !== 'order-detail') {
             this.clearEvidencePolling();
+        }
+        
+        if (viewId !== 'order-form' && typeof this.cancelPatternCapture === 'function') {
+            this.cancelPatternCapture();
         }
 
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));

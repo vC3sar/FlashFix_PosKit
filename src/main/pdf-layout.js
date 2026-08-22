@@ -47,7 +47,7 @@ function drawHeader(doc, { businessName, businessLogo, title, subtitle, badge })
     const width = getContentWidth(doc);
     const x = left;
     const y = top;
-    const height = 92;
+    const height = 104;
     let textOffsetX = 32;
 
     doc.save();
@@ -78,10 +78,9 @@ function drawHeader(doc, { businessName, businessLogo, title, subtitle, badge })
             ellipsis: true
         });
 
-    doc.fillColor(PDF_THEME.muted).font('Helvetica').fontSize(9.5)
+    doc.fillColor(PDF_THEME.muted).font('Helvetica').fontSize(9)
         .text(safeText(subtitle, ''), x + textOffsetX, y + 64, {
-            width: width - textOffsetX - 158,
-            ellipsis: true
+            width: width - textOffsetX - 158
         });
 
     if (badge) {

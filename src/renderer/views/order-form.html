@@ -44,6 +44,20 @@
                         <input type="text" id="f-imei_serial">
                     </div>
                 </div>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label>Contraseña / PIN</label>
+                        <input type="text" id="f-device_password" placeholder="Ej. 1234 o Contraseña">
+                    </div>
+                    <div class="form-group half">
+                        <label>Patrón de Desbloqueo</label>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <button type="button" class="btn btn-secondary" id="btn-capture-pattern" style="flex: 1;"><i class="fa-solid fa-qrcode"></i> Capturar Patrón</button>
+                            <input type="hidden" id="f-unlock_pattern">
+                            <canvas id="mini-pattern-canvas" width="40" height="40" style="background: var(--surface-hover); border-radius: 4px; display: none; cursor: pointer;" title="Clic para limpiar"></canvas>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Sección: Diagnóstico -->
@@ -93,4 +107,17 @@
                 Orden</button>
         </div>
     </form>
+</div>
+
+<!-- Modal QR de Patrón -->
+<div id="pattern-qr-modal" style="display: none; align-items: center; justify-content: center; z-index: 1000; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px);">
+    <div style="background: var(--surface); padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-width: 350px; text-align: center;">
+        <h3>Escanea para Dibujar</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Usa tu celular para dibujar el patrón de desbloqueo.</p>
+        <img id="pattern-qr-image" src="" alt="QR Patrón" style="width: 250px; height: 250px; border-radius: 8px; margin-bottom: 20px;">
+        <p style="font-size: 0.85rem; color: var(--text-muted);"><i class="fa-solid fa-circle-notch fa-spin"></i> Esperando conexión...</p>
+        <div class="form-actions" style="justify-content: center; margin-top: 15px;">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('pattern-qr-modal').style.display='none'">Cancelar</button>
+        </div>
+    </div>
 </div>

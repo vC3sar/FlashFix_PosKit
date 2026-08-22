@@ -57,15 +57,24 @@ function buildBaseUrl(port) {
     return `http://${getLocalIPv4()}:${port}`;
 }
 
-// Broadcast a message to all connected WebSocket clients
+// Broadcast a message to all connected WebSocket clients and Electron windows
 function broadcast(event, data) {
-    if (!wss) return;
-    const msg = JSON.stringify({ event, data });
-    wss.clients.forEach(client => {
-        if (client.readyState === 1 /* OPEN */) {
-            try { client.send(msg); } catch (_) {}
-        }
-    });
+    if (wss) {
+        const msg = JSON.stringify({ event, data });
+        wss.clients.forEach(client => {
+            if (client.readyState === 1 /* OPEN */) {
+                try { client.send(msg); } catch (_) {}
+            }
+        });
+    }
+    try {
+        const { BrowserWindow } = require('electron');
+        BrowserWindow.getAllWindows().forEach(win => {
+            if (!win.isDestroyed()) win.webContents.send(event, data);
+        });
+    } catch (e) {
+        // Ignorar si electron no está disponible
+    }
 }
 
 function wrap(fn) {
@@ -124,6 +133,8 @@ async function startAppServer(options = {}) {
         if (req.path === '/api/auth/login') return next();
         if (req.path === '/api/auth/check-session') return next();
         if (req.path === '/api/settings/public') return next();
+        if (req.path.match(/^\/api\/orders\/[^\/]+\/pattern$/)) return next();
+        if (req.path.match(/^\/api\/pattern\/session\//)) return next();
 
         const authHeader = req.headers['authorization'] || '';
         let token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
@@ -253,6 +264,42 @@ async function startAppServer(options = {}) {
         broadcast('orders:updated', order);
         return order;
     }));
+
+    appInstance.post('/api/orders/:folio/pattern', wrap(req => {
+        const folio = req.params.folio;
+        const { unlock_pattern } = req.body;
+
+        // Si la orden ya existe, persistir el patrón
+        const order = ordersService.getOrderByFolio(folio);
+        if (order) {
+            ordersService.updateOrder(order.id, { unlock_pattern });
+        }
+        broadcast('orders:pattern_captured', { folio, unlock_pattern });
+        return { success: true };
+    }));
+
+    // ─── Captura de Patrón por Sesión (sin login) ─────────────────────────────
+    // Ruta nueva: el QR apunta a /patron/session/:sessionId
+    // así cada formulario tiene su sesión única e independiente
+    appInstance.get('/patron/session/:sessionId', (req, res) => {
+        const sessionId = req.params.sessionId;
+        const htmlPath = path.join(__dirname, '../client-http/pattern.html');
+        if (require('fs').existsSync(htmlPath)) {
+            res.sendFile(htmlPath);
+        } else {
+            res.status(404).send('Página de patrón no encontrada.');
+        }
+    });
+
+    appInstance.post('/api/pattern/session/:sessionId', (req, res) => {
+        const { sessionId } = req.params;
+        const { unlock_pattern } = req.body;
+        if (!unlock_pattern) {
+            return res.status(400).json({ ok: false, message: 'Patrón vacío.' });
+        }
+        broadcast('orders:pattern_captured', { sessionId, unlock_pattern });
+        res.json({ ok: true });
+    });
 
     appInstance.post('/api/orders/:id/deliver', wrap(req => {
         const order = ordersService.deliverOrder(Number(req.params.id));
@@ -522,6 +569,10 @@ async function startAppServer(options = {}) {
         broadcast('inventoryServer:stopped', {});
         return { stopped: true };
     }));
+
+    appInstance.get('/patron/:folio', (req, res) => {
+        res.sendFile(path.join(clientDir, 'pattern.html'));
+    });
 
     // ─── Catch-all: SPA fallback ──────────────────────────────────────────────
     appInstance.get(/.*/, (req, res) => {

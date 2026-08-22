@@ -17,7 +17,8 @@ contextBridge.exposeInMainWorld('api', {
         refreshWarranty: (id) => ipcRenderer.invoke('orders:refreshWarranty', id),
         archive: (id) => ipcRenderer.invoke('orders:archive', id),
         trash: (id) => ipcRenderer.invoke('orders:trash', id),
-        restore: (id) => ipcRenderer.invoke('orders:restore', id)
+        restore: (id) => ipcRenderer.invoke('orders:restore', id),
+        onPatternCaptured: (callback) => ipcRenderer.on('orders:pattern_captured', (_event, data) => callback(data))
     },
     sales: {
         list: (filters) => ipcRenderer.invoke('sales:list', filters),

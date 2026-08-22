@@ -32,11 +32,11 @@ function createOrder(orderData) {
         INSERT INTO orders (
             folio, customer_name, customer_phone, device_brand, device_model, device_type, imei_serial,
             reported_issue, diagnosis, work_done, parts_used, total_cost, advance_payment, remaining_balance,
-            status, received_at, warranty_days, warranty_terms, internal_notes, created_at, updated_at
+            status, received_at, warranty_days, warranty_terms, internal_notes, device_password, unlock_pattern, created_at, updated_at
         ) VALUES (
             @folio, @customer_name, @customer_phone, @device_brand, @device_model, @device_type, @imei_serial,
             @reported_issue, @diagnosis, @work_done, @parts_used, @total_cost, @advance_payment, @remaining_balance,
-            @status, @received_at, @warranty_days, @warranty_terms, @internal_notes, @created_at, @updated_at
+            @status, @received_at, @warranty_days, @warranty_terms, @internal_notes, @device_password, @unlock_pattern, @created_at, @updated_at
         )
     `);
 
@@ -86,6 +86,8 @@ function createOrder(orderData) {
         warranty_days: orderData.warranty_days || 30,
         warranty_terms: terms,
         internal_notes: String(orderData.internal_notes || '').trim(),
+        device_password: String(orderData.device_password || ''),
+        unlock_pattern: String(orderData.unlock_pattern || ''),
         created_at: now,
         updated_at: now
     });
@@ -108,7 +110,7 @@ function updateOrder(id, orderData) {
         'reported_issue', 'diagnosis', 'work_done', 'parts_used', 'total_cost', 'advance_payment', 'remaining_balance',
         'status', 'received_at', 'delivered_at', 'warranty_days', 'warranty_until', 'warranty_terms',
         'warranty_activated_at', 'warranty_needs_update', 'archived_at', 'trashed_at', 'trash_until',
-        'internal_notes'
+        'internal_notes', 'device_password', 'unlock_pattern'
     ];
 
     for (const field of allowedFields) {

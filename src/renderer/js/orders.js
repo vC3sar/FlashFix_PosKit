@@ -118,6 +118,8 @@ export const orderMethods = {
             reported_issue: document.getElementById('f-reported_issue').value,
             diagnosis: document.getElementById('f-diagnosis').value,
             internal_notes: document.getElementById('f-internal_notes').value,
+            device_password: document.getElementById('f-device_password').value,
+            unlock_pattern: document.getElementById('f-unlock_pattern').value,
             total_cost: parseFloat(document.getElementById('f-total_cost').value) || 0,
             advance_payment: parseFloat(document.getElementById('f-advance_payment').value) || 0,
             warranty_days: parseInt(document.getElementById('f-warranty_days').value) || 30
@@ -125,15 +127,19 @@ export const orderMethods = {
 
         const id = document.getElementById('form-order-id').value;
         try {
+            let savedOrder;
             if (id) {
-                await window.api.orders.update(parseInt(id), data);
+                savedOrder = await window.api.orders.update(parseInt(id), data);
             } else {
-                await window.api.orders.create(data);
+                savedOrder = await window.api.orders.create(data);
             }
-            this.showView('dashboard');
+            
+            // Navegar a los detalles de la orden
+            await this.loadOrderDetail(savedOrder.id);
 
             document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-            document.querySelector('.nav-item[data-view="dashboard"]').classList.add('active');
+            const dashboardNav = document.querySelector('.nav-item[data-view="dashboard"]');
+            if (dashboardNav) dashboardNav.classList.add('active');
             
             if (this.playNotificationSound) this.playNotificationSound();
         } catch (e) {
@@ -182,6 +188,7 @@ export const orderMethods = {
             this.showView('order-detail');
             this.renderWarrantyRefreshState(order);
             this.renderPayments();
+            this.renderSecurityCard(order);
             try {
                 await this.refreshEvidenceInfo(false);
             } catch (e) {
@@ -192,6 +199,201 @@ export const orderMethods = {
         } catch (e) {
             alert('Error cargando la orden.');
         }
+    },
+
+    renderSecurityCard(order) {
+        const card = document.getElementById('d-security-card');
+        const pwSection = document.getElementById('d-password-section');
+        const patSection = document.getElementById('d-pattern-section');
+        const pwEl = document.getElementById('d-device-password');
+        const seqEl = document.getElementById('d-pattern-sequence');
+        const toggleBtn = document.getElementById('btn-toggle-password');
+        const canvas = document.getElementById('d-pattern-canvas');
+
+        if (!card) return;
+
+        const hasPassword = Boolean(order.device_password && String(order.device_password).trim());
+        const hasPattern = Boolean(order.unlock_pattern && String(order.unlock_pattern).trim());
+
+        card.style.display = (hasPassword || hasPattern) ? 'block' : 'none';
+
+        if (pwSection) pwSection.style.display = hasPassword ? 'block' : 'none';
+        if (pwEl) {
+            pwEl.textContent = order.device_password || '';
+            pwEl.style.filter = 'blur(4px)';
+        }
+
+        // Toggle de visibilidad de contraseña
+        if (toggleBtn) {
+            toggleBtn.onclick = null;
+            toggleBtn.onclick = () => {
+                const hidden = pwEl.style.filter !== 'none' && pwEl.style.filter !== '';
+                pwEl.style.filter = hidden ? 'none' : 'blur(4px)';
+                toggleBtn.querySelector('i').className = hidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+            };
+        }
+
+        if (patSection) patSection.style.display = hasPattern ? 'block' : 'none';
+        if (seqEl) seqEl.textContent = order.unlock_pattern || '';
+
+        if (canvas && hasPattern) {
+            // Animar al cargar
+            this.drawDetailPattern(canvas, order.unlock_pattern, true);
+
+            // Re-animar al hacer clic
+            canvas.onclick = null;
+            canvas.onclick = () => this.drawDetailPattern(canvas, order.unlock_pattern, true);
+        }
+    },
+
+    drawDetailPattern(canvas, pattern, animate = false) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const nodes = String(pattern).split('-').map(Number).filter(n => n >= 1 && n <= 9);
+        if (nodes.length === 0) return;
+
+        const padding = 18;
+        const size = canvas.width - (padding * 2);
+        const step = size / 2;
+
+        const getCoords = (num) => {
+            const row = Math.floor((num - 1) / 3);
+            const col = (num - 1) % 3;
+            return { x: padding + col * step, y: padding + row * step };
+        };
+
+        // Fondo ligeramente distinto por el tamaño mayor
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface-hover') || '#1e293b';
+        ctx.roundRect(0, 0, canvas.width, canvas.height, 10);
+        ctx.fill();
+
+        // Puntos de fondo
+        ctx.fillStyle = '#4b5563';
+        for (let i = 1; i <= 9; i++) {
+            const { x, y } = getCoords(i);
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        if (animate) {
+            this._animateDetailPattern(ctx, canvas, nodes, getCoords);
+        } else {
+            this._drawDetailPatternStatic(ctx, nodes, getCoords);
+        }
+    },
+
+    _drawDetailPatternStatic(ctx, nodes, getCoords) {
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        nodes.forEach((node, i) => {
+            const { x, y } = getCoords(node);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = '#3b82f6';
+        nodes.forEach(node => {
+            const { x, y } = getCoords(node);
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    },
+
+    _animateDetailPattern(ctx, canvas, nodes, getCoords) {
+        // Cancelar animación previa (puede ser rAF o setTimeout)
+        if (canvas._animFrameId) {
+            cancelAnimationFrame(canvas._animFrameId);
+            clearTimeout(canvas._animFrameId);
+        }
+
+        let currentNodeIndex = 0;
+        let progress = 0;
+        const speed = 0.03; // Más lento = cámara lenta
+
+        const draw = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Fondo
+            ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--surface-hover') || '#1e293b';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, canvas.width, canvas.height, 10);
+            ctx.fill();
+
+            // Puntos de fondo
+            ctx.fillStyle = '#4b5563';
+            for (let i = 1; i <= 9; i++) {
+                const { x, y } = getCoords(i);
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Líneas ya completadas
+            if (nodes.length > 1) {
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                for (let i = 0; i <= Math.min(currentNodeIndex, nodes.length - 1); i++) {
+                    const { x, y } = getCoords(nodes[i]);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+
+                // Línea en progreso
+                if (currentNodeIndex < nodes.length - 1) {
+                    const from = getCoords(nodes[currentNodeIndex]);
+                    const to = getCoords(nodes[currentNodeIndex + 1]);
+                    ctx.lineTo(
+                        from.x + (to.x - from.x) * progress,
+                        from.y + (to.y - from.y) * progress
+                    );
+                }
+                ctx.stroke();
+            }
+
+            // Puntos activados con halo pulsante
+            ctx.fillStyle = '#3b82f6';
+            for (let i = 0; i <= currentNodeIndex; i++) {
+                const { x, y } = getCoords(nodes[i]);
+                // Halo
+                ctx.beginPath();
+                ctx.arc(x, y, 11, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(59,130,246,0.2)';
+                ctx.fill();
+                // Punto principal
+                ctx.beginPath();
+                ctx.arc(x, y, 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#3b82f6';
+                ctx.fill();
+            }
+
+            if (currentNodeIndex < nodes.length - 1) {
+                progress += speed;
+                if (progress >= 1) {
+                    progress = 0;
+                    currentNodeIndex++;
+                }
+                canvas._animFrameId = requestAnimationFrame(draw);
+            } else {
+                // Pausa breve y reinicia el bucle
+                canvas._animFrameId = setTimeout(() => {
+                    currentNodeIndex = 0;
+                    progress = 0;
+                    canvas._animFrameId = requestAnimationFrame(draw);
+                }, 900);
+            }
+        };
+
+        canvas._animFrameId = requestAnimationFrame(draw);
     },
 
     editOrder(order) {
@@ -205,6 +407,8 @@ export const orderMethods = {
         document.getElementById('f-reported_issue').value = order.reported_issue;
         document.getElementById('f-diagnosis').value = order.diagnosis;
         document.getElementById('f-internal_notes').value = order.internal_notes || '';
+        document.getElementById('f-device_password').value = order.device_password || '';
+        document.getElementById('f-unlock_pattern').value = order.unlock_pattern || '';
         document.getElementById('f-total_cost').value = order.total_cost;
         document.getElementById('f-advance_payment').value = order.advance_payment;
         document.getElementById('f-warranty_days').value = order.warranty_days;

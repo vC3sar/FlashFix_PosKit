@@ -179,7 +179,8 @@ const api = {
         refreshWarranty:(id) => post(`/api/orders/${id}/refresh-warranty`),
         archive:        (id) => post(`/api/orders/${id}/archive`),
         trash:          (id) => post(`/api/orders/${id}/trash`),
-        restore:        (id) => post(`/api/orders/${id}/restore`)
+        restore:        (id) => post(`/api/orders/${id}/restore`),
+        onPatternCaptured: (callback) => onWsEvent('orders:pattern_captured', callback)
     },
 
     // Sales

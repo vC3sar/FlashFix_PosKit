@@ -161,6 +161,34 @@
                     envía por WhatsApp.</p>
             </div>
 
+            <!-- Tarjeta: Seguridad del Equipo -->
+            <div class="detail-card" id="d-security-card" style="display: none;">
+                <h3><i class="fa-solid fa-lock" style="margin-right: 8px; color: var(--warning);"></i>Seguridad del equipo</h3>
+                <p class="detail-note-help" style="margin-bottom: 16px;">Solo visible para el técnico. No se imprime ni se comparte.</p>
+
+                <div id="d-password-section" style="display: none; margin-bottom: 16px;">
+                    <span class="detail-summary-label">Contraseña / PIN</span>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
+                        <strong id="d-device-password" style="font-size: 1.1rem; letter-spacing: 2px; filter: blur(4px); transition: filter 0.3s;"></strong>
+                        <button type="button" class="btn btn-sm btn-secondary" id="btn-toggle-password" title="Mostrar / Ocultar">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="d-pattern-section" style="display: none;">
+                    <span class="detail-summary-label">Patrón de desbloqueo</span>
+                    <div style="display: flex; align-items: center; gap: 20px; margin-top: 10px;">
+                        <canvas id="d-pattern-canvas" width="110" height="110" style="background: var(--surface-hover); border-radius: 10px; cursor: pointer;" title="Clic para reanimar"></canvas>
+                        <div>
+                            <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Secuencia: <code id="d-pattern-sequence" style="color: var(--primary);"></code></p>
+                            <p style="color: var(--text-muted); font-size: 0.78rem; margin: 6px 0 0;">Toca el canvas para repetir la animación.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
             <div class="detail-card evidence-card">
                 <div class="evidence-header">
                     <div>

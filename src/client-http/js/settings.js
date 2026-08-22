@@ -148,6 +148,31 @@ export const settingsMethods = {
             if (previewImg) previewImg.src = '';
         }
 
+        const stampUrlInput = document.getElementById('settings-technician-stamp-url');
+        const stampPreviewContainer = document.getElementById('settings-technician-stamp-preview-container');
+        const stampPreviewImg = document.getElementById('settings-technician-stamp-preview');
+        const stampData = this.currentAppSettings?.technician_stamp;
+
+        if (stampUrlInput && stampData) {
+            if (!stampData.startsWith('data:image')) {
+                stampUrlInput.value = stampData;
+            } else {
+                stampUrlInput.value = '';
+                stampUrlInput.placeholder = 'Imagen local subida...';
+            }
+            if (stampPreviewImg && stampPreviewContainer) {
+                stampPreviewImg.src = stampData;
+                stampPreviewContainer.style.display = 'block';
+            }
+        } else if (stampPreviewContainer) {
+            if (stampUrlInput) {
+                stampUrlInput.value = '';
+                stampUrlInput.placeholder = 'https://ejemplo.com/sello.png';
+            }
+            stampPreviewContainer.style.display = 'none';
+            if (stampPreviewImg) stampPreviewImg.src = '';
+        }
+
         const appLogo = document.getElementById('app-logo');
         const iconWrapper = document.getElementById('brand-icon-wrapper');
         if (appLogo) {
@@ -201,6 +226,22 @@ export const settingsMethods = {
                 businessInput.value = this.currentAppSettings.business_name;
             }
 
+            const fields = [
+                { id: 'settings-business-address', key: 'business_address' },
+                { id: 'settings-business-phone', key: 'business_phone' },
+                { id: 'settings-business-whatsapp', key: 'business_whatsapp' },
+                { id: 'settings-business-email', key: 'business_email' },
+                { id: 'settings-business-social', key: 'business_social' },
+                { id: 'settings-pdf-footer-msg', key: 'pdf_footer_msg' },
+                { id: 'settings-default-warranty', key: 'default_warranty_terms' }
+            ];
+            fields.forEach(f => {
+                const el = document.getElementById(f.id);
+                if (el && this.currentAppSettings[f.key] !== undefined) {
+                    el.value = this.currentAppSettings[f.key];
+                }
+            });
+
             // Setup logo file input listener
             const logoFileInput = document.getElementById('settings-business-logo-file');
             const logoUrlInput = document.getElementById('settings-business-logo-url');
@@ -250,6 +291,58 @@ export const settingsMethods = {
                         logoUrlInput.placeholder = 'https://ejemplo.com/logo.png';
                     }
                     if (logoFileInput) logoFileInput.value = '';
+                });
+            }
+
+            // Setup stamp file input listener
+            const stampFileInput = document.getElementById('settings-technician-stamp-file');
+            const stampUrlInput = document.getElementById('settings-technician-stamp-url');
+            const stampPreviewContainer = document.getElementById('settings-technician-stamp-preview-container');
+            const stampPreviewImg = document.getElementById('settings-technician-stamp-preview');
+            const btnRemoveStamp = document.getElementById('btn-remove-stamp');
+
+            if (stampFileInput) {
+                stampFileInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (evt) => {
+                            if (stampPreviewImg && stampPreviewContainer) {
+                                stampPreviewImg.src = evt.target.result;
+                                stampPreviewContainer.style.display = 'block';
+                            }
+                            if (stampUrlInput) {
+                                stampUrlInput.value = '';
+                                stampUrlInput.placeholder = 'Imagen local cargada (lista para guardar)';
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+
+            if (stampUrlInput) {
+                stampUrlInput.addEventListener('input', (e) => {
+                    const url = e.target.value.trim();
+                    if (url && stampPreviewImg && stampPreviewContainer) {
+                        stampPreviewImg.src = url;
+                        stampPreviewContainer.style.display = 'block';
+                        if (stampFileInput) stampFileInput.value = '';
+                    } else if (!url && stampPreviewContainer) {
+                        stampPreviewContainer.style.display = 'none';
+                    }
+                });
+            }
+
+            if (btnRemoveStamp) {
+                btnRemoveStamp.addEventListener('click', () => {
+                    if (stampPreviewImg) stampPreviewImg.src = '';
+                    if (stampPreviewContainer) stampPreviewContainer.style.display = 'none';
+                    if (stampUrlInput) {
+                        stampUrlInput.value = '';
+                        stampUrlInput.placeholder = 'https://ejemplo.com/sello.png';
+                    }
+                    if (stampFileInput) stampFileInput.value = '';
                 });
             }
 
@@ -403,11 +496,12 @@ export const settingsMethods = {
     async saveBusinessName() {
         const input = document.getElementById('settings-business-name');
         const previewImg = document.getElementById('settings-business-logo-preview');
+        const stampPreviewImg = document.getElementById('settings-technician-stamp-preview');
         if (!input) return;
 
         const nextName = String(input.value || '').trim();
         if (!nextName) {
-            this.renderSettingsBusinessStatus('Escribe un nombre vÃ¡lido.', 'warning');
+            this.renderSettingsBusinessStatus('Escribe un nombre válido.', 'warning');
             return;
         }
 
@@ -416,12 +510,18 @@ export const settingsMethods = {
             nextLogo = previewImg.src;
         }
 
+        let nextStamp = '';
+        if (stampPreviewImg && stampPreviewImg.src && stampPreviewImg.src !== window.location.href) {
+            nextStamp = stampPreviewImg.src;
+        }
+
         this.renderSettingsBusinessStatus('Guardando identidad del negocio...', 'info');
 
         try {
             const settings = await window.api.settings.update({ 
                 business_name: nextName,
-                business_logo: nextLogo
+                business_logo: nextLogo,
+                technician_stamp: nextStamp
             });
             this.currentAppSettings = {
                 ...(this.currentAppSettings || {}),
@@ -431,6 +531,50 @@ export const settingsMethods = {
             this.renderSettingsBusinessStatus('Identidad actualizada correctamente.', 'success');
         } catch (e) {
             this.renderSettingsBusinessStatus('No se pudo guardar la identidad: ' + e.message, 'error');
+        }
+    },
+
+    async saveContactInfo() {
+        const address = document.getElementById('settings-business-address')?.value.trim() || '';
+        const phone = document.getElementById('settings-business-phone')?.value.trim() || '';
+        const whatsapp = document.getElementById('settings-business-whatsapp')?.value.trim() || '';
+        const email = document.getElementById('settings-business-email')?.value.trim() || '';
+        const social = document.getElementById('settings-business-social')?.value.trim() || '';
+
+        const status = document.getElementById('settings-contact-status');
+        if (status) { status.textContent = 'Guardando contacto...'; status.className = 'settings-status is-info'; }
+
+        try {
+            const settings = await window.api.settings.update({
+                business_address: address,
+                business_phone: phone,
+                business_whatsapp: whatsapp,
+                business_email: email,
+                business_social: social
+            });
+            this.currentAppSettings = { ...(this.currentAppSettings || {}), ...(settings || {}) };
+            if (status) { status.textContent = 'Contacto guardado correctamente.'; status.className = 'settings-status is-success'; }
+        } catch (e) {
+            if (status) { status.textContent = 'Error: ' + e.message; status.className = 'settings-status is-error'; }
+        }
+    },
+
+    async savePdfTexts() {
+        const footerMsg = document.getElementById('settings-pdf-footer-msg')?.value.trim() || '';
+        const warrantyTerms = document.getElementById('settings-default-warranty')?.value.trim() || '';
+
+        const status = document.getElementById('settings-pdf-texts-status');
+        if (status) { status.textContent = 'Guardando textos...'; status.className = 'settings-status is-info'; }
+
+        try {
+            const settings = await window.api.settings.update({
+                pdf_footer_msg: footerMsg,
+                default_warranty_terms: warrantyTerms
+            });
+            this.currentAppSettings = { ...(this.currentAppSettings || {}), ...(settings || {}) };
+            if (status) { status.textContent = 'Textos guardados correctamente.'; status.className = 'settings-status is-success'; }
+        } catch (e) {
+            if (status) { status.textContent = 'Error: ' + e.message; status.className = 'settings-status is-error'; }
         }
     },
 

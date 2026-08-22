@@ -123,11 +123,88 @@
                                 </button>
                             </div>
                         </div>
+                        <div class="form-group settings-business-field">
+                            <label>Sello del técnico en PDF (Opcional)</label>
+                            <p style="font-size: 0.85rem; color: var(--text-muted, #9ca3af); margin-top: -5px; margin-bottom: 8px;">Sube un sello que aparecerá sobre la firma del técnico en los PDFs generados.</p>
+                            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+                                <input type="text" id="settings-technician-stamp-url" class="date-input" placeholder="https://ejemplo.com/sello.png" style="flex: 1;">
+                                <span>o</span>
+                                <input type="file" id="settings-technician-stamp-file" accept="image/*" style="display: none;">
+                                <button type="button" class="btn btn-secondary" onclick="document.getElementById('settings-technician-stamp-file').click()" style="white-space: nowrap;">
+                                    <i class="fa-solid fa-upload"></i> Subir imagen
+                                </button>
+                            </div>
+                            <div id="settings-technician-stamp-preview-container" style="display: none; margin-top: 10px; border: 1px dashed var(--border-color, #4b5563); padding: 10px; border-radius: 8px; text-align: center; position: relative;">
+                                <img id="settings-technician-stamp-preview" style="max-height: 80px; max-width: 100%; object-fit: contain;">
+                                <button type="button" id="btn-remove-stamp" class="btn btn-icon btn-danger" style="position: absolute; top: -10px; right: -10px; border-radius: 50%; padding: 4px 8px;" title="Eliminar sello">
+                                    <i class="fa-solid fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
                         <div class="sale-cancel-actions settings-actions">
                             <button type="button" class="btn btn-primary" id="btn-save-business-name"><i
-                                    class="fa-solid fa-floppy-disk"></i> Guardar nombre</button>
+                                    class="fa-solid fa-floppy-disk"></i> Guardar identidad</button>
                         </div>
                         <div class="settings-status" id="settings-business-status" aria-live="polite"></div>
+                    </div>
+                </div>
+
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3>Información de Contacto</h3>
+                            <p>Estos datos aparecerán en el encabezado de los PDFs y tickets.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group settings-business-field">
+                            <label>Dirección</label>
+                            <input type="text" id="settings-business-address" class="date-input" placeholder="Ej. Av. Principal 123, Centro">
+                        </div>
+                        <div class="form-group settings-business-field">
+                            <label>Teléfono</label>
+                            <input type="text" id="settings-business-phone" class="date-input" placeholder="Ej. (555) 123-4567">
+                        </div>
+                        <div class="form-group settings-business-field">
+                            <label>WhatsApp</label>
+                            <input type="text" id="settings-business-whatsapp" class="date-input" placeholder="Ej. +52 55 1234 5678">
+                        </div>
+                        <div class="form-group settings-business-field">
+                            <label>Correo Electrónico</label>
+                            <input type="email" id="settings-business-email" class="date-input" placeholder="Ej. contacto@reparacell.com">
+                        </div>
+                        <div class="form-group settings-business-field">
+                            <label>Redes Sociales</label>
+                            <input type="text" id="settings-business-social" class="date-input" placeholder="Ej. @ReparaCell en FB/IG">
+                        </div>
+                        <div class="sale-cancel-actions settings-actions">
+                            <button type="button" class="btn btn-primary" id="btn-save-contact-info"><i class="fa-solid fa-floppy-disk"></i> Guardar contacto</button>
+                        </div>
+                        <div class="settings-status" id="settings-contact-status" aria-live="polite"></div>
+                    </div>
+                </div>
+
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3>Textos de PDF</h3>
+                            <p>Personaliza las políticas y mensajes que aparecen en tus notas de entrega.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group settings-business-field">
+                            <label>Mensaje del pie de página</label>
+                            <input type="text" id="settings-pdf-footer-msg" class="date-input" placeholder="Ej. ¡Gracias por su preferencia!">
+                        </div>
+                        <div class="form-group settings-business-field">
+                            <label>Términos de Garantía por Defecto</label>
+                            <p style="font-size: 0.85rem; color: var(--text-muted, #9ca3af); margin-top: -5px; margin-bottom: 8px;">Este texto aparecerá en las nuevas notas generadas. Las notas anteriores conservarán el texto con el que fueron creadas.</p>
+                            <textarea id="settings-default-warranty" class="date-input" style="min-height: 180px; resize: vertical; line-height: 1.4; padding: 12px; font-family: inherit;" placeholder="Escribe aquí las condiciones de garantía..."></textarea>
+                        </div>
+                        <div class="sale-cancel-actions settings-actions">
+                            <button type="button" class="btn btn-primary" id="btn-save-pdf-texts"><i class="fa-solid fa-floppy-disk"></i> Guardar textos</button>
+                        </div>
+                        <div class="settings-status" id="settings-pdf-texts-status" aria-live="polite"></div>
                     </div>
                 </div>
 

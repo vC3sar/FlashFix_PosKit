@@ -4,6 +4,9 @@ const DEFAULT_BUSINESS_NAME = 'ReparaCell Cabada';
 const DEFAULT_THEME_MODE = 'system';
 const DEFAULT_BACKUP_MAX = 10;
 const DEFAULT_BACKUP_AUTO_ENABLED = true;
+const DEFAULT_PDF_FOOTER_MSG = 'Presenta este documento para revisión o garantía.';
+const DEFAULT_WARRANTY_TERMS = 'La garantía cubre únicamente el trabajo realizado y/o la refacción instalada por ReparaCell Cabada, siempre que la falla esté directamente relacionada con el servicio efectuado.\n\nNo cubre daños o fallas por golpes, caídas, presión, humedad, líquidos, sulfatación, sobrecalentamiento, uso de cargadores o accesorios genéricos/dañados, variaciones eléctricas, manipulación por terceros, apertura del equipo, reparaciones externas, software modificado, bloqueos de cuentas, virus, apps instaladas por el cliente, mal uso, desgaste, daños ocultos, fallas internas no detectables, fallas no reportadas o problemas ajenos a la reparación.\n\nEn equipos mojados, golpeados, previamente manipulados o reparados por terceros, no se garantiza el funcionamiento total, ya que pueden aparecer fallas posteriores aunque el servicio solicitado haya sido realizado correctamente.\n\nToda garantía queda sujeta a revisión técnica y se invalida si el equipo presenta señales de mal uso, daño físico, humedad, apertura, manipulación externa o alteraciones posteriores al servicio.';
+
 
 function normalizeThemeMode(value) {
     const normalized = String(value ?? '').trim().toLowerCase();
@@ -66,6 +69,14 @@ function getAppSettings() {
     return {
         business_name: getSettingValue('business_name', DEFAULT_BUSINESS_NAME) || DEFAULT_BUSINESS_NAME,
         business_logo: getSettingValue('business_logo', ''),
+        technician_stamp: getSettingValue('technician_stamp', ''),
+        business_address: getSettingValue('business_address', ''),
+        business_phone: getSettingValue('business_phone', ''),
+        business_whatsapp: getSettingValue('business_whatsapp', ''),
+        business_email: getSettingValue('business_email', ''),
+        business_social: getSettingValue('business_social', ''),
+        pdf_footer_msg: getSettingValue('pdf_footer_msg', DEFAULT_PDF_FOOTER_MSG),
+        default_warranty_terms: getSettingValue('default_warranty_terms', DEFAULT_WARRANTY_TERMS),
         theme_mode: normalizeThemeMode(getSettingValue('theme_mode', DEFAULT_THEME_MODE)),
         inventory_server_autostart: normalizeBooleanSetting(getSettingValue('inventory_server_autostart', '0'), false),
         app_server_autostart: normalizeBooleanSetting(getSettingValue('app_server_autostart', '0'), false)
@@ -93,6 +104,39 @@ function updateAppSettings(updates = {}) {
     if (Object.prototype.hasOwnProperty.call(updates, 'business_logo')) {
         const nextBusinessLogo = String(updates.business_logo ?? '').trim();
         setSettingValue('business_logo', nextBusinessLogo);
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'technician_stamp')) {
+        const nextTechnicianStamp = String(updates.technician_stamp ?? '').trim();
+        setSettingValue('technician_stamp', nextTechnicianStamp);
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'business_address')) {
+        setSettingValue('business_address', String(updates.business_address ?? '').trim());
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'business_phone')) {
+        setSettingValue('business_phone', String(updates.business_phone ?? '').trim());
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'business_whatsapp')) {
+        setSettingValue('business_whatsapp', String(updates.business_whatsapp ?? '').trim());
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'business_email')) {
+        setSettingValue('business_email', String(updates.business_email ?? '').trim());
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'business_social')) {
+        setSettingValue('business_social', String(updates.business_social ?? '').trim());
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'pdf_footer_msg')) {
+        setSettingValue('pdf_footer_msg', String(updates.pdf_footer_msg ?? '').trim());
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'default_warranty_terms')) {
+        setSettingValue('default_warranty_terms', String(updates.default_warranty_terms ?? '').trim());
     }
 
     if (Object.prototype.hasOwnProperty.call(updates, 'theme_mode')) {
@@ -142,6 +186,8 @@ module.exports = {
     DEFAULT_THEME_MODE,
     DEFAULT_BACKUP_MAX,
     DEFAULT_BACKUP_AUTO_ENABLED,
+    DEFAULT_PDF_FOOTER_MSG,
+    DEFAULT_WARRANTY_TERMS,
     normalizeThemeMode,
     getSettingValue,
     setSettingValue,

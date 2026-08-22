@@ -215,6 +215,8 @@ function createTables() {
     ensureColumn('evidence_photos', 'width', 'INTEGER');
     ensureColumn('evidence_photos', 'height', 'INTEGER');
     ensureColumn('orders', 'internal_notes', 'TEXT');
+    ensureColumn('orders', 'device_password', 'TEXT');
+    ensureColumn('orders', 'unlock_pattern', 'TEXT');
     ensureColumn('orders', 'warranty_activated_at', 'TEXT');
     ensureColumn('orders', 'warranty_needs_update', 'INTEGER NOT NULL DEFAULT 0');
     ensureColumn('orders', 'archived_at', 'TEXT');

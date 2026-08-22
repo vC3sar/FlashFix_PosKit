@@ -1,7 +1,7 @@
 /* Inputs & Forms */
 .search-bar-container {
     display: grid;
-    grid-template-columns: minmax(280px, 1fr) auto minmax(130px, 0.3fr) minmax(150px, 0.35fr) minmax(160px, 0.35fr);
+    grid-template-columns: minmax(280px, 1fr) auto minmax(130px, 0.3fr) minmax(150px, 0.35fr) minmax(160px, 0.35fr) auto;
     gap: 8px;
     margin-bottom: 18px;
     padding: 14px;
@@ -79,6 +79,16 @@
 
 #view-dashboard .search-bar-container #sort-order-filter {
     order: 5;
+}
+
+#view-dashboard .search-bar-container #btn-new-order-dashboard {
+    order: 6;
+    background-color: #14532d;
+    color: white;
+}
+
+#view-dashboard .search-bar-container #btn-new-order-dashboard:hover {
+    background-color: #0f3d20;
 }
 
 .modern-form {
