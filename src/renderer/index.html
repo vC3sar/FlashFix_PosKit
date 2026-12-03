@@ -29,6 +29,19 @@
                 <h1 id="page-title">Caja</h1>
             </div>
             <div class="pos-topbar-right">
+                <button type="button" class="pos-shift-pill" id="btn-pos-shift-status" title="Turnos y Corte de Caja (Alt+M)">
+                    <i class="fa-solid fa-cash-register"></i>
+                    <span id="pos-shift-status-text">Sin turno</span>
+                </button>
+                <button type="button" class="pos-hud-btn" id="btn-pos-customer-display" title="Abrir Pantalla de Cliente">
+                    <i class="fa-solid fa-tv"></i>
+                </button>
+                <button type="button" class="pos-hud-btn" id="btn-pos-lock-screen" title="Bloqueo rápido por PIN (Ctrl+L)">
+                    <i class="fa-solid fa-lock"></i>
+                </button>
+                <button type="button" class="pos-hud-btn" id="btn-toggle-fullscreen" title="Pantalla completa (F11)">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
                 <span id="clock">--:--</span>
             </div>
         </header>
@@ -220,6 +233,10 @@
                     <label>Motivo de cancelación</label>
                     <textarea id="sale-cancel-reason-input" rows="4" placeholder="Ej. Cliente se arrepintió"></textarea>
                 </div>
+                <label class="backup-toggle" style="min-height: 40px; padding: 8px 12px; margin-top: 8px;">
+                    <input type="checkbox" id="sale-cancel-restock" checked>
+                    <span>Reintegrar artículos al inventario</span>
+                </label>
             </div>
             <div class="sale-cancel-actions">
                 <button type="button" class="btn btn-danger" id="btn-confirm-cancel-sale"><i
@@ -227,6 +244,34 @@
                 <button type="button" class="btn btn-secondary" id="btn-dismiss-cancel-sale-bottom"><i
                         class="fa-solid fa-xmark"></i> Volver</button>
             </div>
+        </div>
+    </div>
+
+    <!-- BLOQUEO RÁPIDO POR PIN (Ctrl+L) -->
+    <div class="pos-pin-overlay" id="pos-pin-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="pos-pin-title" hidden>
+        <div class="pos-pin-card">
+            <div class="pos-pin-icon"><i class="fa-solid fa-lock"></i></div>
+            <h2 id="pos-pin-title">Caja Bloqueada</h2>
+            <p class="pos-pin-subtitle">Ingresa tu PIN rápido para continuar vendiendo sin perder tickets.</p>
+            <input type="password" id="pos-pin-input" class="pos-pin-input" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off">
+            <div class="pos-pin-keypad" id="pos-pin-keypad">
+                <button type="button" data-pin-key="1">1</button>
+                <button type="button" data-pin-key="2">2</button>
+                <button type="button" data-pin-key="3">3</button>
+                <button type="button" data-pin-key="4">4</button>
+                <button type="button" data-pin-key="5">5</button>
+                <button type="button" data-pin-key="6">6</button>
+                <button type="button" data-pin-key="7">7</button>
+                <button type="button" data-pin-key="8">8</button>
+                <button type="button" data-pin-key="9">9</button>
+                <button type="button" data-pin-key="clear"><i class="fa-solid fa-delete-left"></i></button>
+                <button type="button" data-pin-key="0">0</button>
+                <button type="button" data-pin-key="enter" class="is-ok"><i class="fa-solid fa-check"></i></button>
+            </div>
+            <p class="pos-pin-error" id="pos-pin-error" hidden>PIN incorrecto.</p>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-pos-pin-full-login" style="width: 100%; margin-top: 6px;">
+                <i class="fa-solid fa-right-to-bracket"></i> Ir al inicio de sesión completo
+            </button>
         </div>
     </div>
 

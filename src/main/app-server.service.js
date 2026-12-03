@@ -13,6 +13,8 @@ const settingsService = require('./settings.service');
 const statsService = require('./stats.service');
 const reportsService = require('./reports.service');
 const qrService = require('./qr.service');
+const cashShiftService = require('./cash-shift.service');
+const customersService = require('./customers.service');
 const maintenanceService = require('./maintenance.service');
 const backupService = require('./backup.service');
 const loggerService = require('./logger.service');
@@ -354,6 +356,14 @@ async function startAppServer(options = {}) {
         }
     });
 
+    appInstance.get('/api/orders/folio/:folio', wrap(req => {
+        const clean = String(req.params.folio || '').trim().toUpperCase();
+        const order = ordersService.getOrderByFolio(clean);
+        if (!order) throw new Error('Orden no encontrada.');
+        order.warranty_status = ordersService.calculateWarrantyStatus(order);
+        return order;
+    }));
+
     appInstance.get('/api/orders/:id', wrap(req => {
         const order = ordersService.getOrderById(Number(req.params.id));
         if (!order) throw new Error('Orden no encontrada.');
@@ -512,9 +522,63 @@ async function startAppServer(options = {}) {
     }));
 
     appInstance.post('/api/sales/:id/cancel', wrap(req => {
-        const sale = salesService.cancelSale(Number(req.params.id), req.body.reason);
+        const sale = salesService.cancelSale(Number(req.params.id), req.body.reason, {
+            restock: req.body?.restock
+        });
         broadcast('sales:updated', sale);
         return sale;
+    }));
+
+    appInstance.post('/api/sales/:id/returns', wrap(req => {
+        const sale = salesService.createSaleReturn(Number(req.params.id), req.body);
+        broadcast('sales:updated', sale);
+        return sale;
+    }));
+
+    appInstance.get('/api/sales/:id/thermal-html', (req, res) => {
+        try {
+            const sale = salesService.getSaleById(Number(req.params.id));
+            if (!sale) return res.status(404).send('Venta no encontrada.');
+            const appSettings = settingsService.getAppSettings();
+            const widthMm = req.query.width === '58' || appSettings.ticket_format === 'thermal58' ? 58 : 80;
+            res.type('html').send(salesService.generateThermalTicketHtml(sale, widthMm));
+        } catch (err) {
+            res.status(400).send(err.message);
+        }
+    });
+
+    // ─── API: Cash Shifts ─────────────────────────────────────────────────────
+    appInstance.get('/api/cash-shifts', wrap(req => cashShiftService.listShifts(req.query.limit)));
+    appInstance.get('/api/cash-shifts/active', wrap(() => cashShiftService.getActiveShift()));
+    appInstance.post('/api/cash-shifts/open', wrap(req => cashShiftService.openShift(req.body)));
+    appInstance.post('/api/cash-shifts/movement', wrap(req => cashShiftService.addMovement(req.body)));
+    appInstance.get('/api/cash-shifts/:id/summary', wrap(req => cashShiftService.getShiftSummary(Number(req.params.id))));
+    appInstance.post('/api/cash-shifts/close', wrap(req => cashShiftService.closeShift(req.body)));
+    appInstance.get('/api/cash-shifts/:id/cut-pdf', async (req, res) => {
+        try {
+            const filePath = await cashShiftService.generateShiftCutPdf(Number(req.params.id));
+            res.download(filePath);
+        } catch (err) {
+            res.status(400).json({ ok: false, message: err.message });
+        }
+    });
+
+    // ─── API: Customers ───────────────────────────────────────────────────────
+    appInstance.get('/api/customers', wrap(req => customersService.listCustomers(req.query)));
+    appInstance.get('/api/customers/:id', wrap(req => {
+        const customer = customersService.getCustomerById(Number(req.params.id));
+        if (!customer) throw new Error('Cliente no encontrado.');
+        return customer;
+    }));
+    appInstance.post('/api/customers', wrap(req => customersService.createCustomer(req.body)));
+    appInstance.put('/api/customers/:id', wrap(req => customersService.updateCustomer(Number(req.params.id), req.body)));
+    appInstance.delete('/api/customers/:id', wrap(req => customersService.deleteCustomer(Number(req.params.id))));
+    appInstance.post('/api/customers/:id/payments', wrap(req => customersService.addCustomerPayment(Number(req.params.id), req.body)));
+
+    // ─── API: Customer Display ────────────────────────────────────────────────
+    appInstance.post('/api/pos/display', wrap(req => {
+        broadcast('pos:display_update', req.body || {});
+        return { ok: true };
     }));
 
     appInstance.put('/api/sales/:id/note', wrap(req => {
@@ -724,6 +788,10 @@ async function startAppServer(options = {}) {
 
     appInstance.get('/patron/:folio', (req, res) => {
         res.sendFile(path.join(clientDir, 'pattern.html'));
+    });
+
+    appInstance.get('/customer-display', (req, res) => {
+        res.sendFile(path.join(clientDir, 'customer-display.html'));
     });
 
     // ─── Catch-all: SPA fallback ──────────────────────────────────────────────

@@ -210,6 +210,51 @@
                     </div>
                 </div>
 
+                <div class="detail-card settings-card">
+                    <div class="settings-header">
+                        <div>
+                            <h3><i class="fa-solid fa-receipt" style="color: var(--primary-color);"></i> Tickets Térmicos, Impresión y Seguridad POS</h3>
+                            <p>Configura el tamaño de ticket para mostrador, impresión directa y tu PIN rápido de bloqueo.</p>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <div class="form-group settings-business-field">
+                            <label for="settings-ticket-format">Formato de ticket de venta</label>
+                            <select id="settings-ticket-format" class="select-input">
+                                <option value="a4">Carta / A4 (PDF estándar)</option>
+                                <option value="thermal80">Ticket Térmico 80mm</option>
+                                <option value="thermal58">Ticket Térmico 58mm</option>
+                            </select>
+                        </div>
+                        <div class="form-group settings-business-field electron-only">
+                            <label for="settings-ticket-printer">Impresora predeterminada</label>
+                            <select id="settings-ticket-printer" class="select-input">
+                                <option value="">Predeterminada del sistema</option>
+                            </select>
+                        </div>
+                        <div class="form-group settings-business-field">
+                            <label class="backup-toggle" style="margin-bottom: 0;">
+                                <input type="checkbox" id="settings-ticket-auto-print">
+                                <span>Imprimir ticket automáticamente al cobrar</span>
+                            </label>
+                        </div>
+                        <div class="form-group settings-business-field electron-only">
+                            <label class="backup-toggle" style="margin-bottom: 0;">
+                                <input type="checkbox" id="settings-ticket-silent-print">
+                                <span>Impresión térmica silenciosa (sin diálogo de Windows)</span>
+                            </label>
+                        </div>
+                        <div class="form-group settings-business-field">
+                            <label for="settings-pos-lock-pin">PIN de bloqueo rápido de Caja (Ctrl+L)</label>
+                            <input type="password" id="settings-pos-lock-pin" class="date-input" maxlength="12" placeholder="1234">
+                        </div>
+                        <div class="sale-cancel-actions settings-actions">
+                            <button type="button" class="btn btn-primary" id="btn-save-pos-settings"><i class="fa-solid fa-floppy-disk"></i> Guardar ajustes POS</button>
+                        </div>
+                        <div class="settings-status" id="settings-pos-status" aria-live="polite"></div>
+                    </div>
+                </div>
+
             </div><!-- /panel-general -->
 
             <!-- ── Pestaña: Servidores ── -->

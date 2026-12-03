@@ -2,12 +2,13 @@
     <div class="pos-shell">
         <!-- Barra superior de tickets en espera -->
         <div class="pos-tickets-bar" id="pos-tickets-bar">
-            <div class="pos-tickets-tabs" id="pos-tickets-list" role="tablist" aria-label="Tickets en espera">
-                <!-- Pestañas generadas por JS -->
-            </div>
+            <div class="pos-tickets-tabs" id="pos-tickets-list" role="tablist" aria-label="Tickets en espera"></div>
             <div class="pos-tickets-actions">
                 <button type="button" class="pos-mini-btn" id="btn-pos-new-ticket" title="Nuevo ticket en espera (Ctrl+T)">
                     <i class="fa-solid fa-plus"></i> Nuevo ticket
+                </button>
+                <button type="button" class="pos-mini-btn" id="btn-pos-reprint-last" title="Reimprimir último ticket (Ctrl+Shift+P)">
+                    <i class="fa-solid fa-print"></i> Reimprimir
                 </button>
                 <button type="button" class="pos-mini-btn" id="btn-pos-toggle-quick" title="Mostrar u ocultar panel rápido">
                     <i class="fa-solid fa-grip"></i> Rápidos
@@ -22,8 +23,11 @@
                 <span id="pos-last-sale-summary">Venta registrada</span>
             </div>
             <div class="pos-last-sale-actions">
+                <button type="button" class="btn btn-sm btn-primary" id="btn-pos-last-thermal">
+                    <i class="fa-solid fa-receipt"></i> Térmico
+                </button>
                 <button type="button" class="btn btn-sm btn-pdf" id="btn-pos-last-ticket">
-                    <i class="fa-solid fa-print"></i> Imprimir Ticket
+                    <i class="fa-solid fa-file-pdf"></i> PDF
                 </button>
                 <button type="button" class="btn btn-sm btn-wa" id="btn-pos-last-wa">
                     <i class="fa-brands fa-whatsapp"></i> WhatsApp
@@ -37,12 +41,12 @@
             </div>
         </div>
 
-        <!-- Barra de escaneo y búsqueda instantánea -->
+        <!-- Barra de escaneo y accesos operativos -->
         <div class="pos-entry-bar" id="pos-entry-bar">
             <div class="pos-entry-input-wrap">
                 <i class="fa-solid fa-barcode pos-entry-icon"></i>
                 <input type="text" id="sale-item-description" class="pos-entry-input"
-                    placeholder="Escanea código o escribe producto (ej. 2*P-0001 o cargador) y presiona Enter..."
+                    placeholder="Escanea código, escribe producto (ej. 2*P-0001) o folio de orden (F-XXXXXX) y Enter..."
                     autocomplete="off">
                 <div id="sale-autocomplete-list" class="autocomplete-suggestions" hidden></div>
             </div>
@@ -50,8 +54,23 @@
                 <button type="button" class="pos-action-btn" id="btn-pos-open-search" title="Buscar en inventario (F10)">
                     <i class="fa-solid fa-magnifying-glass"></i> Buscar <kbd>F10</kbd>
                 </button>
-                <button type="button" class="pos-action-btn" id="btn-pos-open-common" title="Agregar producto o servicio común (F11)">
-                    <i class="fa-solid fa-bolt"></i> Común <kbd>F11</kbd>
+                <button type="button" class="pos-action-btn" id="btn-pos-open-common" title="Producto o servicio común (Insert / Ctrl+B)">
+                    <i class="fa-solid fa-bolt"></i> Común <kbd>Ins</kbd>
+                </button>
+                <button type="button" class="pos-action-btn" id="btn-pos-price-check" title="Verificador de precios y ubicación (Alt+V)">
+                    <i class="fa-solid fa-tag"></i> Precio <kbd>Alt+V</kbd>
+                </button>
+                <button type="button" class="pos-action-btn" id="btn-pos-open-orders" title="Cobrar orden de reparación en Caja (Alt+O)">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> Orden <kbd>Alt+O</kbd>
+                </button>
+                <button type="button" class="pos-action-btn" id="btn-pos-open-shift" title="Turnos, movimientos y Corte de Caja (Alt+M)">
+                    <i class="fa-solid fa-vault"></i> Caja <kbd>Alt+M</kbd>
+                </button>
+                <button type="button" class="pos-action-btn" id="btn-pos-open-returns" title="Devolución parcial por folio (Alt+D)">
+                    <i class="fa-solid fa-rotate-left"></i> Devol. <kbd>Alt+D</kbd>
+                </button>
+                <button type="button" class="pos-action-btn" id="btn-pos-open-customers" title="Directorio de clientes y cuentas por cobrar">
+                    <i class="fa-solid fa-users"></i> Clientes
                 </button>
             </div>
         </div>
@@ -63,13 +82,14 @@
                     <table class="pos-cart-table">
                         <thead>
                             <tr>
-                                <th style="width: 105px;">Código</th>
+                                <th style="width: 98px;">Código</th>
                                 <th>Producto / Descripción</th>
-                                <th style="width: 115px;">Precio Unit.</th>
-                                <th style="width: 120px;">Cant.</th>
-                                <th style="width: 110px;">Importe</th>
-                                <th style="width: 105px;">Existencia</th>
-                                <th style="width: 48px; text-align: center;"></th>
+                                <th style="width: 105px;">Precio</th>
+                                <th style="width: 112px;">Cant.</th>
+                                <th style="width: 82px;">Desc.</th>
+                                <th style="width: 102px;">Importe</th>
+                                <th style="width: 96px;">Stock</th>
+                                <th style="width: 44px; text-align: center;"></th>
                             </tr>
                         </thead>
                         <tbody id="sale-cart-tbody"></tbody>
@@ -77,7 +97,7 @@
                     <div class="pos-cart-empty" id="pos-cart-empty">
                         <i class="fa-solid fa-cash-register"></i>
                         <strong>Ticket listo para vender</strong>
-                        <p>Escanea un código de barras, escribe el nombre arriba y pulsa <b>Enter</b>, usa <b>F10</b> para buscar o toca un botón del panel derecho.</p>
+                        <p>Escanea un código de barras, escribe producto o folio de orden (<b>F-XXXXXX</b>) y pulsa <b>Enter</b>, o usa <b>F10</b> / <b>Ins</b> / <b>Alt+V</b>.</p>
                     </div>
                 </div>
             </section>
@@ -91,13 +111,9 @@
                         <i class="fa-solid fa-star"></i> Frecuentes
                     </button>
                 </div>
-                <div class="pos-quick-categories" id="pos-quick-categories">
-                    <!-- Filtros de categoría generados por JS -->
-                </div>
+                <div class="pos-quick-categories" id="pos-quick-categories"></div>
                 <div class="pos-quick-grid-wrap">
-                    <div class="pos-quick-grid" id="pos-quick-grid">
-                        <!-- Tiles generados por JS -->
-                    </div>
+                    <div class="pos-quick-grid" id="pos-quick-grid"></div>
                 </div>
                 <div class="pos-quick-footer">
                     <button type="button" class="pos-quick-add-btn" id="btn-pos-add-custom-quick">
@@ -125,11 +141,12 @@
                 </div>
                 <div class="pos-footer-shortcuts">
                     <span class="pos-shortcut-chip"><kbd>F10</kbd> Buscar</span>
-                    <span class="pos-shortcut-chip"><kbd>F11</kbd> Común</span>
-                    <span class="pos-shortcut-chip"><kbd>Ctrl+T</kbd> Ticket</span>
-                    <span class="pos-shortcut-chip"><kbd>↑/↓</kbd> Seleccionar</span>
-                    <span class="pos-shortcut-chip"><kbd>+/-</kbd> Cantidad</span>
-                    <span class="pos-shortcut-chip"><kbd>Supr</kbd> Quitar</span>
+                    <span class="pos-shortcut-chip"><kbd>Ins</kbd> Común</span>
+                    <span class="pos-shortcut-chip"><kbd>Alt+V</kbd> Precio</span>
+                    <span class="pos-shortcut-chip"><kbd>Alt+O</kbd> Orden</span>
+                    <span class="pos-shortcut-chip"><kbd>Alt+M</kbd> Caja</span>
+                    <span class="pos-shortcut-chip"><kbd>Ctrl+L</kbd> Bloquear</span>
+                    <span class="pos-shortcut-chip"><kbd>↑/↓ +/-</kbd> Cant.</span>
                 </div>
             </div>
 
@@ -168,7 +185,7 @@
 
             <div>
                 <label style="display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">Método de pago</label>
-                <div class="pos-method-pills" id="pos-method-pills">
+                <div class="pos-method-pills pos-method-pills--5" id="pos-method-pills">
                     <button type="button" class="pos-method-btn active" data-method="Efectivo">
                         <i class="fa-solid fa-money-bill-1"></i> Efectivo
                     </button>
@@ -181,15 +198,20 @@
                     <button type="button" class="pos-method-btn" data-method="Mixto">
                         <i class="fa-solid fa-layer-group"></i> Mixto
                     </button>
+                    <button type="button" class="pos-method-btn" data-method="Crédito">
+                        <i class="fa-solid fa-hand-holding-dollar"></i> Crédito
+                    </button>
                 </div>
                 <select id="sale-payment-method" class="select-input" hidden aria-hidden="true">
                     <option value="Efectivo">Efectivo</option>
                     <option value="Transferencia">Transferencia</option>
                     <option value="Tarjeta">Tarjeta</option>
                     <option value="Mixto">Mixto</option>
+                    <option value="Crédito">Crédito</option>
                 </select>
             </div>
 
+            <!-- Bloque Efectivo -->
             <div class="pos-cash-box" id="sale-cash-received-group">
                 <div class="pos-cash-input-row">
                     <div class="pos-cash-field">
@@ -212,14 +234,77 @@
                 </div>
             </div>
 
+            <!-- Bloque Pago Mixto Real Desglosado -->
+            <div class="pos-cash-box" id="pos-mixed-payments-box" hidden>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong style="font-size: 0.84rem;">Desglose Pago Mixto</strong>
+                    <span id="pos-mixed-remaining" class="pos-mixed-remaining">Restante: $0.00</span>
+                </div>
+                <div class="pos-mixed-grid">
+                    <div class="pos-mixed-row">
+                        <label for="pos-mixed-cash"><i class="fa-solid fa-money-bill-1"></i> Efectivo ($)</label>
+                        <input type="number" step="0.5" min="0" id="pos-mixed-cash" placeholder="0.00">
+                        <button type="button" class="pos-mini-btn" id="btn-mixed-fill-cash">Resto</button>
+                    </div>
+                    <div class="pos-mixed-row">
+                        <label for="pos-mixed-card"><i class="fa-solid fa-credit-card"></i> Tarjeta ($)</label>
+                        <input type="number" step="0.5" min="0" id="pos-mixed-card" placeholder="0.00">
+                        <button type="button" class="pos-mini-btn" id="btn-mixed-fill-card">Resto</button>
+                    </div>
+                    <div class="pos-mixed-row">
+                        <label for="pos-mixed-transfer"><i class="fa-solid fa-building-columns"></i> Transfer. ($)</label>
+                        <input type="number" step="0.5" min="0" id="pos-mixed-transfer" placeholder="0.00">
+                        <button type="button" class="pos-mini-btn" id="btn-mixed-fill-transfer">Resto</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bloque Crédito / Fiado -->
+            <div class="pos-cash-box" id="pos-credit-box" hidden>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                    <strong style="font-size: 0.84rem;">Cliente para crédito / fiado *</strong>
+                    <button type="button" class="pos-mini-btn" id="btn-credit-manage-customers">
+                        <i class="fa-solid fa-user-plus"></i> Nuevo / Directorio
+                    </button>
+                </div>
+                <select id="pos-credit-customer-select" class="select-input">
+                    <option value="">Selecciona un cliente...</option>
+                </select>
+                <div id="pos-credit-customer-info" style="font-size: 0.8rem; color: var(--text-muted);">
+                    Solo obligatorio para ventas a crédito.
+                </div>
+                <div class="pos-cash-input-row">
+                    <div class="pos-cash-field">
+                        <label for="pos-credit-advance">Anticipo en efectivo (Opcional)</label>
+                        <input type="number" step="1" min="0" id="pos-credit-advance" placeholder="0.00" style="height: 38px; font-size: 1rem;">
+                    </div>
+                    <div class="pos-change-box" style="padding: 6px 10px;">
+                        <span>Queda a cuenta</span>
+                        <strong style="font-size: 1.15rem;">$<span id="pos-credit-balance-preview">0.00</span></strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Descuento rápido y datos opcionales del cliente -->
+            <div class="pos-discount-pills-row">
+                <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);">Desc. rápido:</span>
+                <button type="button" class="pos-cat-pill" data-quick-discount="5%">-5%</button>
+                <button type="button" class="pos-cat-pill" data-quick-discount="10%">-10%</button>
+                <button type="button" class="pos-cat-pill" data-quick-discount="15%">-15%</button>
+                <button type="button" class="pos-cat-pill" data-quick-discount="round">Redondear</button>
+                <button type="button" class="pos-cat-pill" data-quick-discount="0">Sin desc.</button>
+            </div>
+
             <div class="pos-checkout-extra">
                 <div class="form-group">
                     <label for="sale-discount">Descuento ($)</label>
                     <input type="number" step="1" min="0" id="sale-discount" class="date-input" placeholder="0">
                 </div>
-                <div class="form-group">
-                    <label for="sale-customer-name">Cliente</label>
-                    <input type="text" id="sale-customer-name" placeholder="Público general">
+                <div class="form-group" style="position: relative;">
+                    <label for="sale-customer-name">Cliente <small style="opacity:0.7;">(Opcional)</small></label>
+                    <input type="hidden" id="sale-customer-id">
+                    <input type="text" id="sale-customer-name" placeholder="Público general" autocomplete="off">
+                    <div id="pos-customer-autocomplete" class="autocomplete-suggestions" hidden></div>
                 </div>
                 <div class="form-group">
                     <label for="sale-customer-phone">Teléfono</label>
@@ -233,13 +318,14 @@
             </div>
 
             <div class="pos-modal-actions">
-                <button type="button" class="btn btn-secondary" data-close-pos-modal="checkout">
-                    Cancelar (Esc)
+                <button type="button" class="btn btn-secondary" data-close-pos-modal="checkout">Cancelar (Esc)</button>
+                <button type="button" class="btn btn-secondary" id="btn-complete-sale-thermal" title="Cobrar e imprimir en impresora térmica">
+                    <i class="fa-solid fa-receipt"></i> Térmico
                 </button>
                 <button type="button" class="btn btn-primary" id="btn-complete-sale-print" title="Cobrar y generar PDF del ticket (Ctrl+P)">
-                    <i class="fa-solid fa-print"></i> Cobrar e Imprimir
+                    <i class="fa-solid fa-print"></i> Cobrar + PDF
                 </button>
-                <button type="button" class="btn btn-success" id="btn-complete-sale" style="min-width: 170px; font-weight: 800;">
+                <button type="button" class="btn btn-success" id="btn-complete-sale" style="min-width: 150px; font-weight: 800;">
                     <i class="fa-solid fa-check"></i> Cobrar (Enter)
                 </button>
             </div>
@@ -282,12 +368,12 @@
         </div>
     </div>
 
-    <!-- MODAL: Producto / Servicio Común (F11) -->
+    <!-- MODAL: Producto / Servicio Común (Insert / Ctrl+B) -->
     <div class="pos-modal" id="pos-common-modal" hidden>
         <div class="pos-modal-backdrop" data-close-pos-modal="common"></div>
         <div class="pos-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pos-common-title" style="width: min(440px, 100%);">
             <div class="pos-modal-header">
-                <h3 id="pos-common-title"><i class="fa-solid fa-bolt" style="color: var(--warning);"></i> Producto o servicio rápido (F11)</h3>
+                <h3 id="pos-common-title"><i class="fa-solid fa-bolt" style="color: var(--warning);"></i> Producto o servicio rápido</h3>
                 <button type="button" class="btn btn-icon btn-secondary" data-close-pos-modal="common" aria-label="Cerrar">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -315,6 +401,277 @@
                 <button type="button" class="btn btn-primary" id="btn-add-sale-item">
                     <i class="fa-solid fa-plus"></i> Agregar al ticket (Enter)
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Verificador de Precios, Stock y Ubicación (Alt+V) -->
+    <div class="pos-modal" id="pos-price-check-modal" hidden>
+        <div class="pos-modal-backdrop" data-close-pos-modal="price-check"></div>
+        <div class="pos-modal-dialog" role="dialog" aria-modal="true" style="width: min(500px, 100%);">
+            <div class="pos-modal-header">
+                <h3><i class="fa-solid fa-tag" style="color: var(--primary-color);"></i> Verificador de Precios (Alt+V)</h3>
+                <button type="button" class="btn btn-icon btn-secondary" data-close-pos-modal="price-check" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <input type="text" id="pos-price-check-input" class="pos-entry-input" style="padding-left: 12px;"
+                placeholder="Escanea código o escribe nombre del producto..." autocomplete="off">
+            <div id="pos-price-check-result" class="pos-price-check-card">
+                <p style="color: var(--text-muted); text-align: center; margin: 12px 0;">Escanea o busca un producto para consultar precio, mayoreo, stock y ubicación.</p>
+            </div>
+            <div class="pos-modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-pos-modal="price-check">Cerrar (Esc)</button>
+                <button type="button" class="btn btn-success" id="btn-price-check-add" disabled>
+                    <i class="fa-solid fa-cart-plus"></i> Agregar al ticket (Enter)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Turnos, Movimientos y Corte de Caja X/Z (Alt+M) -->
+    <div class="pos-modal" id="pos-shift-modal" hidden>
+        <div class="pos-modal-backdrop" data-close-pos-modal="shift"></div>
+        <div class="pos-modal-dialog pos-modal-dialog--wide" role="dialog" aria-modal="true">
+            <div class="pos-modal-header">
+                <h3><i class="fa-solid fa-vault" style="color: var(--primary-color);"></i> Turno y Corte de Caja (Alt+M)</h3>
+                <button type="button" class="btn btn-icon btn-secondary" data-close-pos-modal="shift" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="pos-shift-open-section" hidden>
+                <div class="pos-cash-box">
+                    <h4 style="margin: 0 0 8px;">Abrir nuevo turno de caja</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="pos-shift-opening-cash">Fondo inicial en efectivo ($)</label>
+                            <input type="number" step="1" min="0" id="pos-shift-opening-cash" class="date-input" value="0">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="pos-shift-opened-by">Cajero / Responsable</label>
+                            <input type="text" id="pos-shift-opened-by" class="date-input" value="Cajero">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin: 8px 0 0;">
+                        <label for="pos-shift-open-notes">Notas de apertura</label>
+                        <input type="text" id="pos-shift-open-notes" class="date-input" placeholder="Opcional">
+                    </div>
+                    <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+                        <button type="button" class="btn btn-success" id="btn-shift-open"><i class="fa-solid fa-play"></i> Abrir Turno</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pos-shift-active-section" hidden>
+                <div class="pos-shift-grid">
+                    <div class="pos-cash-box" style="gap: 6px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>Resumen en vivo (Corte X)</strong>
+                            <span id="pos-shift-badge-info" class="badge badge-success">Abierto</span>
+                        </div>
+                        <div class="pos-shift-summary-list" id="pos-shift-summary-list"></div>
+                        <div style="display: flex; gap: 6px; margin-top: 6px;">
+                            <button type="button" class="btn btn-sm btn-secondary" id="btn-shift-cut-pdf"><i class="fa-solid fa-file-pdf"></i> PDF Corte X</button>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div class="pos-cash-box" style="gap: 8px;">
+                            <strong>Entrada / Salida rápida de efectivo</strong>
+                            <div style="display: grid; grid-template-columns: 110px 1fr; gap: 6px;">
+                                <select id="pos-mov-type" class="select-input">
+                                    <option value="Salida">Salida (-)</option>
+                                    <option value="Entrada">Entrada (+)</option>
+                                </select>
+                                <input type="number" step="1" min="0.5" id="pos-mov-amount" placeholder="Monto $">
+                            </div>
+                            <div style="display: flex; gap: 6px;">
+                                <input type="text" id="pos-mov-reason" placeholder="Concepto (ej. Pago proveedor, morralla)" style="flex: 1;">
+                                <button type="button" class="btn btn-primary btn-sm" id="btn-shift-movement">Registrar</button>
+                            </div>
+                        </div>
+
+                        <div class="pos-cash-box" style="gap: 8px;">
+                            <strong>Arqueo y Cierre de Turno (Corte Z)</strong>
+                            <div class="pos-denom-grid">
+                                <label>$1000 × <input type="number" min="0" data-denom="1000" placeholder="0"></label>
+                                <label>$500 × <input type="number" min="0" data-denom="500" placeholder="0"></label>
+                                <label>$200 × <input type="number" min="0" data-denom="200" placeholder="0"></label>
+                                <label>$100 × <input type="number" min="0" data-denom="100" placeholder="0"></label>
+                                <label>$50 × <input type="number" min="0" data-denom="50" placeholder="0"></label>
+                                <label>$20 × <input type="number" min="0" data-denom="20" placeholder="0"></label>
+                                <label>Monedas $ <input type="number" min="0" step="0.5" data-denom="1" placeholder="0"></label>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label for="pos-shift-counted-cash">Efectivo contado ($)</label>
+                                    <input type="number" step="0.5" min="0" id="pos-shift-counted-cash" placeholder="0.00">
+                                </div>
+                                <div id="pos-shift-diff-box" class="pos-change-box" style="padding: 6px 10px;">
+                                    <span>Diferencia</span>
+                                    <strong id="pos-shift-diff-val" style="font-size: 1.1rem;">$0.00</strong>
+                                </div>
+                            </div>
+                            <input type="text" id="pos-shift-close-notes" placeholder="Notas de cierre (opcional)">
+                            <button type="button" class="btn btn-danger" id="btn-shift-close"><i class="fa-solid fa-lock"></i> Cerrar Turno (Corte Z)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 4px;">
+                <strong style="font-size: 0.84rem; color: var(--text-muted);">Últimos turnos</strong>
+                <div id="pos-shift-history-list" class="pos-shift-history"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Devoluciones Parciales (Alt+D) -->
+    <div class="pos-modal" id="pos-return-modal" hidden>
+        <div class="pos-modal-backdrop" data-close-pos-modal="return"></div>
+        <div class="pos-modal-dialog pos-modal-dialog--wide" role="dialog" aria-modal="true">
+            <div class="pos-modal-header">
+                <h3><i class="fa-solid fa-rotate-left" style="color: var(--warning);"></i> Devolución parcial de venta (Alt+D)</h3>
+                <button type="button" class="btn btn-icon btn-secondary" data-close-pos-modal="return" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="pos-return-folio-input" class="pos-entry-input" style="padding-left: 12px;" placeholder="Escribe folio de venta (ej. V-2026-0001)">
+                <button type="button" class="btn btn-primary" id="btn-pos-return-lookup">Buscar</button>
+            </div>
+            <div id="pos-return-sale-info" style="font-size: 0.85rem; color: var(--text-muted);"></div>
+            <div class="pos-search-table-wrap">
+                <table class="data-table" style="min-width: 540px;">
+                    <thead>
+                        <tr>
+                            <th>Artículo</th>
+                            <th>Vendido</th>
+                            <th>Ya dev.</th>
+                            <th>Devolver</th>
+                            <th>Reembolso</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pos-return-items-tbody"></tbody>
+                </table>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;">
+                <input type="text" id="pos-return-reason" placeholder="Motivo de devolución (ej. Cambio de modelo, defecto)" style="height: 38px; padding: 6px 10px;">
+                <label class="backup-toggle" style="min-height: 38px; padding: 6px 12px;">
+                    <input type="checkbox" id="pos-return-restock" checked>
+                    <span>Reintegrar al stock</span>
+                </label>
+            </div>
+            <div class="pos-modal-actions">
+                <strong style="margin-right: auto; font-size: 1.05rem;">Total a reembolsar: $<span id="pos-return-total">0.00</span></strong>
+                <button type="button" class="btn btn-secondary" data-close-pos-modal="return">Cancelar</button>
+                <button type="button" class="btn btn-warning" id="btn-pos-return-submit"><i class="fa-solid fa-check"></i> Confirmar Devolución</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Cobrar Orden de Taller en Caja (Alt+O) -->
+    <div class="pos-modal" id="pos-order-charge-modal" hidden>
+        <div class="pos-modal-backdrop" data-close-pos-modal="order-charge"></div>
+        <div class="pos-modal-dialog pos-modal-dialog--wide" role="dialog" aria-modal="true">
+            <div class="pos-modal-header">
+                <h3><i class="fa-solid fa-screwdriver-wrench" style="color: var(--primary-color);"></i> Cobrar orden de reparación en Caja (Alt+O)</h3>
+                <button type="button" class="btn btn-icon btn-secondary" data-close-pos-modal="order-charge" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <input type="text" id="pos-order-search-input" class="pos-entry-input" style="padding-left: 12px; flex: 1;"
+                    placeholder="Buscar por folio (F-XXXXXX), cliente o equipo...">
+                <label class="backup-toggle" style="min-height: 40px; padding: 6px 12px;">
+                    <input type="checkbox" id="pos-order-deliver-check" checked>
+                    <span>Marcar como Entregada al cobrar</span>
+                </label>
+            </div>
+            <div class="pos-search-table-wrap">
+                <table class="data-table" style="min-width: 580px;">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Cliente</th>
+                            <th>Equipo</th>
+                            <th>Estado</th>
+                            <th>Saldo Pend.</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pos-order-charge-tbody"></tbody>
+                </table>
+            </div>
+            <div class="pos-modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-pos-modal="order-charge">Cerrar (Esc)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Directorio de Clientes Frecuentes y Fiado -->
+    <div class="pos-modal" id="pos-customers-modal" hidden>
+        <div class="pos-modal-backdrop" data-close-pos-modal="customers"></div>
+        <div class="pos-modal-dialog pos-modal-dialog--wide" role="dialog" aria-modal="true" style="width: min(860px, 100%);">
+            <div class="pos-modal-header">
+                <h3><i class="fa-solid fa-users" style="color: var(--primary-color);"></i> Clientes Frecuentes y Cuentas por Cobrar</h3>
+                <button type="button" class="btn btn-icon btn-secondary" data-close-pos-modal="customers" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="pos-customers-layout">
+                <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;">
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="text" id="pos-customers-search" placeholder="Buscar cliente o teléfono..." style="flex: 1; height: 36px; padding: 6px 10px;">
+                        <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; white-space: nowrap;">
+                            <input type="checkbox" id="pos-customers-only-debt"> Solo con saldo
+                        </label>
+                        <button type="button" class="btn btn-sm btn-primary" id="btn-pc-new"><i class="fa-solid fa-plus"></i> Nuevo</button>
+                    </div>
+                    <div class="pos-search-table-wrap" style="max-height: 310px;">
+                        <table class="data-table" style="min-width: 420px;">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Teléfono</th>
+                                    <th>Saldo</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pos-customers-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div class="pos-cash-box" style="gap: 8px;">
+                        <strong id="pc-form-title" style="font-size: 0.86rem;">Nuevo / Editar Cliente</strong>
+                        <input type="hidden" id="pc-id">
+                        <input type="text" id="pc-name" placeholder="Nombre completo *">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                            <input type="text" id="pc-phone" placeholder="Teléfono">
+                            <input type="number" step="50" min="0" id="pc-limit" placeholder="Límite crédito ($)">
+                        </div>
+                        <input type="text" id="pc-notes" placeholder="Notas (opcional)">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-pc-save"><i class="fa-solid fa-save"></i> Guardar Cliente</button>
+                    </div>
+
+                    <div class="pos-cash-box" id="pos-customer-pay-box" hidden style="gap: 8px;">
+                        <strong style="font-size: 0.86rem;">Registrar Abono a Cuenta (<span id="pc-selected-balance">$0.00</span>)</strong>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+                            <input type="number" step="1" min="0.5" id="pc-pay-amount" placeholder="Monto abono $">
+                            <select id="pc-pay-method" class="select-input">
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Transferencia">Transferencia</option>
+                                <option value="Tarjeta">Tarjeta</option>
+                            </select>
+                        </div>
+                        <input type="text" id="pc-pay-note" placeholder="Nota del abono (opcional)">
+                        <button type="button" class="btn btn-success btn-sm" id="btn-pc-add-payment"><i class="fa-solid fa-hand-holding-dollar"></i> Aplicar Abono</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

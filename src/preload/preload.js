@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
     orders: {
         list: (filters) => ipcRenderer.invoke('orders:list', filters),
         get: (id) => ipcRenderer.invoke('orders:get', id),
+        getByFolio: (folio) => ipcRenderer.invoke('orders:getByFolio', folio),
         create: (data) => ipcRenderer.invoke('orders:create', data),
         update: (id, data) => ipcRenderer.invoke('orders:update', id, data),
         listPayments: (id) => ipcRenderer.invoke('orders:listPayments', id),
@@ -24,10 +25,35 @@ contextBridge.exposeInMainWorld('api', {
         list: (filters) => ipcRenderer.invoke('sales:list', filters),
         get: (id) => ipcRenderer.invoke('sales:get', id),
         create: (data) => ipcRenderer.invoke('sales:create', data),
-        cancel: (id, reason) => ipcRenderer.invoke('sales:cancel', id, reason),
-        generateTicket: (sale) => ipcRenderer.invoke('sales:generateTicket', sale),
+        cancel: (id, reason, options) => ipcRenderer.invoke('sales:cancel', id, reason, options),
+        createReturn: (saleId, payload) => ipcRenderer.invoke('sales:createReturn', saleId, payload),
+        generateTicket: (sale, options) => ipcRenderer.invoke('sales:generateTicket', sale, options),
+        printThermal: (sale, options) => ipcRenderer.invoke('sales:printThermal', sale, options),
         openWhatsApp: (sale) => ipcRenderer.invoke('sales:openWhatsApp', sale),
         updateNote: (id, note) => ipcRenderer.invoke('sales:updateNote', id, note)
+    },
+    printers: {
+        list: () => ipcRenderer.invoke('printers:list')
+    },
+    cashShift: {
+        getActive: () => ipcRenderer.invoke('cashShift:getActive'),
+        list: (limit) => ipcRenderer.invoke('cashShift:list', limit),
+        open: (data) => ipcRenderer.invoke('cashShift:open', data),
+        addMovement: (data) => ipcRenderer.invoke('cashShift:addMovement', data),
+        getSummary: (shiftId) => ipcRenderer.invoke('cashShift:getSummary', shiftId),
+        close: (data) => ipcRenderer.invoke('cashShift:close', data),
+        generateCutPdf: (shiftId) => ipcRenderer.invoke('cashShift:generateCutPdf', shiftId)
+    },
+    customers: {
+        list: (filters) => ipcRenderer.invoke('customers:list', filters),
+        get: (id) => ipcRenderer.invoke('customers:get', id),
+        create: (data) => ipcRenderer.invoke('customers:create', data),
+        update: (id, data) => ipcRenderer.invoke('customers:update', id, data),
+        delete: (id) => ipcRenderer.invoke('customers:delete', id),
+        addPayment: (customerId, payload) => ipcRenderer.invoke('customers:addPayment', customerId, payload)
+    },
+    posDisplay: {
+        update: (payload) => ipcRenderer.invoke('posDisplay:update', payload)
     },
     quotations: {
         list: (filters) => ipcRenderer.invoke('quotations:list', filters),
@@ -117,7 +143,9 @@ contextBridge.exposeInMainWorld('api', {
         relaunch: () => ipcRenderer.invoke('app:relaunch'),
         setZoom: (factor) => ipcRenderer.invoke('app:setZoom', factor),
         getZoom: () => ipcRenderer.invoke('app:getZoom'),
-        setFullscreen: (fullscreen) => ipcRenderer.invoke('app:setFullscreen', fullscreen)
+        setFullscreen: (fullscreen) => ipcRenderer.invoke('app:setFullscreen', fullscreen),
+        isFullscreen: () => ipcRenderer.invoke('app:isFullscreen'),
+        toggleFullscreen: () => ipcRenderer.invoke('app:toggleFullscreen')
     },
     config: {
         get: () => ipcRenderer.invoke('config:get'),

@@ -88,6 +88,8 @@ function createProduct(productData = {}) {
     const minStock = Math.max(0, Number(productData.min_stock) || 0);
     const costPrice = Math.max(0, Number(productData.cost_price) || 0);
     const salePrice = Math.max(0, Number(productData.sale_price) || 0);
+    const wholesalePrice = Math.max(0, Number(productData.wholesale_price) || 0);
+    const wholesaleMinQty = Math.max(0, Number(productData.wholesale_min_qty) || 0);
 
     const transaction = db.transaction(() => {
         let code = String(productData.code || '').trim();
@@ -103,9 +105,9 @@ function createProduct(productData = {}) {
 
         const info = db.prepare(`
             INSERT INTO inventory (
-                code, name, description, category, stock, min_stock, cost_price, sale_price, location, created_at, updated_at
+                code, name, description, category, stock, min_stock, cost_price, sale_price, wholesale_price, wholesale_min_qty, location, created_at, updated_at
             ) VALUES (
-                @code, @name, @description, @category, @stock, @min_stock, @cost_price, @sale_price, @location, @created_at, @updated_at
+                @code, @name, @description, @category, @stock, @min_stock, @cost_price, @sale_price, @wholesale_price, @wholesale_min_qty, @location, @created_at, @updated_at
             )
         `).run({
             code,
@@ -116,6 +118,8 @@ function createProduct(productData = {}) {
             min_stock: minStock,
             cost_price: costPrice,
             sale_price: salePrice,
+            wholesale_price: wholesalePrice,
+            wholesale_min_qty: wholesaleMinQty,
             location,
             created_at: now,
             updated_at: now
@@ -166,6 +170,8 @@ function updateProduct(id, productData = {}) {
     const minStock = Math.max(0, Number(productData.min_stock) || 0);
     const costPrice = Math.max(0, Number(productData.cost_price) || 0);
     const salePrice = Math.max(0, Number(productData.sale_price) || 0);
+    const wholesalePrice = Math.max(0, Number(productData.wholesale_price) || 0);
+    const wholesaleMinQty = Math.max(0, Number(productData.wholesale_min_qty) || 0);
     
     // El stock se maneja con movimientos, pero si viene un ajuste directo:
     const newStock = Math.max(0, Number(productData.stock) || 0);
@@ -181,6 +187,8 @@ function updateProduct(id, productData = {}) {
                 min_stock = @min_stock,
                 cost_price = @cost_price,
                 sale_price = @sale_price,
+                wholesale_price = @wholesale_price,
+                wholesale_min_qty = @wholesale_min_qty,
                 location = @location,
                 updated_at = @updated_at
             WHERE id = @id
@@ -193,6 +201,8 @@ function updateProduct(id, productData = {}) {
             min_stock: minStock,
             cost_price: costPrice,
             sale_price: salePrice,
+            wholesale_price: wholesalePrice,
+            wholesale_min_qty: wholesaleMinQty,
             location,
             updated_at: now
         });

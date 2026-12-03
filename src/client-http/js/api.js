@@ -246,6 +246,7 @@ const api = {
     orders: {
         list:           (filters) => get(`/api/orders?${new URLSearchParams(filters || {})}`),
         get:            (id) => get(`/api/orders/${id}`),
+        getByFolio:     (folio) => get(`/api/orders/folio/${encodeURIComponent(folio)}`),
         create:         (data) => post('/api/orders', data),
         update:         (id, data) => put(`/api/orders/${id}`, data),
         listPayments:   (id) => get(`/api/orders/${id}/payments`),
@@ -265,10 +266,76 @@ const api = {
         list:           (filters) => get(`/api/sales?${new URLSearchParams(filters || {})}`),
         get:            (id) => get(`/api/sales/${id}`),
         create:         (data) => post('/api/sales', data),
-        cancel:         (id, reason) => post(`/api/sales/${id}/cancel`, { reason }),
+        cancel:         (id, reason, options) => post(`/api/sales/${id}/cancel`, { reason, ...(options || {}) }),
+        createReturn:   (saleId, payload) => post(`/api/sales/${saleId}/returns`, payload),
         generateTicket: (sale) => downloadBlob(`/api/sales/${sale.id}/ticket-pdf`, `Ticket_${sale.folio}.pdf`),
+        printThermal:   async (sale, options = {}) => {
+            const token = getStoredToken();
+            const widthParam = options.format === 'thermal58' ? '58' : '80';
+            const headers = token ? { Authorization: `Bearer ${token}` } : {};
+            const res = await fetch(`${BASE}/api/sales/${sale.id}/thermal-html?width=${widthParam}`, { headers, credentials: 'same-origin' });
+            if (!res.ok) throw new Error('No se pudo cargar el ticket térmico.');
+            const html = await res.text();
+            const win = window.open('', '_blank', 'width=360,height=640');
+            if (!win) throw new Error('Permite las ventanas emergentes para imprimir.');
+            win.document.write(html);
+            win.document.close();
+            setTimeout(() => { win.focus(); win.print(); }, 250);
+            return true;
+        },
         openWhatsApp:   () => { showToast('WhatsApp no disponible en el cliente web.', 'warning'); return Promise.reject(new Error('Not available')); },
         updateNote:     (id, note) => put(`/api/sales/${id}/note`, { note })
+    },
+
+    printers: {
+        list: () => Promise.resolve([])
+    },
+
+    cashShift: {
+        getActive:      () => get('/api/cash-shifts/active'),
+        list:           (limit = 30) => get(`/api/cash-shifts?limit=${limit}`),
+        open:           (data) => post('/api/cash-shifts/open', data),
+        addMovement:    (data) => post('/api/cash-shifts/movement', data),
+        getSummary:     (id) => get(`/api/cash-shifts/${id}/summary`),
+        close:          (data) => post('/api/cash-shifts/close', data),
+        generateCutPdf: (id) => downloadBlob(`/api/cash-shifts/${id}/cut-pdf`, `Corte_Caja_T${id}.pdf`)
+    },
+
+    customers: {
+        list:       (filters) => get(`/api/customers?${new URLSearchParams(filters || {})}`),
+        get:        (id) => get(`/api/customers/${id}`),
+        create:     (data) => post('/api/customers', data),
+        update:     (id, data) => put(`/api/customers/${id}`, data),
+        delete:     (id) => del(`/api/customers/${id}`),
+        addPayment: (customerId, payload) => post(`/api/customers/${customerId}/payments`, payload)
+    },
+
+    posDisplay: {
+        update: (payload) => post('/api/pos/display', payload).catch(() => {})
+    },
+
+    app: {
+        isFullscreen: () => Promise.resolve(Boolean(document.fullscreenElement)),
+        setFullscreen: async (fullscreen) => {
+            try {
+                if (fullscreen && !document.fullscreenElement) {
+                    await document.documentElement.requestFullscreen();
+                } else if (!fullscreen && document.fullscreenElement) {
+                    await document.exitFullscreen();
+                }
+            } catch (_) {}
+            return Boolean(document.fullscreenElement);
+        },
+        toggleFullscreen: async () => {
+            try {
+                if (document.fullscreenElement) {
+                    await document.exitFullscreen();
+                } else {
+                    await document.documentElement.requestFullscreen();
+                }
+            } catch (_) {}
+            return Boolean(document.fullscreenElement);
+        }
     },
 
     // Quotations

@@ -17,8 +17,10 @@ const reportsService = require('./reports.service');
 const inventoryService = require('./inventory.service');
 const inventoryServerService = require('./inventory-server.service');
 const appServerService = require('./app-server.service');
+const cashShiftService = require('./cash-shift.service');
+const customersService = require('./customers.service');
 const configService = require('./config.service');
-const { app } = require('electron');
+const { app, BrowserWindow } = require('electron');
 
 /**
  * Inicializa todos los controladores de eventos IPC (Inter-Process Communication).
@@ -38,6 +40,14 @@ function initIpcHandlers(getMainWindow, mode = 'full') {
 
     ipcMain.handle('orders:get', (event, id) => {
         const order = ordersService.getOrderById(id);
+        if (order) order.warranty_status = ordersService.calculateWarrantyStatus(order);
+        return order;
+    });
+
+    ipcMain.handle('orders:getByFolio', (event, folio) => {
+        const clean = String(folio || '').trim().toUpperCase();
+        if (!clean) return null;
+        const order = ordersService.getOrderByFolio(clean);
         if (order) order.warranty_status = ordersService.calculateWarrantyStatus(order);
         return order;
     });
@@ -99,14 +109,98 @@ function initIpcHandlers(getMainWindow, mode = 'full') {
         return salesService.createSale(data);
     });
 
-    ipcMain.handle('sales:cancel', (event, id, reason) => {
-        return salesService.cancelSale(id, reason);
+    ipcMain.handle('sales:cancel', (event, id, reason, options) => {
+        return salesService.cancelSale(id, reason, options);
     });
 
-    ipcMain.handle('sales:generateTicket', async (event, sale) => {
-        const filePath = await salesService.generateSaleTicket(sale);
+    ipcMain.handle('sales:createReturn', (event, saleId, payload) => {
+        return salesService.createSaleReturn(saleId, payload);
+    });
+
+    ipcMain.handle('sales:generateTicket', async (event, sale, options) => {
+        const filePath = await salesService.generateSaleTicket(sale, options);
         shell.openPath(filePath);
         return filePath;
+    });
+
+    ipcMain.handle('sales:printThermal', async (event, sale, options = {}) => {
+        const appSettings = settingsService.getAppSettings();
+        const format = options.format || (appSettings.ticket_format === 'thermal58' ? 'thermal58' : 'thermal80');
+        const widthMm = format === 'thermal58' ? 58 : 80;
+        const html = salesService.generateThermalTicketHtml(sale, widthMm);
+
+        const printWin = new BrowserWindow({
+            show: false,
+            width: 340,
+            height: 640,
+            webPreferences: {
+                nodeIntegration: false,
+                contextIsolation: true
+            }
+        });
+
+        try {
+            await printWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+            const silent = options.silent !== undefined ? Boolean(options.silent) : Boolean(appSettings.ticket_silent_print);
+            const deviceName = options.deviceName || appSettings.ticket_printer || undefined;
+
+            await new Promise((resolve, reject) => {
+                printWin.webContents.print(
+                    {
+                        silent,
+                        printBackground: true,
+                        deviceName: deviceName || undefined,
+                        margins: { marginType: 'none' }
+                    },
+                    (success, failureReason) => {
+                        if (success) resolve(true);
+                        else reject(new Error(failureReason || 'Impresión cancelada o fallida.'));
+                    }
+                );
+            });
+            return true;
+        } finally {
+            if (!printWin.isDestroyed()) {
+                printWin.close();
+            }
+        }
+    });
+
+    ipcMain.handle('printers:list', async () => {
+        const mainWindow = getMainWindow();
+        if (!mainWindow || mainWindow.isDestroyed()) return [];
+        try {
+            return await mainWindow.webContents.getPrintersAsync();
+        } catch (_) {
+            return [];
+        }
+    });
+
+    // Cash Shifts (Turnos y Corte de Caja)
+    ipcMain.handle('cashShift:getActive', () => cashShiftService.getActiveShift());
+    ipcMain.handle('cashShift:list', (event, limit) => cashShiftService.listShifts(limit));
+    ipcMain.handle('cashShift:open', (event, data) => cashShiftService.openShift(data));
+    ipcMain.handle('cashShift:addMovement', (event, data) => cashShiftService.addMovement(data));
+    ipcMain.handle('cashShift:getSummary', (event, shiftId) => cashShiftService.getShiftSummary(shiftId));
+    ipcMain.handle('cashShift:close', (event, data) => cashShiftService.closeShift(data));
+    ipcMain.handle('cashShift:generateCutPdf', async (event, shiftId) => {
+        const filePath = await cashShiftService.generateShiftCutPdf(shiftId);
+        shell.openPath(filePath);
+        return filePath;
+    });
+
+    // Customers (Clientes frecuentes y Fiado)
+    ipcMain.handle('customers:list', (event, filters) => customersService.listCustomers(filters));
+    ipcMain.handle('customers:get', (event, id) => customersService.getCustomerById(id));
+    ipcMain.handle('customers:create', (event, data) => customersService.createCustomer(data));
+    ipcMain.handle('customers:update', (event, id, data) => customersService.updateCustomer(id, data));
+    ipcMain.handle('customers:delete', (event, id) => customersService.deleteCustomer(id));
+    ipcMain.handle('customers:addPayment', (event, customerId, payload) => customersService.addCustomerPayment(customerId, payload));
+
+    // Customer Display broadcast
+    ipcMain.handle('posDisplay:update', (event, payload) => {
+        appServerService.broadcast('pos:display_update', payload || {});
+        return true;
     });
 
     ipcMain.handle('sales:openWhatsApp', (event, sale) => {
@@ -488,8 +582,23 @@ function initIpcHandlers(getMainWindow, mode = 'full') {
 
     ipcMain.handle('app:setFullscreen', (event, fullscreen) => {
         const mainWindow = getMainWindow();
-        if (!mainWindow || mainWindow.isDestroyed()) return;
+        if (!mainWindow || mainWindow.isDestroyed()) return false;
         mainWindow.setFullScreen(Boolean(fullscreen));
+        return mainWindow.isFullScreen();
+    });
+
+    ipcMain.handle('app:isFullscreen', () => {
+        const mainWindow = getMainWindow();
+        if (!mainWindow || mainWindow.isDestroyed()) return false;
+        return mainWindow.isFullScreen();
+    });
+
+    ipcMain.handle('app:toggleFullscreen', () => {
+        const mainWindow = getMainWindow();
+        if (!mainWindow || mainWindow.isDestroyed()) return false;
+        const next = !mainWindow.isFullScreen();
+        mainWindow.setFullScreen(next);
+        return next;
     });
 
     ipcMain.handle('config:get', () => {

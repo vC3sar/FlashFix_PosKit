@@ -2,6 +2,8 @@ const { getDb } = require('./database');
 
 const DEFAULT_BUSINESS_NAME = 'ReparaCell Cabada';
 const DEFAULT_THEME_MODE = 'system';
+const DEFAULT_TICKET_FORMAT = 'a4';
+const DEFAULT_POS_LOCK_PIN = '1234';
 const DEFAULT_BACKUP_MAX = 10;
 const DEFAULT_BACKUP_AUTO_ENABLED = true;
 const DEFAULT_PDF_FOOTER_MSG = 'Presenta este documento para revisión o garantía.';
@@ -79,7 +81,14 @@ function getAppSettings() {
         default_warranty_terms: getSettingValue('default_warranty_terms', DEFAULT_WARRANTY_TERMS),
         theme_mode: normalizeThemeMode(getSettingValue('theme_mode', DEFAULT_THEME_MODE)),
         inventory_server_autostart: normalizeBooleanSetting(getSettingValue('inventory_server_autostart', '0'), false),
-        app_server_autostart: normalizeBooleanSetting(getSettingValue('app_server_autostart', '0'), false)
+        app_server_autostart: normalizeBooleanSetting(getSettingValue('app_server_autostart', '0'), false),
+        ticket_format: ['a4', 'thermal80', 'thermal58'].includes(getSettingValue('ticket_format', DEFAULT_TICKET_FORMAT))
+            ? getSettingValue('ticket_format', DEFAULT_TICKET_FORMAT)
+            : DEFAULT_TICKET_FORMAT,
+        ticket_printer: getSettingValue('ticket_printer', ''),
+        ticket_auto_print: normalizeBooleanSetting(getSettingValue('ticket_auto_print', '0'), false),
+        ticket_silent_print: normalizeBooleanSetting(getSettingValue('ticket_silent_print', '0'), false),
+        pos_lock_pin: getSettingValue('pos_lock_pin', DEFAULT_POS_LOCK_PIN) || DEFAULT_POS_LOCK_PIN
     };
 }
 
@@ -152,6 +161,32 @@ function updateAppSettings(updates = {}) {
     if (Object.prototype.hasOwnProperty.call(updates, 'app_server_autostart')) {
         const nextAutostart = normalizeBooleanSetting(updates.app_server_autostart, false);
         setSettingValue('app_server_autostart', nextAutostart ? '1' : '0');
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'ticket_format')) {
+        const fmt = String(updates.ticket_format ?? '').trim().toLowerCase();
+        setSettingValue('ticket_format', ['a4', 'thermal80', 'thermal58'].includes(fmt) ? fmt : DEFAULT_TICKET_FORMAT);
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'ticket_printer')) {
+        setSettingValue('ticket_printer', String(updates.ticket_printer ?? '').trim());
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'ticket_auto_print')) {
+        const autoPrint = normalizeBooleanSetting(updates.ticket_auto_print, false);
+        setSettingValue('ticket_auto_print', autoPrint ? '1' : '0');
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'ticket_silent_print')) {
+        const silentPrint = normalizeBooleanSetting(updates.ticket_silent_print, false);
+        setSettingValue('ticket_silent_print', silentPrint ? '1' : '0');
+    }
+
+    if (Object.prototype.hasOwnProperty.call(updates, 'pos_lock_pin')) {
+        const pin = String(updates.pos_lock_pin ?? '').replace(/\s+/g, '');
+        if (pin) {
+            setSettingValue('pos_lock_pin', pin);
+        }
     }
 
     return getAppSettings();

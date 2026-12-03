@@ -61,12 +61,24 @@ function getReportData(params = {}) {
             ORDER BY datetime(created_at) DESC
         `).all(sqlParams);
 
+        const getSalePayments = db.prepare('SELECT method, amount FROM sale_payments WHERE sale_id = ?');
         sales.forEach(sale => {
             const total = normalizeMoney(sale.total);
             if (sale.status === 'Completada') {
                 salesKpis.total_revenue += total;
                 salesKpis.count += 1;
-                salesKpis.by_method[sale.payment_method] = (salesKpis.by_method[sale.payment_method] || 0) + total;
+                const payments = getSalePayments.all(sale.id);
+                if (payments.length > 0) {
+                    payments.forEach(p => {
+                        const amt = normalizeMoney(p.amount);
+                        salesKpis.by_method[p.method] = normalizeMoney((salesKpis.by_method[p.method] || 0) + amt);
+                    });
+                    if (normalizeMoney(sale.credit_balance) > 0) {
+                        salesKpis.by_method['Crédito'] = normalizeMoney((salesKpis.by_method['Crédito'] || 0) + normalizeMoney(sale.credit_balance));
+                    }
+                } else {
+                    salesKpis.by_method[sale.payment_method] = normalizeMoney((salesKpis.by_method[sale.payment_method] || 0) + total);
+                }
             } else if (sale.status === 'Cancelada') {
                 salesKpis.cancelled_revenue += total;
                 salesKpis.cancelled_count += 1;

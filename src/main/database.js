@@ -262,6 +262,109 @@ function createTables() {
     ensureColumn('orders', 'trashed_at', 'TEXT');
     ensureColumn('orders', 'trash_until', 'TEXT');
     ensureColumn('sale_items', 'product_id', 'INTEGER REFERENCES inventory(id) ON DELETE SET NULL');
+    ensureColumn('sale_items', 'discount', 'REAL NOT NULL DEFAULT 0');
+    ensureColumn('sale_items', 'order_id', 'INTEGER');
+    ensureColumn('inventory', 'wholesale_price', 'REAL NOT NULL DEFAULT 0');
+    ensureColumn('inventory', 'wholesale_min_qty', 'REAL NOT NULL DEFAULT 0');
+    ensureColumn('sales', 'customer_id', 'INTEGER');
+    ensureColumn('sales', 'credit_balance', 'REAL NOT NULL DEFAULT 0');
+    ensureColumn('sales', 'shift_id', 'INTEGER');
+
+    // Tabla cash_shifts (Turnos y Cortes de Caja)
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS cash_shifts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            opened_by TEXT,
+            opening_cash REAL NOT NULL DEFAULT 0,
+            expected_cash REAL,
+            counted_cash REAL,
+            difference REAL,
+            status TEXT NOT NULL DEFAULT 'Abierto',
+            notes TEXT,
+            opened_at TEXT NOT NULL,
+            closed_at TEXT
+        )
+    `);
+
+    // Tabla cash_movements (Entradas y Salidas de Efectivo)
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS cash_movements (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            shift_id INTEGER NOT NULL,
+            type TEXT NOT NULL,
+            amount REAL NOT NULL,
+            reason TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (shift_id) REFERENCES cash_shifts(id) ON DELETE CASCADE
+        )
+    `);
+
+    // Tabla sale_payments (Desglose de Pago Mixto)
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS sale_payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sale_id INTEGER NOT NULL,
+            method TEXT NOT NULL,
+            amount REAL NOT NULL,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE
+        )
+    `);
+
+    // Tablas sale_returns y sale_return_items (Devoluciones Parciales)
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS sale_returns (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sale_id INTEGER NOT NULL,
+            folio TEXT,
+            total_refund REAL NOT NULL DEFAULT 0,
+            reason TEXT,
+            restock INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE
+        )
+    `);
+
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS sale_return_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            return_id INTEGER NOT NULL,
+            sale_item_id INTEGER,
+            product_id INTEGER,
+            description TEXT NOT NULL,
+            quantity REAL NOT NULL,
+            unit_price REAL NOT NULL,
+            line_total REAL NOT NULL,
+            FOREIGN KEY (return_id) REFERENCES sale_returns(id) ON DELETE CASCADE
+        )
+    `);
+
+    // Tablas customers y customer_payments (Clientes Frecuentes y Fiado/Crédito)
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS customers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            phone TEXT,
+            credit_limit REAL NOT NULL DEFAULT 0,
+            balance REAL NOT NULL DEFAULT 0,
+            notes TEXT,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+    `);
+
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS customer_payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customer_id INTEGER NOT NULL,
+            sale_id INTEGER,
+            amount REAL NOT NULL,
+            method TEXT NOT NULL DEFAULT 'Efectivo',
+            note TEXT,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE
+        )
+    `);
 
     db.exec(`CREATE INDEX IF NOT EXISTS idx_evidence_sessions_order_active ON evidence_sessions(order_id, is_active)`);
     db.exec(`CREATE INDEX IF NOT EXISTS idx_evidence_sessions_token_hash ON evidence_sessions(token_hash)`);
@@ -277,6 +380,13 @@ function createTables() {
     db.exec(`CREATE INDEX IF NOT EXISTS idx_quotations_created_at ON quotations(created_at)`);
     db.exec(`CREATE INDEX IF NOT EXISTS idx_quotations_status ON quotations(status)`);
     db.exec(`CREATE INDEX IF NOT EXISTS idx_web_sessions_expires_at ON web_sessions(expires_at)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_cash_shifts_status ON cash_shifts(status)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_cash_movements_shift ON cash_movements(shift_id)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_sale_payments_sale ON sale_payments(sale_id)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_sale_returns_sale ON sale_returns(sale_id)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_customers_name ON customers(name)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers(phone)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_customer_payments_customer ON customer_payments(customer_id)`);
 
     db.exec(`
         INSERT INTO order_payments (order_id, amount, note, created_at)

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pantalla de Cliente — FlashFix POS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 28px;
+            background: rgba(15, 23, 42, 0.72);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand img {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+        .brand h1 { font-size: 1.35rem; font-weight: 800; }
+        .status-pill {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1.4fr 0.9fr;
+            gap: 20px;
+            padding: 22px 28px;
+            min-height: 0;
+        }
+        .items-card, .total-card {
+            background: rgba(30, 41, 59, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        .items-card h2 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            margin-bottom: 14px;
+        }
+        .items-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .item-name { font-size: 1.05rem; font-weight: 700; }
+        .item-sub { font-size: 0.88rem; color: #94a3b8; margin-top: 2px; }
+        .item-total { font-size: 1.15rem; font-weight: 800; color: #38bdf8; }
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #94a3b8;
+            gap: 12px;
+        }
+        .empty-state i { font-size: 3rem; color: #38bdf8; opacity: 0.7; }
+        .total-card { justify-content: space-between; }
+        .summary-lines { display: flex; flex-direction: column; gap: 12px; }
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.15rem;
+            color: #cbd5e1;
+        }
+        .grand-total {
+            padding: 22px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            text-align: right;
+        }
+        .grand-total span {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.9;
+        }
+        .grand-total strong {
+            display: block;
+            font-size: 3.4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-top: 4px;
+        }
+        .completed-banner {
+            padding: 18px;
+            border-radius: 12px;
+            background: rgba(59, 130, 246, 0.22);
+            border: 1px solid rgba(96, 165, 250, 0.45);
+            text-align: center;
+        }
+        .completed-banner h3 { font-size: 1.4rem; color: #93c5fd; margin-bottom: 6px; }
+        .completed-banner p { font-size: 1.7rem; font-weight: 900; color: #6ee7b7; }
+        @media (max-width: 820px) {
+            main { grid-template-columns: 1fr; }
+            .grand-total strong { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <img id="display-logo" style="display: none;" alt="Logo">
+            <h1 id="display-business-name">FlashFix POS</h1>
+        </div>
+        <span class="status-pill" id="ws-pill">Conectado</span>
+    </header>
+    <main>
+        <section class="items-card">
+            <h2>Detalle de compra</h2>
+            <div class="items-list" id="display-items">
+                <div class="empty-state">
+                    <i class="fa-solid fa-store"></i>
+                    <h3>¡Bienvenido!</h3>
+                    <p>En un momento aparecerán aquí sus productos y el total a pagar.</p>
+                </div>
+            </div>
+        </section>
+        <section class="total-card">
+            <div class="summary-lines">
+                <div class="summary-line"><span>Artículos</span><strong id="display-count">0</strong></div>
+                <div class="summary-line"><span>Subtotal</span><strong id="display-subtotal">$0.00</strong></div>
+                <div class="summary-line"><span>Descuento</span><strong id="display-discount">$0.00</strong></div>
+            </div>
+            <div class="completed-banner" id="completed-banner" style="display: none;">
+                <h3>¡Gracias por su compra!</h3>
+                <p id="completed-change">Cambio: $0.00</p>
+            </div>
+            <div class="grand-total">
+                <span>Total a pagar</span>
+                <strong id="display-total">$0.00</strong>
+            </div>
+        </section>
+    </main>
+    <script>
+        const fmt = (n) => (Number(n) || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        let resetTimer = null;
+
+        function escapeHtml(val) {
+            return String(val ?? '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+        }
+
+        fetch('/api/settings/public').then(r => r.json()).then(res => {
+            const d = res?.data;
+            if (!d) return;
+            if (d.business_name) document.getElementById('display-business-name').textContent = d.business_name;
+            if (d.business_logo) {
+                const img = document.getElementById('display-logo');
+                img.src = d.business_logo;
+                img.style.display = 'block';
+            }
+        }).catch(() => {});
+
+        function renderState(payload = {}) {
+            clearTimeout(resetTimer);
+            const itemsEl = document.getElementById('display-items');
+            const banner = document.getElementById('completed-banner');
+            const items = Array.isArray(payload.items) ? payload.items : [];
+
+            document.getElementById('display-count').textContent = String(payload.count || 0);
+            document.getElementById('display-subtotal').textContent = '$' + fmt(payload.subtotal);
+            document.getElementById('display-discount').textContent = '$' + fmt(payload.discount);
+            document.getElementById('display-total').textContent = '$' + fmt(payload.total);
+
+            if (payload.mode === 'completed') {
+                banner.style.display = 'block';
+                document.getElementById('completed-change').textContent =
+                    payload.change_amount != null
+                        ? `Cambio: $${fmt(payload.change_amount)}`
+                        : `Folio ${payload.folio || ''} — Pagado`;
+                resetTimer = setTimeout(() => {
+                    banner.style.display = 'none';
+                    renderState({ items: [], count: 0, subtotal: 0, discount: 0, total: 0 });
+                }, 9000);
+            } else {
+                banner.style.display = 'none';
+            }
+
+            if (!items.length && payload.mode !== 'completed') {
+                itemsEl.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-store"></i>
+                        <h3>¡Bienvenido!</h3>
+                        <p>En un momento aparecerán aquí sus productos y el total a pagar.</p>
+                    </div>`;
+                return;
+            }
+
+            if (items.length) {
+                itemsEl.innerHTML = items.map(it => `
+                    <div class="item-row">
+                        <div>
+                            <div class="item-name">${escapeHtml(it.description)}</div>
+                            <div class="item-sub">${it.quantity} x $${fmt(it.unit_price)}</div>
+                        </div>
+                        <div class="item-total">$${fmt(it.line_total)}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function connect() {
+            const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const ws = new WebSocket(`${proto}//${location.host}`);
+            const pill = document.getElementById('ws-pill');
+            ws.onopen = () => { pill.textContent = 'En vivo'; };
+            ws.onclose = () => {
+                pill.textContent = 'Reconectando...';
+                setTimeout(connect, 2500);
+            };
+            ws.onmessage = (ev) => {
+                try {
+                    const msg = JSON.parse(ev.data);
+                    if (msg.event === 'pos:display_update') {
+                        renderState(msg.data || {});
+                    }
+                } catch (_) {}
+            };
+        }
+        connect();
+    </script>
+</body>
+</html>
