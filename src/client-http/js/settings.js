@@ -848,9 +848,9 @@ export const settingsMethods = {
     // ─── Vista de inicio ──────────────────────────────────────────────────────
 
     getStartView() {
-        const view = this.getPreference('startView', 'overview');
-        const validViews = ['overview', 'dashboard', 'sales', 'inventory'];
-        return validViews.includes(view) ? view : 'overview';
+        const view = this.getPreference('startView', 'sale-form');
+        const validViews = ['sale-form', 'overview', 'dashboard', 'sales', 'inventory'];
+        return validViews.includes(view) ? view : 'sale-form';
     },
 
     // ─── Bloqueo automático por inactividad ───────────────────────────────────
@@ -881,7 +881,7 @@ export const settingsMethods = {
         this._autoLockTimer = setInterval(() => {
             if (Date.now() - lastActivity >= ms) {
                 try { sessionStorage.removeItem('flashfix.authenticated'); } catch (_) {}
-                this.showLoginOverlay();
+                this.showLoginOverlay(true);
             }
         }, 15000);
     },
@@ -973,9 +973,91 @@ export const settingsMethods = {
         }
 
         this._globalShortcutHandler = (event) => {
-            // Ignorar si el foco está en un input / textarea / select
+            const loginOverlay = document.getElementById('login-overlay');
+            if (loginOverlay && !loginOverlay.classList.contains('is-hidden')) return;
+
+            const navTo = (view) => {
+                event.preventDefault();
+                if (typeof this.closeActivePosModal === 'function') {
+                    this.closeActivePosModal();
+                }
+                this.showView(view);
+            };
+
+            // Teclas de función globales estilo eleventa (F1 - F9)
+            if (!event.ctrlKey && !event.altKey && !event.metaKey) {
+                const fMap = {
+                    F1: 'sale-form',
+                    F2: 'dashboard',
+                    F3: 'inventory',
+                    F4: 'sales',
+                    F5: 'quotations',
+                    F6: 'order-form',
+                    F7: 'overview',
+                    F8: 'reports',
+                    F9: 'settings'
+                };
+                if (fMap[event.key]) {
+                    if (event.key === 'F6') {
+                        const formOrderId = document.getElementById('form-order-id');
+                        if (formOrderId) formOrderId.value = '';
+                        const orderForm = document.getElementById('order-form');
+                        if (orderForm) orderForm.reset();
+                    }
+                    navTo(fMap[event.key]);
+                    return;
+                }
+            }
+
+            // Atajos rápidos dentro de Caja (sale-form)
+            const isPosActive = document.getElementById('view-sale-form')?.classList.contains('active');
+            if (isPosActive) {
+                if (event.key === 'Escape' && typeof this.closeActivePosModal === 'function' && this.closeActivePosModal()) {
+                    event.preventDefault();
+                    return;
+                }
+                if (event.key === 'F10' && !event.ctrlKey && !event.altKey) {
+                    event.preventDefault();
+                    this.openPosSearchModal?.();
+                    return;
+                }
+                if (event.key === 'F11' && !event.ctrlKey && !event.altKey) {
+                    event.preventDefault();
+                    this.openPosCommonModal?.(false);
+                    return;
+                }
+                if ((event.key === 'F12' && !event.ctrlKey && !event.altKey) || (event.ctrlKey && event.key === 'Enter')) {
+                    event.preventDefault();
+                    if (!document.getElementById('pos-checkout-modal')?.hidden) {
+                        this.completeSale?.({ printTicket: false });
+                    } else {
+                        this.openCheckoutModal?.();
+                    }
+                    return;
+                }
+                if (event.ctrlKey && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'p') {
+                    if (!document.getElementById('pos-checkout-modal')?.hidden) {
+                        event.preventDefault();
+                        this.completeSale?.({ printTicket: true });
+                        return;
+                    }
+                }
+                if (event.ctrlKey && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 't') {
+                    event.preventDefault();
+                    this.createPosTicket?.();
+                    return;
+                }
+            }
+
+            // Ignorar atajos restantes si el foco está en un input / textarea / select
             const tag = document.activeElement?.tagName?.toLowerCase();
             if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+            if (isPosActive && typeof this.isAnyPosModalOpen === 'function' && !this.isAnyPosModalOpen()) {
+                if (typeof this.handlePosGridShortcutKey === 'function' && this.handlePosGridShortcutKey(event)) {
+                    return;
+                }
+            }
 
             const match = (sc) =>
                 !!sc.key &&
@@ -984,15 +1066,6 @@ export const settingsMethods = {
                 !!event.shiftKey === !!sc.shift &&
                 !!event.altKey   === !!sc.alt;
 
-            const navTo = (view, navDataView) => {
-                event.preventDefault();
-                this.showView(view);
-                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-                if (navDataView) {
-                    document.querySelector(`.nav-item[data-view="${navDataView}"]`)?.classList.add('active');
-                }
-            };
-
             if (match(this.shortcuts.newOrder)) {
                 event.preventDefault();
                 const formOrderId = document.getElementById('form-order-id');
@@ -1000,21 +1073,16 @@ export const settingsMethods = {
                 const orderForm = document.getElementById('order-form');
                 if (orderForm) orderForm.reset();
                 this.showView('order-form');
-                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-                document.querySelector('.nav-item[data-view="order-form"]')?.classList.add('active');
             } else if (match(this.shortcuts.newSale)) {
-                event.preventDefault();
-                this.resetSaleForm();
-                this.showView('sale-form');
-                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                navTo('sale-form');
             } else if (match(this.shortcuts.goOverview)) {
-                navTo('overview', 'overview');
+                navTo('overview');
             } else if (match(this.shortcuts.goOrders)) {
-                navTo('dashboard', 'dashboard');
+                navTo('dashboard');
             } else if (match(this.shortcuts.goSales)) {
-                navTo('sales', 'sales');
+                navTo('sales');
             } else if (match(this.shortcuts.goInventory)) {
-                navTo('inventory', 'inventory');
+                navTo('inventory');
             }
         };
 

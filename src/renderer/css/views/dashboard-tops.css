@@ -155,7 +155,10 @@
     #view-dashboard .search-bar-container #lifecycle-filter,
     #view-dashboard .search-bar-container #status-filter,
     #view-dashboard .search-bar-container #sort-order-filter,
-    #view-dashboard .search-bar-container #btn-search {
+    #view-dashboard .search-bar-container #btn-search,
+    #view-dashboard .search-bar-container #btn-new-order-dashboard {
         grid-column: 1 / -1 !important;
+        width: 100% !important;
+        justify-content: center;
     }
 }

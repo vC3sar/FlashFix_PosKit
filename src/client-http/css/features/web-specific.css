@@ -81,12 +81,20 @@ html {
 }
 
 .main-content {
-    height: 100vh !important;
+    flex: 1 !important;
+    height: auto !important;
+    min-height: 0 !important;
 }
 
 .view-container {
-    height: calc(100vh - 64px) !important;
+    flex: 1 !important;
+    height: auto !important;
+    min-height: 0 !important;
     overflow-y: auto !important;
+}
+
+.view-container.is-pos-active {
+    overflow: hidden !important;
 }
 
 /* Toast notification */

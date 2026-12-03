@@ -1,6 +1,13 @@
 export const orderMethods = {
     currentOrdersPage: 1,
     ordersPerPage: 50,
+    pendingQuotationSource: null,
+
+    createOrderFromQuotation(quotation) {
+        if (!quotation) return;
+        this.pendingQuotationSource = quotation;
+        this.showView('order-form');
+    },
 
     renderOrderLifecycleActions(order) {
         const archiveButton = document.getElementById('btn-archive-order');
@@ -135,6 +142,15 @@ export const orderMethods = {
             }
             
             // Navegar a los detalles de la orden
+            if (this.pendingQuotationSource && savedOrder?.id) {
+                try {
+                    await window.api.quotations.convert(this.pendingQuotationSource.id, savedOrder.id);
+                } catch (qErr) {
+                    console.error('Error asociando cotización convertida:', qErr);
+                }
+                this.pendingQuotationSource = null;
+            }
+
             await this.loadOrderDetail(savedOrder.id);
 
             document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));

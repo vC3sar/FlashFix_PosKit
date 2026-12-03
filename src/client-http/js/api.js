@@ -80,24 +80,97 @@ function updateWsStatusBar(state) {
     }
 }
 
+// ─── Token & Cookie helpers (Soporte Dual: LocalStorage + Cookies) ───────────
+export function getCookie(name) {
+    const match = document.cookie.match(new RegExp('(?:^|;\\s*)' + name.replace(/([.$?*|{}()\[\]\\\/+^])/g, '\\$1') + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : null;
+}
+
+export function setCookie(name, value, days = 30) {
+    const maxAge = days * 24 * 60 * 60;
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax${secure}`;
+}
+
+export function deleteCookie(name) {
+    document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax`;
+}
+
+export function getStoredToken() {
+    let token = null;
+    try { token = localStorage.getItem('flashfix.authToken'); } catch (_) {}
+    if (!token) {
+        token = getCookie('flashfix_token');
+        if (token) {
+            try { localStorage.setItem('flashfix.authToken', token); } catch (_) {}
+        }
+    } else {
+        if (!getCookie('flashfix_token')) {
+            setCookie('flashfix_token', token, 30);
+        }
+    }
+    return token;
+}
+
+export function storeSessionToken(token) {
+    if (!token) return;
+    try { localStorage.setItem('flashfix.authToken', token); } catch (_) {}
+    setCookie('flashfix_token', token, 30);
+}
+
+export function clearSessionToken() {
+    try { localStorage.removeItem('flashfix.authToken'); } catch (_) {}
+    deleteCookie('flashfix_token');
+}
+
 // ─── HTTP helper ─────────────────────────────────────────────────────────────
+let unauthorizedDebounceTimer = null;
+function notifyUnauthorized() {
+    if (unauthorizedDebounceTimer) return;
+    unauthorizedDebounceTimer = setTimeout(() => {
+        unauthorizedDebounceTimer = null;
+    }, 1500);
+    window.dispatchEvent(new CustomEvent('flashfix:unauthorized'));
+}
+
 async function req(method, path, body) {
     const opts = {
         method,
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' }
     };
     if (body !== undefined) opts.body = JSON.stringify(body);
 
-    // Inject session token if present
-    const token = localStorage.getItem('flashfix.authToken');
+    // Inject session token if present (from localStorage or cookie)
+    const token = getStoredToken();
     if (token) {
         opts.headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const res = await fetch(BASE + path, opts);
+    let res;
+    try {
+        res = await fetch(BASE + path, opts);
+    } catch (netErr) {
+        const error = new Error('No se pudo conectar con el servidor.');
+        error.isNetworkError = true;
+        throw error;
+    }
+
+    if (res.status === 401) {
+        notifyUnauthorized();
+        const err = new Error('Sesión expirada o no autorizada.');
+        err.isAuthError = true;
+        err.status = 401;
+        throw err;
+    }
+
     const json = await res.json().catch(() => ({ ok: false, message: 'Error en la respuesta del servidor.' }));
 
-    if (!json.ok) throw new Error(json.message || 'Error desconocido del servidor.');
+    if (!json.ok) {
+        const error = new Error(json.message || 'Error desconocido del servidor.');
+        if (json.code) error.code = json.code;
+        throw error;
+    }
     return json.data;
 }
 
@@ -108,14 +181,18 @@ const del  = (path) => req('DELETE', path);
 
 // ─── Download helper (for PDFs) ───────────────────────────────────────────
 function downloadBlob(path, filename) {
-    const token = localStorage.getItem('flashfix.authToken');
+    const token = getStoredToken();
     const headers = {};
     if (token) {
         headers['Authorization'] = `Bearer ${token}`;
     }
 
-    return fetch(BASE + path, { headers })
+    return fetch(BASE + path, { headers, credentials: 'same-origin' })
         .then(res => {
+            if (res.status === 401) {
+                notifyUnauthorized();
+                throw new Error('Sesión expirada o no autorizada.');
+            }
             if (!res.ok) throw new Error('Error descargando archivo');
             return res.blob();
         })
@@ -192,6 +269,29 @@ const api = {
         generateTicket: (sale) => downloadBlob(`/api/sales/${sale.id}/ticket-pdf`, `Ticket_${sale.folio}.pdf`),
         openWhatsApp:   () => { showToast('WhatsApp no disponible en el cliente web.', 'warning'); return Promise.reject(new Error('Not available')); },
         updateNote:     (id, note) => put(`/api/sales/${id}/note`, { note })
+    },
+
+    // Quotations
+    quotations: {
+        list:           (filters) => get(`/api/quotations?${new URLSearchParams(filters || {})}`),
+        get:            (id) => get(`/api/quotations/${id}`),
+        create:         (data) => post('/api/quotations', data),
+        update:         (id, data) => put(`/api/quotations/${id}`, data),
+        delete:         (id) => del(`/api/quotations/${id}`),
+        convert:        (id, orderId) => post(`/api/quotations/${id}/convert`, { orderId }),
+        openWhatsApp:   async (quotation) => {
+            try {
+                const res = await get(`/api/quotations/${quotation.id}/whatsapp`);
+                if (res?.url) {
+                    window.open(res.url, '_blank');
+                    return res.url;
+                }
+            } catch (_) {}
+            showToast('No se pudo generar enlace de WhatsApp.', 'warning');
+            return null;
+        },
+        getWhatsAppLink: (quotation) => get(`/api/quotations/${quotation.id}/whatsapp`).then(r => r?.url),
+        generateTicket: (quotation) => downloadBlob(`/api/quotations/${quotation.id}/ticket-pdf`, `Cotizacion_${quotation.folio}.pdf`)
     },
 
     // Inventory
@@ -317,24 +417,67 @@ const api = {
         login: async (username, password) => {
             const opts = {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, password })
             };
-            const res = await fetch(BASE + '/api/auth/login', opts);
-            const json = await res.json().catch(() => ({ ok: false, message: 'Error de red.' }));
-            return json;
+            try {
+                const res = await fetch(BASE + '/api/auth/login', opts);
+                const json = await res.json().catch(() => ({ ok: false, message: 'Respuesta inválida del servidor.' }));
+                if (json?.ok && json?.data?.token) {
+                    storeSessionToken(json.data.token);
+                }
+                return json;
+            } catch (netErr) {
+                return { ok: false, isNetworkError: true, message: 'No se pudo conectar con el servidor.' };
+            }
         },
         checkSession: async () => {
-            const token = localStorage.getItem('flashfix.authToken');
+            const token = getStoredToken();
             if (!token) return { ok: true, data: { valid: false } };
             const opts = {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
             };
-            const res = await fetch(BASE + '/api/auth/check-session', opts);
-            const json = await res.json().catch(() => ({ ok: true, data: { valid: false } }));
-            return json;
+            try {
+                const res = await fetch(BASE + '/api/auth/check-session', opts);
+                if (res.status === 401) {
+                    clearSessionToken();
+                    return { ok: true, data: { valid: false } };
+                }
+                if (!res.ok) {
+                    return { ok: false, isNetworkError: true, data: { valid: null } };
+                }
+                const json = await res.json().catch(() => ({ ok: false, isNetworkError: true, data: { valid: null } }));
+                if (json?.data?.valid) {
+                    // Refrescar sincronización de cookie y localStorage
+                    storeSessionToken(token);
+                } else if (json?.data?.valid === false) {
+                    clearSessionToken();
+                }
+                return json;
+            } catch (netErr) {
+                return { ok: false, isNetworkError: true, data: { valid: null } };
+            }
         },
+        logout: async () => {
+            const token = getStoredToken();
+            clearSessionToken();
+            if (token) {
+                try {
+                    await fetch(BASE + '/api/auth/logout', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+                    });
+                } catch (_) {}
+            }
+            return { ok: true };
+        },
+        getStoredToken,
+        storeSessionToken,
+        clearSessionToken,
         changeCredentials: (username, password) => post('/api/auth/change-credentials', { username, password }),
         getSuperadminUsername: () => get('/api/auth/username').then(d => d?.username || 'admin')
     }
@@ -349,6 +492,7 @@ connectWs();
 // Listen for real-time updates and forward to app event system
 ['orders:created', 'orders:updated', 'sales:created', 'sales:updated',
  'inventory:created', 'inventory:updated', 'inventory:deleted',
+ 'quotations:created', 'quotations:updated', 'quotations:deleted',
  'settings:updated'].forEach(evt => {
     onWsEvent(evt, (data) => {
         if (window.app && typeof window.app.onServerUpdate === 'function') {

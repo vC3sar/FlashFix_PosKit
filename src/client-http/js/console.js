@@ -81,7 +81,12 @@ function connectWs() {
 
 connectWs();
 
-let authToken = localStorage.getItem('flashfix.consoleAuthToken') || '';
+function getCookie(name) {
+    const match = document.cookie.match(new RegExp('(?:^|;\\s*)' + name.replace(/([.$?*|{}()\\[\\]\\\\/+^])/g, '\\$1') + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : null;
+}
+
+let authToken = localStorage.getItem('flashfix.consoleAuthToken') || localStorage.getItem('flashfix.authToken') || getCookie('flashfix_token') || '';
 
 const loginOverlay = document.getElementById('login-overlay');
 const consoleApp = document.getElementById('console-app');

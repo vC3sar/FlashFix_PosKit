@@ -3,9 +3,9 @@ const path = require('path');
 const { app } = require('electron');
 
 function getConfigPath() {
-    let basePath = app.getAppPath();
-    if (app.isPackaged) {
-        basePath = path.dirname(process.execPath);
+    let basePath = process.cwd();
+    if (app && typeof app.getAppPath === 'function') {
+        basePath = app.isPackaged ? path.dirname(process.execPath) : app.getAppPath();
     }
     const dataPath = path.join(basePath, 'data');
     if (!fs.existsSync(dataPath)) {

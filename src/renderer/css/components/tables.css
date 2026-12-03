@@ -12,26 +12,31 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    min-width: 980px;
+    min-width: 760px;
+    font-size: 0.88rem;
 }
 
 .data-table th, .data-table td {
-    padding: 14px 16px;
+    padding: 8px 12px;
     text-align: left;
     border-bottom: 1px solid var(--border-color);
 }
 
 .data-table th {
     background-color: #fbfcfe;
-    font-weight: 600;
-    font-size: 0.82rem;
-    color: #5b6778;
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: #475569;
     text-transform: uppercase;
-    height: 54px;
+    letter-spacing: 0.02em;
+    height: 38px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
 }
 
 .data-table tbody td {
-    height: 52px;
+    height: 40px;
     color: #0b1220;
     background: #fff;
 }
@@ -49,9 +54,9 @@
 }
 
 .data-table .btn-sm {
-    min-height: 30px;
-    padding: 6px 12px;
-    border-radius: 8px;
+    min-height: 28px;
+    padding: 4px 10px;
+    border-radius: 6px;
 }
 
 .data-table .btn-sm.btn-secondary {

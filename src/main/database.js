@@ -208,6 +208,45 @@ function createTables() {
         )
     `);
 
+    // Tabla quotations
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS quotations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            folio TEXT UNIQUE NOT NULL,
+            customer_name TEXT,
+            customer_phone TEXT,
+            device_brand TEXT,
+            device_model TEXT,
+            device_type TEXT,
+            reported_issue TEXT,
+            diagnosis TEXT,
+            parts_cost REAL DEFAULT 0,
+            labor_cost REAL DEFAULT 0,
+            total_cost REAL NOT NULL DEFAULT 0,
+            estimated_time TEXT,
+            warranty_days INTEGER DEFAULT 30,
+            validity_days INTEGER DEFAULT 15,
+            internal_notes TEXT,
+            status TEXT NOT NULL DEFAULT 'Pendiente',
+            converted_order_id INTEGER,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (converted_order_id) REFERENCES orders(id) ON DELETE SET NULL
+        )
+    `);
+
+    // Tabla web_sessions para persistencia de autenticación web/API
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS web_sessions (
+            token TEXT PRIMARY KEY,
+            username TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            last_active_at TEXT NOT NULL,
+            user_agent TEXT
+        )
+    `);
+
     ensureColumn('evidence_photos', 'session_id', 'INTEGER');
     ensureColumn('evidence_photos', 'photo_type', 'TEXT');
     ensureColumn('evidence_photos', 'mime_type', 'TEXT');
@@ -234,6 +273,10 @@ function createTables() {
     db.exec(`CREATE INDEX IF NOT EXISTS idx_inventory_code ON inventory(code)`);
     db.exec(`CREATE INDEX IF NOT EXISTS idx_inventory_name ON inventory(name)`);
     db.exec(`CREATE INDEX IF NOT EXISTS idx_inventory_movements_product ON inventory_movements(product_id)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_quotations_folio ON quotations(folio)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_quotations_created_at ON quotations(created_at)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_quotations_status ON quotations(status)`);
+    db.exec(`CREATE INDEX IF NOT EXISTS idx_web_sessions_expires_at ON web_sessions(expires_at)`);
 
     db.exec(`
         INSERT INTO order_payments (order_id, amount, note, created_at)

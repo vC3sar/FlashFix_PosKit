@@ -238,3 +238,42 @@ input, select, textarea {
     -webkit-box-shadow: 0 0 0 40px #0f0a1c inset !important;
     -webkit-text-fill-color: #f0eafc !important;
 }
+
+/* POS Low-Spec Overrides */
+.pos-topbar,
+.pos-ribbon,
+.pos-tickets-bar,
+.pos-entry-bar,
+.pos-cart-panel,
+.pos-quick-panel,
+.pos-footer-bar,
+.pos-modal-dialog {
+    background: var(--surface-color) !important;
+    border-color: var(--border-color) !important;
+}
+
+.pos-ribbon .nav-item.active,
+.pos-ribbon .nav-item.nav-item--pos.active,
+.pos-ticket-tab.active,
+.pos-cat-pill.active,
+.pos-method-btn.active {
+    background: var(--primary-color) !important;
+    border-color: var(--primary-color) !important;
+    color: #ffffff !important;
+}
+
+.pos-pay-btn {
+    background: var(--success) !important;
+}
+
+.pos-last-sale-bar,
+.pos-checkout-hero,
+.pos-total-display,
+.pos-change-box {
+    background: var(--surface-2) !important;
+    border-color: var(--border-color) !important;
+}
+
+.pos-modal-backdrop {
+    background: rgba(15, 10, 28, 0.82) !important;
+}

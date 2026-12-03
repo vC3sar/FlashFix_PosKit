@@ -6,6 +6,7 @@ const pdfService = require('./pdf.service');
 const qrService = require('./qr.service');
 const whatsappService = require('./whatsapp.service');
 const salesService = require('./sales.service');
+const quotationsService = require('./quotations.service');
 const maintenanceService = require('./maintenance.service');
 const backupService = require('./backup.service');
 const evidenceServerService = require('./evidence-server.service');
@@ -119,6 +120,50 @@ function initIpcHandlers(getMainWindow, mode = 'full') {
 
     ipcMain.handle('sales:updateNote', (event, id, note) => {
         return salesService.updateSaleNote(id, note);
+    });
+
+    // Quotations
+    ipcMain.handle('quotations:list', (event, filters) => {
+        return quotationsService.listQuotations(filters);
+    });
+
+    ipcMain.handle('quotations:get', (event, id) => {
+        return quotationsService.getQuotationById(id);
+    });
+
+    ipcMain.handle('quotations:create', (event, data) => {
+        return quotationsService.createQuotation(data);
+    });
+
+    ipcMain.handle('quotations:update', (event, id, data) => {
+        return quotationsService.updateQuotation(id, data);
+    });
+
+    ipcMain.handle('quotations:delete', (event, id) => {
+        return quotationsService.deleteQuotation(id);
+    });
+
+    ipcMain.handle('quotations:convert', (event, id, orderId) => {
+        return quotationsService.convertQuotationToOrder(id, orderId);
+    });
+
+    ipcMain.handle('quotations:openWhatsApp', (event, quotation) => {
+        const link = whatsappService.generateQuotationWhatsAppLink(quotation);
+        if (link) {
+            shell.openExternal(link);
+            return link;
+        }
+        throw new Error('No hay número de teléfono válido.');
+    });
+
+    ipcMain.handle('quotations:generateTicket', async (event, quotation) => {
+        const filePath = await quotationsService.generateQuotationTicket(quotation);
+        shell.openPath(filePath);
+        return filePath;
+    });
+
+    ipcMain.handle('quotations:getWhatsAppLink', (event, quotation) => {
+        return whatsappService.generateQuotationWhatsAppLink(quotation);
     });
 
     // Inventory

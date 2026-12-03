@@ -29,6 +29,17 @@ contextBridge.exposeInMainWorld('api', {
         openWhatsApp: (sale) => ipcRenderer.invoke('sales:openWhatsApp', sale),
         updateNote: (id, note) => ipcRenderer.invoke('sales:updateNote', id, note)
     },
+    quotations: {
+        list: (filters) => ipcRenderer.invoke('quotations:list', filters),
+        get: (id) => ipcRenderer.invoke('quotations:get', id),
+        create: (data) => ipcRenderer.invoke('quotations:create', data),
+        update: (id, data) => ipcRenderer.invoke('quotations:update', id, data),
+        delete: (id) => ipcRenderer.invoke('quotations:delete', id),
+        convert: (id, orderId) => ipcRenderer.invoke('quotations:convert', id, orderId),
+        openWhatsApp: (quotation) => ipcRenderer.invoke('quotations:openWhatsApp', quotation),
+        getWhatsAppLink: (quotation) => ipcRenderer.invoke('quotations:getWhatsAppLink', quotation),
+        generateTicket: (quotation) => ipcRenderer.invoke('quotations:generateTicket', quotation)
+    },
     inventory: {
         list: (filters) => ipcRenderer.invoke('inventory:list', filters),
         get: (id) => ipcRenderer.invoke('inventory:get', id),

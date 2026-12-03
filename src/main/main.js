@@ -178,7 +178,6 @@ const createWindow = (mode = 'full', remoteServerUrl = '') => {
         }
 
         const isDevtoolsShortcut =
-            input.key === 'F12' ||
             (input.control && input.shift && input.key.toLowerCase() === 'i');
 
         if (isDevtoolsShortcut) {
@@ -198,6 +197,29 @@ const createWindow = (mode = 'full', remoteServerUrl = '') => {
     });
 
     mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
+
+    mainWindow.on('close', (event) => {
+        if (!app.isQuiting) {
+            event.preventDefault();
+            const choice = dialog.showMessageBoxSync(mainWindow, {
+                type: 'question',
+                buttons: ['Ocultar en la bandeja', 'Cerrar completamente', 'Cancelar'],
+                defaultId: 0,
+                cancelId: 2,
+                title: 'Cerrar Aplicación',
+                message: '¿Deseas ocultar la aplicación en la bandeja del sistema o cerrarla por completo?'
+            });
+
+            if (choice === 0) {
+                mainWindow.hide();
+                // Crear el tray si no existe aún (appServerStatus no es estrictamente necesario aquí)
+                trayService.createTray(null, mainWindow);
+            } else if (choice === 1) {
+                app.isQuiting = true;
+                app.quit();
+            }
+        }
+    });
 };
 
 const cleanupRuntime = () => {

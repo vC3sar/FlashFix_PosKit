@@ -707,93 +707,11 @@ export const inventoryMethods = {
         printWindow.document.close();
     },
 
-    // Integración de Autocompletado en Ventas (Caja)
+    // Integración de Autocompletado en Ventas (delegada al motor POS en sales.js)
     setupSalesAutocomplete() {
-        const input = document.getElementById('sale-item-description');
-        const list = document.getElementById('sale-autocomplete-list');
-        if (!input || !list) return;
-
-        // Limpiar estado cuando se edita a mano
-        input.addEventListener('input', async () => {
-            const query = input.value.trim();
-            this.selectedSaleProduct = null;
-            input.removeAttribute('data-product-id');
-
-            if (!query || query.length < 2) {
-                list.hidden = true;
-                return;
-            }
-
-            try {
-                const suggestions = await window.api.inventory.list({ search: query });
-                if (suggestions.length === 0) {
-                    list.hidden = true;
-                    return;
-                }
-
-                list.innerHTML = '';
-                list.hidden = false;
-
-                suggestions.slice(0, 5).forEach(product => {
-                    const div = document.createElement('div');
-                    div.className = 'autocomplete-suggestion-item';
-                    
-                    let stockText = `Stock: ${product.stock}`;
-                    let stockClass = 'stock-ok';
-                    if (product.stock === 0) {
-                        stockText = 'Agotado';
-                        stockClass = 'stock-out';
-                    } else if (product.stock <= product.min_stock) {
-                        stockText = `Stock Bajo: ${product.stock}`;
-                        stockClass = 'stock-low';
-                    }
-
-                    div.innerHTML = `
-                        <div class="suggestion-main">
-                            <span class="suggestion-code">${product.code}</span>
-                            <span class="suggestion-name">${product.name}</span>
-                        </div>
-                        <div class="suggestion-details">
-                            <span class="suggestion-stock ${stockClass}">${stockText}</span>
-                            <span class="suggestion-price">$${product.sale_price.toFixed(2)}</span>
-                        </div>
-                    `;
-
-                    div.addEventListener('click', () => {
-                        input.value = product.name;
-                        input.setAttribute('data-product-id', product.id);
-                        this.selectedSaleProduct = product;
-
-                        // Autofill precio
-                        const priceInput = document.getElementById('sale-item-price');
-                        if (priceInput) {
-                            priceInput.value = product.sale_price;
-                        }
-
-                        // Enfocar cantidad
-                        const qtyInput = document.getElementById('sale-item-quantity');
-                        if (qtyInput) {
-                            qtyInput.value = 1;
-                            qtyInput.focus();
-                            qtyInput.select();
-                        }
-
-                        list.hidden = true;
-                    });
-
-                    list.appendChild(div);
-                });
-            } catch (err) {
-                console.error('Error al autocompletar:', err);
-            }
-        });
-
-        // Ocultar al hacer clic fuera
-        document.addEventListener('click', (e) => {
-            if (e.target !== input && e.target !== list && !list.contains(e.target)) {
-                list.hidden = true;
-            }
-        });
+        if (typeof this.initPos === 'function') {
+            this.initPos();
+        }
     },
 
     async addProductToSale(productId) {
@@ -801,27 +719,13 @@ export const inventoryMethods = {
             const product = await window.api.inventory.get(productId);
             if (!product) return;
 
-            // Redirigir al formulario de nueva venta
+            if (typeof this.initPos === 'function') {
+                this.initPos();
+            }
+            if (typeof this.addProductDirectlyToCart === 'function') {
+                this.addProductDirectlyToCart(product, 1);
+            }
             this.showView('sale-form');
-
-            // Pre-llenar el formulario de conceptos
-            const descInput = document.getElementById('sale-item-description');
-            const priceInput = document.getElementById('sale-item-price');
-            const qtyInput = document.getElementById('sale-item-quantity');
-
-            if (descInput) {
-                descInput.value = product.name;
-                descInput.setAttribute('data-product-id', product.id);
-                this.selectedSaleProduct = product;
-            }
-            if (priceInput) {
-                priceInput.value = product.sale_price;
-            }
-            if (qtyInput) {
-                qtyInput.value = 1;
-                qtyInput.focus();
-                qtyInput.select();
-            }
         } catch (err) {
             console.error('Error al agregar producto a la venta:', err);
         }

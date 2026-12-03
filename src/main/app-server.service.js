@@ -6,6 +6,7 @@ const { WebSocketServer } = require('ws');
 
 const ordersService = require('./orders.service');
 const salesService = require('./sales.service');
+const quotationsService = require('./quotations.service');
 const inventoryService = require('./inventory.service');
 const inventoryServerService = require('./inventory-server.service');
 const settingsService = require('./settings.service');
@@ -19,6 +20,7 @@ const { generatePdf } = require('./pdf.service');
 const evidenceServerService = require('./evidence-server.service');
 const evidenceSessionService = require('./evidence-session.service');
 const evidencePhotoService = require('./evidence-photo.service');
+const sessionService = require('./session.service');
 
 let server = null;
 let wss = null;
@@ -26,12 +28,7 @@ let appInstance = null;
 let httpServer = null;
 let serverPort = 3861;
 let serverBaseUrl = null;
-const activeSessions = new Set();
-
-function generateToken() {
-    const crypto = require('crypto');
-    return crypto.randomBytes(32).toString('hex');
-}
+let sessionCleanupInterval = null;
 
 function getLocalIPv4() {
     const nets = os.networkInterfaces();
@@ -108,6 +105,19 @@ async function startAppServer(options = {}) {
         console.error('Error cleaning empty orders:', e);
     }
 
+    // Clean up expired web sessions
+    try {
+        sessionService.cleanExpiredSessions();
+        if (!sessionCleanupInterval) {
+            // Clean up expired sessions every 6 hours
+            sessionCleanupInterval = setInterval(() => {
+                sessionService.cleanExpiredSessions();
+            }, 6 * 60 * 60 * 1000);
+        }
+    } catch (e) {
+        console.error('Error cleaning expired sessions on startup:', e);
+    }
+
     if (server) {
         return { port: serverPort, baseUrl: serverBaseUrl };
     }
@@ -117,11 +127,45 @@ async function startAppServer(options = {}) {
     appInstance.use(express.json({ limit: '10mb' }));
     appInstance.use(express.urlencoded({ extended: true }));
 
-    // CORS for network clients
+    // Parser de cookies simple y sin dependencias externas
+    function parseCookies(cookieHeader) {
+        const list = {};
+        if (!cookieHeader) return list;
+        cookieHeader.split(';').forEach(cookie => {
+            const parts = cookie.split('=');
+            if (parts.length >= 2) {
+                const name = parts[0].trim();
+                const val = parts.slice(1).join('=').trim();
+                try {
+                    list[name] = decodeURIComponent(val);
+                } catch (_) {
+                    list[name] = val;
+                }
+            }
+        });
+        return list;
+    }
+
     appInstance.use((req, res, next) => {
-        res.header('Access-Control-Allow-Origin', '*');
+        req.cookies = parseCookies(req.headers.cookie);
+        next();
+    });
+
+    // Manejo limpio de errores de sintaxis en JSON malformado
+    appInstance.use((err, req, res, next) => {
+        if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+            return res.status(400).json({ ok: false, message: 'JSON malformado en la petición.' });
+        }
+        next(err);
+    });
+
+    // CORS for network clients (con soporte de cookies / credenciales)
+    appInstance.use((req, res, next) => {
+        const origin = req.headers.origin || '*';
+        res.header('Access-Control-Allow-Origin', origin);
+        res.header('Access-Control-Allow-Credentials', 'true');
         res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-        res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+        res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Cookie');
         if (req.method === 'OPTIONS') return res.sendStatus(204);
         next();
     });
@@ -139,12 +183,23 @@ async function startAppServer(options = {}) {
         const authHeader = req.headers['authorization'] || '';
         let token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
         
+        // Soporte dual: si no viene en cabecera Bearer, leer de cookies
+        if (!token && req.cookies && req.cookies.flashfix_token) {
+            token = req.cookies.flashfix_token;
+        }
+
         if (!token && req.query.token) {
             token = req.query.token;
         }
 
-        if (token && activeSessions.has(token)) return next();
-        return res.status(401).json({ ok: false, message: 'No autorizado. Inicia sesión.' });
+        if (token) {
+            const session = sessionService.validateSession(token);
+            if (session) {
+                req.session = session;
+                return next();
+            }
+        }
+        return res.status(401).json({ ok: false, code: 'UNAUTHORIZED', message: 'No autorizado. Inicia sesión.' });
     });
 
     // ─── API: Auth ────────────────────────────────────────────────────────────
@@ -156,11 +211,32 @@ async function startAppServer(options = {}) {
             const validPass = config.superadmin_password || 'admin';
             const { username, password } = req.body || {};
             if (username === validUser && password === validPass) {
-                const token = generateToken();
-                activeSessions.add(token);
-                return res.json({ ok: true, data: { token } });
+                const userAgent = req.headers['user-agent'] || '';
+                // Multisesión: genera un nuevo token independiente para este dispositivo/navegador
+                const session = sessionService.createSession(validUser, userAgent);
+
+                // Guardar en cookies persistentes (30 días)
+                const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+                const cookieParts = [
+                    `flashfix_token=${encodeURIComponent(session.token)}`,
+                    'Path=/',
+                    `Max-Age=${30 * 24 * 60 * 60}`,
+                    'SameSite=Lax'
+                ];
+                if (isHttps) cookieParts.push('Secure');
+
+                res.setHeader('Set-Cookie', cookieParts.join('; '));
+
+                return res.json({
+                    ok: true,
+                    data: {
+                        token: session.token,
+                        username: session.username,
+                        expires_at: session.expires_at
+                    }
+                });
             }
-            return res.status(401).json({ ok: false, message: 'Usuario o contraseña incorrectos.' });
+            return res.status(401).json({ ok: false, code: 'INVALID_CREDENTIALS', message: 'Usuario o contraseña incorrectos.' });
         } catch (e) {
             res.status(500).json({ ok: false, message: e.message });
         }
@@ -168,17 +244,49 @@ async function startAppServer(options = {}) {
 
     appInstance.post('/api/auth/check-session', (req, res) => {
         const authHeader = req.headers['authorization'] || '';
-        const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
-        if (token && activeSessions.has(token)) {
-            return res.json({ ok: true, data: { valid: true } });
+        let token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+        if (!token && req.cookies && req.cookies.flashfix_token) {
+            token = req.cookies.flashfix_token;
+        }
+        if (!token && req.query.token) {
+            token = req.query.token;
+        }
+
+        if (token) {
+            const session = sessionService.validateSession(token);
+            if (session) {
+                return res.json({
+                    ok: true,
+                    data: {
+                        valid: true,
+                        username: session.username,
+                        expires_at: session.expires_at
+                    }
+                });
+            }
         }
         return res.json({ ok: true, data: { valid: false } });
+    });
+
+    appInstance.post('/api/auth/logout', (req, res) => {
+        const authHeader = req.headers['authorization'] || '';
+        let token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+        if (!token && req.cookies && req.cookies.flashfix_token) {
+            token = req.cookies.flashfix_token;
+        }
+        if (token) {
+            sessionService.deleteSession(token);
+        }
+        res.setHeader('Set-Cookie', 'flashfix_token=; Path=/; Max-Age=0; SameSite=Lax');
+        return res.json({ ok: true });
     });
 
     appInstance.post('/api/auth/change-credentials', wrap((req) => {
         const configService = require('./config.service');
         const { username, password } = req.body || {};
         if (!username || !password) throw new Error('El usuario y la contraseña son obligatorios.');
+        // Invalidate old sessions when changing security credentials
+        sessionService.deleteAllSessionsForUser(String(username).trim());
         return configService.saveAppConfig({
             superadmin_user: String(username).trim(),
             superadmin_password: String(password)
@@ -426,6 +534,50 @@ async function startAppServer(options = {}) {
         }
     });
 
+    // ─── API: Quotations ────────────────────────────────────────────────────
+    appInstance.get('/api/quotations', wrap(req => quotationsService.listQuotations(req.query)));
+    appInstance.get('/api/quotations/:id', wrap(req => {
+        const quotation = quotationsService.getQuotationById(Number(req.params.id));
+        if (!quotation) throw new Error('Cotización no encontrada.');
+        return quotation;
+    }));
+    appInstance.post('/api/quotations', wrap(req => {
+        const quotation = quotationsService.createQuotation(req.body);
+        broadcast('quotations:created', quotation);
+        return quotation;
+    }));
+    appInstance.put('/api/quotations/:id', wrap(req => {
+        const quotation = quotationsService.updateQuotation(Number(req.params.id), req.body);
+        broadcast('quotations:updated', quotation);
+        return quotation;
+    }));
+    appInstance.delete('/api/quotations/:id', wrap(req => {
+        quotationsService.deleteQuotation(Number(req.params.id));
+        broadcast('quotations:deleted', { id: Number(req.params.id) });
+        return { success: true };
+    }));
+    appInstance.post('/api/quotations/:id/convert', wrap(req => {
+        quotationsService.convertQuotationToOrder(Number(req.params.id), req.body.orderId);
+        const quotation = quotationsService.getQuotationById(Number(req.params.id));
+        broadcast('quotations:updated', quotation);
+        return quotation;
+    }));
+    appInstance.get('/api/quotations/:id/whatsapp', wrap(req => {
+        const quotation = quotationsService.getQuotationById(Number(req.params.id));
+        if (!quotation) throw new Error('Cotización no encontrada.');
+        return { url: whatsappService.generateQuotationWhatsAppLink(quotation) };
+    }));
+    appInstance.get('/api/quotations/:id/ticket-pdf', async (req, res) => {
+        try {
+            const quotation = quotationsService.getQuotationById(Number(req.params.id));
+            if (!quotation) return res.status(404).json({ error: 'Cotización no encontrada.' });
+            const filePath = await quotationsService.generateQuotationTicket(quotation);
+            res.download(filePath, `Cotizacion_${quotation.folio}.pdf`);
+        } catch (err) {
+            res.status(500).json({ error: err.message });
+        }
+    });
+
     // ─── API: Inventory ───────────────────────────────────────────────────────
     appInstance.get('/api/inventory', wrap(req => inventoryService.listProducts(req.query)));
     appInstance.get('/api/inventory/code/:code', wrap(req => {
@@ -637,6 +789,10 @@ async function startAppServer(options = {}) {
 }
 
 function stopAppServer() {
+    if (sessionCleanupInterval) {
+        clearInterval(sessionCleanupInterval);
+        sessionCleanupInterval = null;
+    }
     if (wss) {
         wss.close();
         wss = null;

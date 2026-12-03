@@ -46,7 +46,47 @@ function generateSaleWhatsAppLink(sale) {
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 }
 
+function generateQuotationWhatsAppLink(quotation) {
+  let phone = quotation.customer_phone || "";
+  phone = phone.replace(/\D/g, "");
+
+  if (phone.length === 10) {
+    phone = "52" + phone;
+  }
+
+  if (!phone) return null;
+
+  const name = quotation.customer_name || "Cliente";
+  const device = `${quotation.device_brand || ''} ${quotation.device_model || ''}`.trim() || 'Equipo';
+  const businessName = getAppSettings().business_name || 'ReparaCell Cabada';
+
+  let text = `Hola, ${name}. Te compartimos la cotización de tu ${device} en ${businessName}:\n\n`;
+  text += `📋 *Folio:* ${quotation.folio}\n`;
+  if (quotation.reported_issue) {
+    text += `🔧 *Falla reportada:* ${quotation.reported_issue}\n`;
+  }
+  if (quotation.diagnosis) {
+    text += `🔍 *Servicio/Trabajo:* ${quotation.diagnosis}\n`;
+  }
+  if (quotation.parts_cost > 0) {
+    text += `⚙️ *Refacción/Piezas:* $${quotation.parts_cost}\n`;
+  }
+  if (quotation.labor_cost > 0) {
+    text += `🛠️ *Mano de obra:* $${quotation.labor_cost}\n`;
+  }
+  text += `💰 *Costo Total Estimado:* $${quotation.total_cost || 0}\n`;
+  if (quotation.estimated_time) {
+    text += `⏱️ *Tiempo estimado de entrega:* ${quotation.estimated_time}\n`;
+  }
+  text += `🛡️ *Garantía:* ${quotation.warranty_days || 30} días\n`;
+  text += `📅 *Vigencia de cotización:* ${quotation.validity_days || 15} días\n\n`;
+  text += `Si deseas iniciar la reparación o tienes alguna duda, con gusto te atendemos.`;
+
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
 module.exports = {
   generateWhatsAppLink,
   generateSaleWhatsAppLink,
+  generateQuotationWhatsAppLink,
 };

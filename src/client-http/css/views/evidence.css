@@ -389,20 +389,34 @@
         grid-row: auto;
     }
 
-    .search-bar-container {
-        grid-template-columns: minmax(0, 1fr) 54px minmax(180px, 1fr);
+    #view-dashboard .search-bar-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
     }
 
-    .search-input {
-        grid-column: auto;
+    #view-dashboard .search-bar-container #search-input {
+        flex: 1 1 240px;
+        min-width: 180px;
     }
 
-    .search-bar-container .btn {
-        grid-column: auto;
+    #view-dashboard .search-bar-container #btn-search {
+        flex: 0 0 54px;
+        width: 54px;
     }
 
-    #view-dashboard .search-bar-container #status-filter {
-        grid-column: 1 / -1;
+    #view-dashboard .search-bar-container #lifecycle-filter,
+    #view-dashboard .search-bar-container #status-filter,
+    #view-dashboard .search-bar-container #sort-order-filter {
+        flex: 1 1 140px;
+        min-width: 130px;
+    }
+
+    #view-dashboard .search-bar-container #btn-new-order-dashboard {
+        flex: 1 1 auto;
+        min-width: 140px;
+        justify-content: center;
+        white-space: nowrap;
     }
 
     .backup-options-grid {
@@ -695,6 +709,12 @@
 
     #view-dashboard .search-bar-container #sort-order-filter {
         grid-column: 3 / span 1;
+    }
+
+    #view-dashboard .search-bar-container #btn-new-order-dashboard {
+        grid-column: 1 / -1;
+        width: 100%;
+        justify-content: center;
     }
 
     .detail-header {

@@ -10,6 +10,8 @@
 @import url('./views/evidence.css');
 @import url('./views/dashboard.css');
 @import url('./views/sales.css');
+@import url('./views/pos.css');
+@import url('./views/quotations.css');
 @import url('./views/dashboard-tops.css');
 @import url('./views/sales-autocomplete.css');
 @import url('./components/qr.css');

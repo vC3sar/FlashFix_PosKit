@@ -1,0 +1,230 @@
+<div id="view-quotations" class="view">
+    <div class="tabs-sublevel" style="margin-bottom: 20px;">
+        <button type="button" class="tab-sub-btn active" id="tab-btn-quote-form">
+            <i class="fa-solid fa-calculator"></i> Nueva Cotización
+        </button>
+        <button type="button" class="tab-sub-btn" id="tab-btn-quote-history">
+            <i class="fa-solid fa-clock-rotate-left"></i> Historial de Cotizaciones
+        </button>
+    </div>
+
+    <!-- SECCIÓN 1: FORMULARIO / PANEL DE COTIZACIÓN -->
+    <div id="quote-form-section">
+        <form id="quotation-form" class="modern-form">
+            <input type="hidden" id="q-id">
+            
+            <div class="quote-header-info" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span id="q-folio-badge" class="badge badge-info" style="font-size: 1rem; padding: 6px 12px; font-weight: 700;">
+                        Folio: Auto (COT-XXXX)
+                    </span>
+                    <span id="q-status-badge" class="badge badge-warning" style="display: none;">Pendiente</span>
+                </div>
+                <div style="font-size: 0.9rem; color: var(--text-muted);">
+                    <i class="fa-solid fa-circle-info"></i> Código textual fácil de dictar para el cliente
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <!-- Sección: Cliente -->
+                <div class="form-section">
+                    <h3><i class="fa-solid fa-user"></i> Datos del Cliente</h3>
+                    <div class="form-group">
+                        <label>Nombre Completo *</label>
+                        <input type="text" id="q-customer-name" placeholder="Ej. Juan Pérez" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono (WhatsApp)</label>
+                        <input type="text" id="q-customer-phone" placeholder="Ej. 2841234567">
+                    </div>
+                </div>
+
+                <!-- Sección: Equipo -->
+                <div class="form-section">
+                    <h3><i class="fa-solid fa-mobile-screen"></i> Datos del Equipo</h3>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label>Marca *</label>
+                            <input type="text" id="q-device-brand" placeholder="Ej. Samsung, Apple, Xiaomi" required>
+                        </div>
+                        <div class="form-group half">
+                            <label>Modelo *</label>
+                            <input type="text" id="q-device-model" placeholder="Ej. A54, iPhone 13, Note 11" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label>Tipo de Equipo</label>
+                            <select id="q-device-type" class="select-input">
+                                <option value="Celular">Celular</option>
+                                <option value="Tablet">Tablet</option>
+                                <option value="Laptop">Laptop</option>
+                                <option value="Smartwatch">Smartwatch</option>
+                                <option value="Consola">Consola</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+                        <div class="form-group half">
+                            <label>Tiempo Estimado de Entrega</label>
+                            <input type="text" id="q-estimated-time" list="estimated-times-list" placeholder="Ej. 24 a 48 hrs">
+                            <datalist id="estimated-times-list">
+                                <option value="Mismo día (2 a 4 hrs)">
+                                <option value="24 horas">
+                                <option value="24 a 48 hrs">
+                                <option value="2 a 3 días hábiles">
+                                <option value="3 a 5 días hábiles">
+                                <option value="Sujeto a llegada de refacción">
+                            </datalist>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección: Falla y Diagnóstico -->
+                <div class="form-section full-width">
+                    <h3><i class="fa-solid fa-stethoscope"></i> Falla y Diagnóstico</h3>
+                    <div class="form-group">
+                        <label>Falla Reportada por el Cliente *</label>
+                        <textarea id="q-reported-issue" rows="2" placeholder="Ej. Pantalla estrellada, no da imagen pero vibra" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Diagnóstico Técnico / Trabajo a Realizar</label>
+                        <textarea id="q-diagnosis" rows="2" placeholder="Ej. Cambio de pantalla completa AMOLED con marco y limpieza"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Notas Internas (Solo uso técnico)</label>
+                        <textarea id="q-internal-notes" rows="2" placeholder="Proveedor de la refacción, costo de adquisición, acuerdos especiales..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Sección: Costos y Condiciones -->
+                <div class="form-section full-width">
+                    <h3><i class="fa-solid fa-money-bill-wave"></i> Presupuesto y Condiciones</h3>
+                    <div class="form-row">
+                        <div class="form-group third">
+                            <label>Refacción / Piezas ($)</label>
+                            <input type="number" step="1" id="q-parts-cost" value="0" min="0">
+                        </div>
+                        <div class="form-group third">
+                            <label>Mano de Obra ($)</label>
+                            <input type="number" step="1" id="q-labor-cost" value="0" min="0">
+                        </div>
+                        <div class="form-group third">
+                            <label><strong style="color: var(--primary-color);">Costo Total Estimado ($) *</strong></label>
+                            <input type="number" step="1" id="q-total-cost" value="0" min="0" style="font-weight: 700; font-size: 1.1rem; border-color: var(--primary-color);" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label>Días de Garantía Ofrecidos</label>
+                            <input type="number" id="q-warranty-days" value="30" min="0">
+                        </div>
+                        <div class="form-group half">
+                            <label>Vigencia de la Cotización (Días)</label>
+                            <input type="number" id="q-validity-days" value="15" min="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción del Panel -->
+            <div class="form-actions" style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" id="btn-quote-clear">
+                    <i class="fa-solid fa-eraser"></i> Limpiar
+                </button>
+                <button type="button" class="btn btn-wa" id="btn-quote-whatsapp">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-quote-qr">
+                    <i class="fa-solid fa-qrcode"></i> Ver QR
+                </button>
+                <button type="button" class="btn btn-secondary" id="btn-quote-print">
+                    <i class="fa-solid fa-print"></i> Ticket / Imprimir
+                </button>
+                <button type="submit" class="btn btn-secondary" id="btn-quote-save">
+                    <i class="fa-solid fa-save"></i> Guardar Cotización
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-quote-convert-main" style="padding: 10px 20px; font-weight: 800;">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Llevar a Crear Orden
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- SECCIÓN 2: HISTORIAL DE COTIZACIONES -->
+    <div id="quote-history-section" style="display: none;">
+        <div class="sales-toolbar">
+            <div class="search-bar-container sales-searchbar">
+                <div class="sales-search-field">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="quote-search-input"
+                        placeholder="Buscar por folio (ej. COT-1001), cliente, teléfono o equipo..."
+                        class="search-input">
+                </div>
+                <select id="quote-status-filter" class="select-input">
+                    <option value="all">Todos los estados</option>
+                    <option value="Pendiente">Pendientes</option>
+                    <option value="Convertida">Convertidas en Orden</option>
+                    <option value="Rechazada">Rechazadas / Expiradas</option>
+                </select>
+                <button id="btn-quote-search" class="btn btn-secondary">
+                    <i class="fa-solid fa-search"></i> Buscar
+                </button>
+            </div>
+            <button id="btn-quote-new-toolbar" class="btn btn-primary">
+                <i class="fa-solid fa-plus"></i> Nueva Cotización
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Folio</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Equipo</th>
+                        <th>Falla / Servicio</th>
+                        <th>Total Est.</th>
+                        <th>Vigencia</th>
+                        <th>Estado</th>
+                        <th style="min-width: 190px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="quotations-tbody">
+                    <!-- Filas inyectadas por JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <div id="quotations-pagination" class="pagination-controls">
+            <!-- Paginación inyectada por JS -->
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Visor QR de Cotización -->
+<div class="sale-cancel-modal" id="quotation-qr-modal" hidden>
+    <div class="sale-cancel-backdrop" id="btn-close-quote-qr-backdrop"></div>
+    <div class="sale-cancel-dialog" role="dialog" aria-modal="true" style="width: min(400px, 100%);">
+        <div class="sale-cancel-header">
+            <div>
+                <p class="sale-cancel-eyebrow">Código de Cotización</p>
+                <h3 id="quote-qr-modal-folio">COT-XXXX</h3>
+                <p class="sale-cancel-help">Fácil de dictar al cliente y listo para escanear.</p>
+            </div>
+            <button type="button" class="btn btn-icon btn-secondary sale-cancel-close" id="btn-close-quote-qr-x">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="sale-cancel-body" style="display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 16px 0;">
+            <div id="quote-qr-container" style="background: white; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); display: flex; justify-content: center;">
+                <img id="quote-qr-image" alt="QR Cotización" style="width: 200px; height: 200px; object-fit: contain;">
+            </div>
+            <div id="quote-qr-details" style="font-size: 0.9rem; text-align: center; color: var(--text-main);"></div>
+        </div>
+        <div class="sale-cancel-actions">
+            <button type="button" class="btn btn-primary" id="btn-quote-qr-convert"><i class="fa-solid fa-arrow-right-to-bracket"></i> Crear Orden</button>
+            <button type="button" class="btn btn-secondary" id="btn-close-quote-qr-bottom"><i class="fa-solid fa-xmark"></i> Cerrar</button>
+        </div>
+    </div>
+</div>

@@ -3,44 +3,63 @@ const path = require('path');
 
 let tray = null;
 
-function createTray(appServerStatus) {
+function createTray(appServerStatus, mainWindow = null) {
     if (tray) return;
 
     // Use a default icon or generate a native image
-    // For simplicity, we try to use a generic icon or the app's default if packaged
-    // If not, we can create an empty image, though some OSes might show it as blank space.
-    // In Windows, a basic tray icon is needed. Let's just create an empty image if nothing else.
     const { nativeImage } = require('electron');
     // Let's create a 16x16 transparent image, and the system might fallback to the exe icon or just show a blank space.
-    // Alternatively, we can use a built-in icon if available, but nativeImage.createEmpty() works.
     const icon = nativeImage.createEmpty();
     
     tray = new Tray(icon);
-    tray.setToolTip('FlashFix Server (Modo Headless)');
+    tray.setToolTip('FlashFix Toolkit');
 
     const baseUrl = appServerStatus ? appServerStatus.baseUrl : 'http://localhost:3861';
 
-    const contextMenu = Menu.buildFromTemplate([
-        { label: 'FlashFix Server', enabled: false },
-        { label: `Estado: Activo`, enabled: false },
-        { label: `URL: ${baseUrl}`, enabled: false },
-        { type: 'separator' },
-        {
-            label: 'Abrir en navegador',
+    const menuTemplate = [
+        { label: 'FlashFix Toolkit', enabled: false }
+    ];
+
+    if (appServerStatus) {
+        menuTemplate.push({ label: `Estado: Activo`, enabled: false });
+        menuTemplate.push({ label: `URL: ${baseUrl}`, enabled: false });
+        menuTemplate.push({ type: 'separator' });
+        menuTemplate.push({
+            label: 'Abrir servidor en navegador',
             click: () => {
                 shell.openExternal(baseUrl);
             }
-        },
-        { type: 'separator' },
-        {
-            label: 'Salir',
-            click: () => {
-                app.quit();
-            }
-        }
-    ]);
+        });
+    }
 
+    if (mainWindow) {
+        menuTemplate.push({ type: 'separator' });
+        menuTemplate.push({
+            label: 'Mostrar Aplicación',
+            click: () => {
+                mainWindow.show();
+            }
+        });
+    }
+
+    menuTemplate.push({ type: 'separator' });
+    menuTemplate.push({
+        label: 'Cerrar por completo',
+        click: () => {
+            app.isQuiting = true;
+            app.quit();
+        }
+    });
+
+    const contextMenu = Menu.buildFromTemplate(menuTemplate);
     tray.setContextMenu(contextMenu);
+
+    // Si hacen doble click en el icono del tray, restaurar la app (solo en Windows/Linux)
+    tray.on('double-click', () => {
+        if (mainWindow) {
+            mainWindow.show();
+        }
+    });
 }
 
 function destroyTray() {

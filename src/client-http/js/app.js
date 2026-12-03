@@ -9,6 +9,7 @@ import { settingsMethods } from './settings.js';
 import { reportsMethods } from './reports.js';
 import { inventoryMethods } from './inventory.js';
 import { patternCaptureMethods } from './patternCapture.js';
+import { quotationMethods } from './quotations.js';
 
 const App = {
     currentOrder: null,
@@ -53,6 +54,7 @@ const App = {
     ...reportsMethods,
     ...inventoryMethods,
     ...patternCaptureMethods,
+    ...quotationMethods,
 
     async init() {
         this.isDev = !!window.api.runtime?.isDev;
@@ -68,6 +70,9 @@ const App = {
 
         // Auth FIRST: bind form y mostrar overlay antes de cualquier otra cosa
         this.bindLoginForm();
+        window.addEventListener('flashfix:unauthorized', () => {
+            this.showLoginOverlay(true);
+        });
         await this.showLoginOverlay();
 
         // Cargar últimos estados guardados
@@ -99,6 +104,7 @@ const App = {
         this.setupSalesAutocomplete();
         this.initInventory();
         this.setupPatternCapture();
+        this.initQuotations();
         this.updateClock();
         setInterval(() => this.updateClock(), 60000);
 
@@ -120,10 +126,8 @@ const App = {
         try {
             const startView = this.getStartView();
             this.showView(startView);
-            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-            document.querySelector(`.nav-item[data-view="${startView}"]`)?.classList.add('active');
         } catch (_) {
-            this.showView('overview');
+            this.showView('sale-form');
         }
     },
 
@@ -140,7 +144,8 @@ const App = {
             'product-form',
             'product-detail',
             'sale-form',
-            'sale-detail'
+            'sale-detail',
+            'quotations'
         ];
         const container = document.getElementById('views-container');
         if (!container) return;
@@ -329,16 +334,13 @@ const App = {
         if (btnDismissRestoreBottom) {
             btnDismissRestoreBottom.addEventListener('click', () => this.hideBackupRestoreModal());
         }
-        document.getElementById('btn-new-sale').addEventListener('click', () => {
-            this.resetSaleForm();
+        document.getElementById('btn-new-sale')?.addEventListener('click', () => {
             this.showView('sale-form');
         });
-        document.getElementById('btn-cancel-sale-form').addEventListener('click', () => this.showView('sales'));
-        document.getElementById('btn-add-sale-item').addEventListener('click', () => this.addSaleCartItem());
-        document.getElementById('btn-complete-sale').addEventListener('click', () => this.completeSale());
-        document.getElementById('sale-discount').addEventListener('input', () => this.renderSaleCart());
-        document.getElementById('sale-cash-received').addEventListener('input', () => this.renderSaleCart());
-        document.getElementById('sale-payment-method').addEventListener('change', () => this.updateSalePaymentFields());
+        document.getElementById('btn-cancel-sale-form')?.addEventListener('click', () => this.showView('sales'));
+        document.getElementById('btn-add-sale-item')?.addEventListener('click', () => this.addSaleCartItem());
+        document.getElementById('btn-complete-sale')?.addEventListener('click', () => this.completeSale({ printTicket: false }));
+        document.getElementById('sale-payment-method')?.addEventListener('change', () => this.updateSalePaymentFields());
         document.getElementById('btn-back-sales').addEventListener('click', () => this.showView('sales'));
         document.getElementById('btn-sale-ticket').addEventListener('click', () => this.generateSaleTicket());
         document.getElementById('btn-sale-whatsapp').addEventListener('click', () => this.openSaleWhatsApp());
@@ -701,6 +703,9 @@ const App = {
         }
 
         this.bindSettingsTabs();
+        if (typeof this.initPos === 'function') {
+            this.initPos();
+        }
     },
 
     setupDevPanel() {
@@ -716,21 +721,33 @@ const App = {
     },
 
     // ─── Auth ──────────────────────────────────────────────────────────────────
-    async showLoginOverlay() {
+    async showLoginOverlay(force = false) {
         const overlay = document.getElementById('login-overlay');
         if (!overlay) return;
 
-        // Check existing session token
-        const token = localStorage.getItem('flashfix.authToken');
-        if (token) {
+        // Check existing session token (LocalStorage + Cookies)
+        const token = window.api?.auth?.getStoredToken ? window.api.auth.getStoredToken() : localStorage.getItem('flashfix.authToken');
+        if (token && !force) {
             try {
                 const result = await window.api.auth.checkSession();
                 if (result?.data?.valid) {
                     overlay.classList.add('is-hidden');
                     return;
                 }
+                if (result?.isNetworkError) {
+                    // Si el servidor o túnel falló temporalmente, no borramos el token
+                    console.warn('[FlashFix] Verificación de sesión no concluyente por problema de red o túnel.');
+                    overlay.classList.add('is-hidden');
+                    return;
+                }
+                if (result?.data?.valid === false) {
+                    if (window.api?.auth?.clearSessionToken) {
+                        window.api.auth.clearSessionToken();
+                    } else {
+                        localStorage.removeItem('flashfix.authToken');
+                    }
+                }
             } catch (_) {}
-            localStorage.removeItem('flashfix.authToken');
         }
 
         overlay.classList.remove('is-hidden');
@@ -750,9 +767,19 @@ const App = {
         }
     },
 
-    logout() {
+    async logout() {
         if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
-            localStorage.removeItem('flashfix.authToken');
+            try {
+                if (window.api?.auth?.logout) {
+                    await window.api.auth.logout();
+                }
+            } catch (_) {}
+            if (window.api?.auth?.clearSessionToken) {
+                window.api.auth.clearSessionToken();
+            } else {
+                localStorage.removeItem('flashfix.authToken');
+            }
+            sessionStorage.removeItem('flashfix.authenticated');
             window.location.reload();
         }
     },
@@ -776,7 +803,11 @@ const App = {
                 const result = await window.api.auth.login(username, password);
                 if (result?.ok) {
                     if (result.data?.token) {
-                        localStorage.setItem('flashfix.authToken', result.data.token);
+                        if (window.api?.auth?.storeSessionToken) {
+                            window.api.auth.storeSessionToken(result.data.token);
+                        } else {
+                            localStorage.setItem('flashfix.authToken', result.data.token);
+                        }
                     }
                     this.hideLoginOverlay();
                 } else {
@@ -914,13 +945,26 @@ const App = {
         });
     },
 
-    setSidebarCollapsed(collapsed, persist = true) {
-        this.sidebarCollapsed = !!collapsed;
+    onServerUpdate(evt) {
+        if (String(evt || '').startsWith('inventory:') && typeof this.loadPosInventoryCache === 'function') {
+            this.loadPosInventoryCache().catch(() => {});
+        }
+    },
 
+    setSidebarCollapsed(collapsed, persist = true) {
         const sidebar = document.querySelector('.sidebar');
         const toggle = document.getElementById('sidebar-toggle');
 
-        if (!sidebar || !toggle) return;
+        if (!sidebar || !toggle) {
+            this.sidebarCollapsed = false;
+            const brand = document.getElementById('sidebar-business-name');
+            if (brand) {
+                brand.textContent = this.currentAppSettings?.business_name || 'ReparaCell Cabada';
+            }
+            return;
+        }
+
+        this.sidebarCollapsed = !!collapsed;
 
         sidebar.classList.toggle('is-collapsed', this.sidebarCollapsed);
         toggle.setAttribute('aria-expanded', this.sidebarCollapsed ? 'false' : 'true');
@@ -972,7 +1016,27 @@ const App = {
         }
 
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        document.getElementById(`view-${viewId}`).classList.add('active');
+        const activeView = document.getElementById(`view-${viewId}`);
+        activeView.classList.add('active');
+
+        const viewContainer = document.getElementById('views-container');
+        if (viewContainer) {
+            viewContainer.classList.toggle('is-pos-active', viewId === 'sale-form');
+        }
+
+        const navMap = {
+            'sale-detail': 'sales',
+            'order-detail': 'dashboard',
+            'product-form': 'inventory',
+            'product-detail': 'inventory'
+        };
+        const navTarget = navMap[viewId] || viewId;
+        document.querySelectorAll('.nav-item').forEach(nav => {
+            nav.classList.toggle('active', nav.dataset.view === navTarget);
+        });
+        
+        // Forzar un reflow para mitigar bug de inputs en WebKit/Electron tras animación CSS
+        void activeView.offsetHeight;
 
         let title = 'Ordenes';
         if (viewId === 'overview') {
@@ -995,13 +1059,30 @@ const App = {
             title = 'Detalle de Producto';
         } else if (viewId === 'reports') {
             title = 'Reportes';
+        } else if (viewId === 'quotations') {
+            title = 'Cotizaciones';
         } else if (viewId === 'settings') {
             title = 'Configuraciones';
         }
         document.getElementById('page-title').textContent = title;
 
         if (viewId === 'order-form') {
-            if (!document.getElementById('form-order-id').value) {
+            if (this.pendingQuotationSource) {
+                const q = this.pendingQuotationSource;
+                document.getElementById('order-form').reset();
+                document.getElementById('form-order-id').value = '';
+                document.getElementById('f-customer_name').value = q.customer_name || '';
+                document.getElementById('f-customer_phone').value = q.customer_phone || '';
+                document.getElementById('f-device_brand').value = q.device_brand || '';
+                document.getElementById('f-device_model').value = q.device_model || '';
+                if (q.device_type) document.getElementById('f-device_type').value = q.device_type;
+                document.getElementById('f-reported_issue').value = q.reported_issue || '';
+                document.getElementById('f-diagnosis').value = q.diagnosis || '';
+                document.getElementById('f-total_cost').value = q.total_cost || 0;
+                document.getElementById('f-warranty_days').value = q.warranty_days || 30;
+                const sourceNote = `[Originada de Cotización ${q.folio}]`;
+                document.getElementById('f-internal_notes').value = q.internal_notes ? `${q.internal_notes}\n${sourceNote}` : sourceNote;
+            } else if (!document.getElementById('form-order-id').value) {
                 document.getElementById('order-form').reset();
             }
         } else {
@@ -1009,8 +1090,8 @@ const App = {
             if (formOrderId) formOrderId.value = '';
         }
 
-        if (viewId === 'sale-form') {
-            this.resetSaleForm();
+        if (viewId === 'sale-form' && typeof this.onEnterPosView === 'function') {
+            this.onEnterPosView();
         }
 
         if (viewId === 'dashboard') {
@@ -1021,6 +1102,8 @@ const App = {
             this.loadSales().catch(() => {});
         } else if (viewId === 'inventory') {
             this.loadInventory().catch(() => {});
+        } else if (viewId === 'quotations') {
+            this.loadQuotations().catch(() => {});
         } else if (viewId === 'reports') {
             this.loadReport().catch(() => {});
         } else if (viewId === 'settings') {
