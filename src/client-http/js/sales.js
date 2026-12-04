@@ -127,6 +127,7 @@ export const saleMethods = {
             discount: 0,
             paymentMethod: 'Efectivo',
             cashReceived: '',
+            customerId: '',
             customerName: '',
             customerPhone: '',
             note: ''
@@ -152,6 +153,7 @@ export const saleMethods = {
         const discountEl = document.getElementById('sale-discount');
         const methodEl = document.getElementById('sale-payment-method');
         const cashEl = document.getElementById('sale-cash-received');
+        const custIdEl = document.getElementById('sale-customer-id');
         const nameEl = document.getElementById('sale-customer-name');
         const phoneEl = document.getElementById('sale-customer-phone');
         const noteEl = document.getElementById('sale-note');
@@ -159,6 +161,7 @@ export const saleMethods = {
         if (discountEl) ticket.discount = Math.max(parseFloat(discountEl.value) || 0, 0);
         if (methodEl) ticket.paymentMethod = methodEl.value || 'Efectivo';
         if (cashEl) ticket.cashReceived = cashEl.value;
+        if (custIdEl) ticket.customerId = custIdEl.value;
         if (nameEl) ticket.customerName = nameEl.value;
         if (phoneEl) ticket.customerPhone = phoneEl.value;
         if (noteEl) ticket.note = noteEl.value;
@@ -170,6 +173,7 @@ export const saleMethods = {
         const discountEl = document.getElementById('sale-discount');
         const methodEl = document.getElementById('sale-payment-method');
         const cashEl = document.getElementById('sale-cash-received');
+        const custIdEl = document.getElementById('sale-customer-id');
         const nameEl = document.getElementById('sale-customer-name');
         const phoneEl = document.getElementById('sale-customer-phone');
         const noteEl = document.getElementById('sale-note');
@@ -177,6 +181,7 @@ export const saleMethods = {
         if (discountEl) discountEl.value = ticket.discount ? String(ticket.discount) : '';
         if (methodEl) methodEl.value = ticket.paymentMethod || 'Efectivo';
         if (cashEl) cashEl.value = ticket.cashReceived || '';
+        if (custIdEl) custIdEl.value = ticket.customerId || '';
         if (nameEl) nameEl.value = ticket.customerName || '';
         if (phoneEl) phoneEl.value = ticket.customerPhone || '';
         if (noteEl) noteEl.value = ticket.note || '';
@@ -216,19 +221,27 @@ export const saleMethods = {
             this.renderPosQuickPanel();
         });
 
-        // Method pills inside Checkout Modal
         document.querySelectorAll('#pos-method-pills .pos-method-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 this.selectPaymentMethod(btn.dataset.method || 'Efectivo', true);
             });
         });
 
-        // Quick cash bills
         document.querySelectorAll('#pos-checkout-modal .pos-bill-btn').forEach(btn => {
             btn.addEventListener('click', () => this.applyCashBill(btn.dataset.bill));
         });
 
-        // Checkout modal inputs
+        document.querySelectorAll('[data-quick-discount]').forEach(btn => {
+            btn.addEventListener('click', () => this.applyQuickDiscount(btn.dataset.quickDiscount));
+        });
+
+        ['pos-mixed-cash', 'pos-mixed-card', 'pos-mixed-transfer'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', () => this.updateMixedPaymentsRemaining());
+        });
+        document.getElementById('btn-mixed-fill-cash')?.addEventListener('click', () => this.fillMixedRemaining('pos-mixed-cash'));
+        document.getElementById('btn-mixed-fill-card')?.addEventListener('click', () => this.fillMixedRemaining('pos-mixed-card'));
+        document.getElementById('btn-mixed-fill-transfer')?.addEventListener('click', () => this.fillMixedRemaining('pos-mixed-transfer'));
+
         ['sale-discount', 'sale-cash-received', 'sale-customer-name', 'sale-customer-phone', 'sale-note'].forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
@@ -236,20 +249,24 @@ export const saleMethods = {
                 this.syncActiveTicketFromForm();
                 this.renderSaleCart();
                 this.updateCheckoutModalDisplay();
+                this.updateMixedPaymentsRemaining();
+                this.updateCreditPreview?.();
             });
             el.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
-                    this.completeSale({ printTicket: false });
+                    this.completeSale({ printMode: 'auto' });
                 }
             });
         });
 
         document.getElementById('btn-complete-sale-print')?.addEventListener('click', () => {
-            this.completeSale({ printTicket: true });
+            this.completeSale({ printMode: 'pdf' });
+        });
+        document.getElementById('btn-complete-sale-thermal')?.addEventListener('click', () => {
+            this.completeSale({ printMode: 'thermal' });
         });
 
-        // Close modal backdrops & buttons
         document.querySelectorAll('[data-close-pos-modal]').forEach(el => {
             el.addEventListener('click', () => {
                 const target = el.getAttribute('data-close-pos-modal');
@@ -259,7 +276,6 @@ export const saleMethods = {
             });
         });
 
-        // F10 Search Modal input
         const searchModalInput = document.getElementById('pos-search-modal-input');
         if (searchModalInput) {
             searchModalInput.addEventListener('input', () => {
@@ -292,7 +308,6 @@ export const saleMethods = {
             });
         }
 
-        // F11 Common Modal Enter support
         ['pos-common-description', 'sale-item-quantity', 'sale-item-price'].forEach(id => {
             const el = document.getElementById(id);
             if (!el) return;
@@ -304,15 +319,8 @@ export const saleMethods = {
             });
         });
 
-        // Post-sale banner actions
-        document.getElementById('btn-pos-last-ticket')?.addEventListener('click', async () => {
-            if (!this.lastCompletedSale) return;
-            try {
-                await window.api.sales.generateTicket(this.lastCompletedSale);
-            } catch (e) {
-                alert('No se pudo generar el ticket: ' + e.message);
-            }
-        });
+        document.getElementById('btn-pos-last-thermal')?.addEventListener('click', () => this.reprintLastSale('thermal'));
+        document.getElementById('btn-pos-last-ticket')?.addEventListener('click', () => this.reprintLastSale('pdf'));
         document.getElementById('btn-pos-last-wa')?.addEventListener('click', async () => {
             if (!this.lastCompletedSale) return;
             try {
@@ -333,6 +341,29 @@ export const saleMethods = {
         });
     },
 
+    async reprintLastSale(mode) {
+        if (!this.lastCompletedSale) {
+            alert('Aún no hay una venta reciente para reimprimir.');
+            return;
+        }
+        try {
+            const format = this.currentAppSettings?.ticket_format || 'a4';
+            const useThermal = mode === 'thermal' || (mode !== 'pdf' && (format === 'thermal80' || format === 'thermal58'));
+            if (useThermal && window.api?.sales?.printThermal) {
+                const res = await window.api.sales.printThermal(this.lastCompletedSale, { format });
+                if (res && res.skipped) {
+                    if (confirm(`${res.reason}\n\n¿Deseas generar el ticket en PDF en su lugar? (Cancelar para omitir)`)) {
+                        await window.api.sales.generateTicket(this.lastCompletedSale, { format });
+                    }
+                }
+            } else {
+                await window.api.sales.generateTicket(this.lastCompletedSale, { format });
+            }
+        } catch (err) {
+            alert('No se pudo reimprimir el ticket: ' + err.message);
+        }
+    },
+
     async onEnterPosView() {
         this.initPos();
         if (!this.posInventoryCache.length) {
@@ -342,13 +373,14 @@ export const saleMethods = {
         }
         this.renderPosTickets();
         this.renderSaleCart();
+        this.refreshShiftBadge?.().catch(() => {});
         this.focusPosEntry();
     },
 
     focusPosEntry() {
         requestAnimationFrame(() => {
             const input = document.getElementById('sale-item-description');
-            if (input && !this.isAnyPosModalOpen()) {
+            if (input && !this.isAnyPosModalOpen() && !this.isPinLockOpen?.()) {
                 input.focus();
             }
         });
@@ -437,6 +469,7 @@ export const saleMethods = {
         ticket.items = [];
         ticket.discount = 0;
         ticket.cashReceived = '';
+        ticket.customerId = '';
         ticket.customerName = '';
         ticket.customerPhone = '';
         ticket.note = '';
@@ -464,7 +497,7 @@ export const saleMethods = {
             tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
             tab.innerHTML = `
                 <span>${this.escapeHtml(ticket.name)}</span>
-                <span class="pos-ticket-count">${itemCount}</span>
+                <span class="pos-ticket-count">${Math.round(itemCount * 1000) / 1000}</span>
                 <button type="button" class="pos-ticket-close" title="Cerrar ticket" aria-label="Cerrar ${this.escapeHtml(ticket.name)}">×</button>
             `;
             tab.addEventListener('click', (e) => {
@@ -607,6 +640,19 @@ export const saleMethods = {
             return;
         }
 
+        if (/^F-[A-Z0-9]{4,}$/i.test(raw) && window.api?.orders?.getByFolio) {
+            try {
+                const order = await window.api.orders.getByFolio(raw.toUpperCase());
+                if (order) {
+                    if (list) list.hidden = true;
+                    input.value = '';
+                    this.addOrderToPosCart?.(order, true);
+                    input.focus();
+                    return;
+                }
+            } catch (_) {}
+        }
+
         const { qty, term } = this.parsePosEntryQuery(raw);
         if (!term) return;
 
@@ -667,30 +713,72 @@ export const saleMethods = {
         input.value = '';
     },
 
+    applyItemWholesalePricing(item, product) {
+        const prod = product || (item.product_id ? this.posInventoryCache.find(p => p.id === item.product_id) : null);
+        if (!prod) {
+            const base = item.base_unit_price ?? item.unit_price;
+            const gross = Math.round(item.quantity * item.unit_price * 100) / 100;
+            item.discount = Math.min(Math.max(Number(item.discount) || 0, 0), gross);
+            item.line_total = Math.round(Math.max(gross - item.discount, 0) * 100) / 100;
+            item.base_unit_price = base;
+            return;
+        }
+
+        const basePrice = item.manual_price ? item.unit_price : Math.max(Number(prod.sale_price) || 0, 0);
+        const wPrice = Number(prod.wholesale_price) || 0;
+        const wMin = Number(prod.wholesale_min_qty) || 0;
+
+        if (!item.manual_price && wPrice > 0 && wMin > 0 && item.quantity >= wMin) {
+            item.unit_price = wPrice;
+            item.is_wholesale = true;
+        } else if (!item.manual_price) {
+            item.unit_price = basePrice;
+            item.is_wholesale = false;
+        }
+        item.base_unit_price = basePrice;
+        item.wholesale_price = wPrice;
+        item.wholesale_min_qty = wMin;
+
+        const gross = Math.round(item.quantity * item.unit_price * 100) / 100;
+        item.discount = Math.min(Math.max(Number(item.discount) || 0, 0), gross);
+        item.line_total = Math.round(Math.max(gross - item.discount, 0) * 100) / 100;
+    },
+
     addProductDirectlyToCart(product, qty = 1) {
         if (!product) return;
         const quantity = Math.max(parseFloat(qty) || 1, 0.001);
-        const unitPrice = Math.max(Number(product.sale_price) || 0, 0);
         const ticket = this.getActiveTicket();
 
         const existingIndex = ticket.items.findIndex(item => item.product_id && item.product_id === product.id);
         if (existingIndex >= 0) {
             const existing = ticket.items[existingIndex];
             existing.quantity = Math.round((existing.quantity + quantity) * 1000) / 1000;
-            existing.line_total = Math.round(existing.quantity * existing.unit_price * 100) / 100;
             existing.max_stock = product.stock;
+            this.applyItemWholesalePricing(existing, product);
             this.posSelectedRowIndex = existingIndex;
         } else {
-            ticket.items.push({
+            const newItem = {
                 product_id: product.id,
                 code: product.code || '',
                 description: product.name,
                 quantity,
-                unit_price: unitPrice,
-                line_total: Math.round(quantity * unitPrice * 100) / 100,
-                max_stock: product.stock
-            });
+                unit_price: Math.max(Number(product.sale_price) || 0, 0),
+                base_unit_price: Math.max(Number(product.sale_price) || 0, 0),
+                discount: 0,
+                line_total: 0,
+                max_stock: product.stock,
+                is_wholesale: false,
+                manual_price: false
+            };
+            this.applyItemWholesalePricing(newItem, product);
+            ticket.items.push(newItem);
             this.posSelectedRowIndex = ticket.items.length - 1;
+        }
+
+        if (product.stock <= 0) {
+            this.playPosSound?.('error');
+        } else {
+            this.playPosSound?.('scan');
         }
 
         this.saleCart = ticket.items;
@@ -709,13 +797,13 @@ export const saleMethods = {
 
         const ticket = this.getActiveTicket();
         const existingIndex = ticket.items.findIndex(
-            item => !item.product_id && item.description.toLowerCase() === desc.toLowerCase() && Number(item.unit_price) === price
+            item => !item.product_id && !item.order_id && item.description.toLowerCase() === desc.toLowerCase() && Number(item.unit_price) === price
         );
 
         if (existingIndex >= 0) {
             const existing = ticket.items[existingIndex];
             existing.quantity = Math.round((existing.quantity + qty) * 1000) / 1000;
-            existing.line_total = Math.round(existing.quantity * existing.unit_price * 100) / 100;
+            this.applyItemWholesalePricing(existing, null);
             this.posSelectedRowIndex = existingIndex;
         } else {
             ticket.items.push({
@@ -724,12 +812,15 @@ export const saleMethods = {
                 description: desc,
                 quantity: qty,
                 unit_price: price,
+                base_unit_price: price,
+                discount: 0,
                 line_total: Math.round(qty * price * 100) / 100,
                 max_stock: null
             });
             this.posSelectedRowIndex = ticket.items.length - 1;
         }
 
+        this.playPosSound?.('scan');
         this.saleCart = ticket.items;
         this.savePosState();
         this.renderPosTickets();
@@ -765,16 +856,22 @@ export const saleMethods = {
         const method = document.getElementById('sale-payment-method')?.value || 'Efectivo';
         const cashGroup = document.getElementById('sale-cash-received-group');
         const changeRow = document.getElementById('sale-change-row');
-        const isCash = method === 'Efectivo';
+        const mixedBox = document.getElementById('pos-mixed-payments-box');
+        const creditBox = document.getElementById('pos-credit-box');
 
-        if (cashGroup) cashGroup.hidden = !isCash;
-        if (changeRow) changeRow.hidden = !isCash;
+        if (cashGroup) cashGroup.hidden = method !== 'Efectivo';
+        if (changeRow) changeRow.hidden = method !== 'Efectivo';
+        if (mixedBox) mixedBox.hidden = method !== 'Mixto';
+        if (creditBox) creditBox.hidden = method !== 'Crédito';
+
         this.renderSaleCart();
         this.updateCheckoutModalDisplay();
+        if (method === 'Mixto') this.updateMixedPaymentsRemaining();
+        if (method === 'Crédito') this.updateCreditPreview?.();
     },
 
     selectPaymentMethod(method, focusCash = false) {
-        const valid = ['Efectivo', 'Tarjeta', 'Transferencia', 'Mixto'].includes(method) ? method : 'Efectivo';
+        const valid = ['Efectivo', 'Tarjeta', 'Transferencia', 'Mixto', 'Crédito'].includes(method) ? method : 'Efectivo';
         const selectEl = document.getElementById('sale-payment-method');
         if (selectEl) selectEl.value = valid;
 
@@ -792,6 +889,10 @@ export const saleMethods = {
                 cashInput.focus();
                 cashInput.select();
             }
+        } else if (focusCash && valid === 'Mixto') {
+            document.getElementById('pos-mixed-cash')?.focus();
+        } else if (focusCash && valid === 'Crédito') {
+            document.getElementById('pos-credit-customer-select')?.focus();
         }
     },
 
@@ -811,6 +912,67 @@ export const saleMethods = {
         this.renderSaleCart();
         this.updateCheckoutModalDisplay();
         cashInput.focus();
+    },
+
+    applyQuickDiscount(expr) {
+        const subtotal = this.getSaleSubtotal();
+        const discEl = document.getElementById('sale-discount');
+        if (!discEl) return;
+
+        let nextDisc = 0;
+        if (expr === 'round') {
+            const floored = Math.floor(subtotal / 10) * 10;
+            nextDisc = Math.max(Math.round((subtotal - floored) * 100) / 100, 0);
+        } else if (String(expr).endsWith('%')) {
+            const pct = parseFloat(expr) || 0;
+            nextDisc = Math.round((subtotal * pct / 100) * 100) / 100;
+        } else {
+            nextDisc = Math.max(parseFloat(expr) || 0, 0);
+        }
+
+        discEl.value = nextDisc > 0 ? nextDisc.toFixed(2) : '';
+        this.syncActiveTicketFromForm();
+        this.renderSaleCart();
+        this.updateCheckoutModalDisplay();
+        this.updateMixedPaymentsRemaining();
+        this.updateCreditPreview?.();
+    },
+
+    getMixedPaymentsBreakdown() {
+        const cash = Math.max(0, parseFloat(document.getElementById('pos-mixed-cash')?.value) || 0);
+        const card = Math.max(0, parseFloat(document.getElementById('pos-mixed-card')?.value) || 0);
+        const transfer = Math.max(0, parseFloat(document.getElementById('pos-mixed-transfer')?.value) || 0);
+        return [
+            { method: 'Efectivo', amount: Math.round(cash * 100) / 100 },
+            { method: 'Tarjeta', amount: Math.round(card * 100) / 100 },
+            { method: 'Transferencia', amount: Math.round(transfer * 100) / 100 }
+        ].filter(p => p.amount > 0);
+    },
+
+    updateMixedPaymentsRemaining() {
+        const label = document.getElementById('pos-mixed-remaining');
+        if (!label) return;
+        const total = this.getSaleTotal();
+        const paid = this.getMixedPaymentsBreakdown().reduce((s, p) => s + p.amount, 0);
+        const diff = Math.round((total - paid) * 100) / 100;
+        if (diff <= 0) {
+            label.textContent = diff === 0 ? 'Cubierto Exacto' : `Cambio: $${this.formatMoney(Math.abs(diff))}`;
+            label.classList.add('is-ok');
+        } else {
+            label.textContent = `Faltan: $${this.formatMoney(diff)}`;
+            label.classList.remove('is-ok');
+        }
+    },
+
+    fillMixedRemaining(targetId) {
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        const total = this.getSaleTotal();
+        const currentTarget = Math.max(0, parseFloat(target.value) || 0);
+        const othersSum = this.getMixedPaymentsBreakdown().reduce((s, p) => s + p.amount, 0) - currentTarget;
+        const rem = Math.max(Math.round((total - othersSum) * 100) / 100, 0);
+        target.value = rem.toFixed(2);
+        this.updateMixedPaymentsRemaining();
     },
 
     addSaleCartItem() {
@@ -869,7 +1031,7 @@ export const saleMethods = {
         }
 
         item.quantity = Math.round(parsed * 1000) / 1000;
-        item.line_total = Math.round(item.quantity * item.unit_price * 100) / 100;
+        this.applyItemWholesalePricing(item, null);
         this.savePosState();
         this.renderPosTickets();
         this.renderSaleCart();
@@ -914,9 +1076,64 @@ export const saleMethods = {
             const parsed = parseFloat(input.value);
             if (Number.isFinite(parsed) && parsed >= 0) {
                 item.unit_price = Math.round(parsed * 100) / 100;
-                item.line_total = Math.round(item.quantity * item.unit_price * 100) / 100;
+                item.manual_price = true;
+                item.is_wholesale = false;
+                this.applyItemWholesalePricing(item, null);
                 this.savePosState();
             }
+            this.renderSaleCart();
+        };
+
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                commit();
+                this.focusPosEntry();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                committed = true;
+                this.renderSaleCart();
+                this.focusPosEntry();
+            }
+        });
+    },
+
+    startInlineDiscountEdit(index, cellEl) {
+        const ticket = this.getActiveTicket();
+        const item = ticket.items[index];
+        if (!item || !cellEl) return;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = item.discount ? String(item.discount) : '';
+        input.placeholder = '$ o %';
+        input.className = 'pos-qty-input';
+        input.style.width = '70px';
+        input.style.border = '1px solid var(--primary-color)';
+        input.style.borderRadius = '4px';
+
+        cellEl.innerHTML = '';
+        cellEl.appendChild(input);
+        input.focus();
+        input.select();
+
+        let committed = false;
+        const commit = () => {
+            if (committed) return;
+            committed = true;
+            const raw = input.value.trim();
+            const gross = Math.round(item.quantity * item.unit_price * 100) / 100;
+            let disc = 0;
+            if (raw.endsWith('%')) {
+                const pct = parseFloat(raw) || 0;
+                disc = Math.round((gross * pct / 100) * 100) / 100;
+            } else {
+                disc = parseFloat(raw) || 0;
+            }
+            item.discount = Math.min(Math.max(disc, 0), gross);
+            this.applyItemWholesalePricing(item, null);
+            this.savePosState();
             this.renderSaleCart();
         };
 
@@ -974,7 +1191,9 @@ export const saleMethods = {
             }
 
             let stockHtml = '<span class="pos-stock-pill free">Libre</span>';
-            if (item.product_id) {
+            if (item.order_id) {
+                stockHtml = '<span class="pos-stock-pill ok">Taller</span>';
+            } else if (item.product_id) {
                 const cached = this.posInventoryCache.find(p => p.id === item.product_id);
                 const stockVal = cached ? cached.stock : item.max_stock;
                 if (typeof stockVal === 'number') {
@@ -988,9 +1207,16 @@ export const saleMethods = {
                 }
             }
 
+            const badgesHtml = [
+                item.is_wholesale ? '<span class="pos-badge-mini">Mayoreo</span>' : '',
+                item.order_id ? '<span class="pos-badge-mini pos-badge-mini--order">Orden Taller</span>' : ''
+            ].join('');
+
+            const discAmt = Number(item.discount) || 0;
+
             row.innerHTML = `
                 <td class="pos-cart-code">${this.escapeHtml(item.code || (item.product_id ? `#${item.product_id}` : 'COMÚN'))}</td>
-                <td class="pos-cart-desc">${this.escapeHtml(item.description)}</td>
+                <td class="pos-cart-desc">${this.escapeHtml(item.description)}${badgesHtml}</td>
                 <td class="pos-cart-price-cell">
                     <button type="button" class="pos-cart-price-btn" title="Clic para editar precio">$${this.formatMoney(item.unit_price)}</button>
                 </td>
@@ -1000,6 +1226,9 @@ export const saleMethods = {
                         <input type="number" step="1" min="0.001" class="pos-qty-input" value="${item.quantity}" aria-label="Cantidad">
                         <button type="button" class="pos-qty-btn pos-qty-inc" aria-label="Aumentar cantidad">+</button>
                     </div>
+                </td>
+                <td class="pos-cart-discount-cell">
+                    <button type="button" class="pos-cart-price-btn" title="Clic para descuento ($ o %)">${discAmt > 0 ? `-$${this.formatMoney(discAmt)}` : '$0'}</button>
                 </td>
                 <td class="pos-cart-subtotal">$${this.formatMoney(item.line_total)}</td>
                 <td>${stockHtml}</td>
@@ -1015,9 +1244,15 @@ export const saleMethods = {
             });
 
             const priceCell = row.querySelector('.pos-cart-price-cell');
-            row.querySelector('.pos-cart-price-btn')?.addEventListener('click', (e) => {
+            priceCell?.querySelector('.pos-cart-price-btn')?.addEventListener('click', (e) => {
                 e.stopPropagation();
                 this.startInlinePriceEdit(index, priceCell);
+            });
+
+            const discCell = row.querySelector('.pos-cart-discount-cell');
+            discCell?.querySelector('.pos-cart-price-btn')?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.startInlineDiscountEdit(index, discCell);
             });
 
             row.querySelector('.pos-qty-dec')?.addEventListener('click', (e) => {
@@ -1049,6 +1284,8 @@ export const saleMethods = {
 
             tbody.appendChild(row);
         });
+
+        this.broadcastCustomerDisplay?.('cart');
     },
 
     renderPosQuickPanel() {
@@ -1163,7 +1400,17 @@ export const saleMethods = {
     },
 
     isAnyPosModalOpen() {
-        const ids = ['pos-checkout-modal', 'pos-search-modal', 'pos-common-modal'];
+        const ids = [
+            'pos-checkout-modal',
+            'pos-search-modal',
+            'pos-common-modal',
+            'pos-price-check-modal',
+            'pos-shift-modal',
+            'pos-return-modal',
+            'pos-order-charge-modal',
+            'pos-customers-modal',
+            'pos-customer-display-modal'
+        ];
         return ids.some(id => {
             const el = document.getElementById(id);
             return Boolean(el && !el.hidden);
@@ -1171,17 +1418,23 @@ export const saleMethods = {
     },
 
     closeActivePosModal() {
-        if (!document.getElementById('pos-checkout-modal')?.hidden) {
-            this.closeCheckoutModal();
-            return true;
-        }
-        if (!document.getElementById('pos-search-modal')?.hidden) {
-            this.closePosSearchModal();
-            return true;
-        }
-        if (!document.getElementById('pos-common-modal')?.hidden) {
-            this.closePosCommonModal();
-            return true;
+        const map = [
+            ['pos-checkout-modal', () => this.closeCheckoutModal()],
+            ['pos-search-modal', () => this.closePosSearchModal()],
+            ['pos-common-modal', () => this.closePosCommonModal()],
+            ['pos-price-check-modal', () => this.closeExtraPosModal('price-check')],
+            ['pos-shift-modal', () => this.closeExtraPosModal('shift')],
+            ['pos-return-modal', () => this.closeExtraPosModal('return')],
+            ['pos-order-charge-modal', () => this.closeExtraPosModal('order-charge')],
+            ['pos-customers-modal', () => this.closeExtraPosModal('customers')],
+            ['pos-customer-display-modal', () => this.closeExtraPosModal('customer-display')]
+        ];
+        for (const [id, fn] of map) {
+            const el = document.getElementById(id);
+            if (el && !el.hidden) {
+                fn();
+                return true;
+            }
         }
         return false;
     },
@@ -1189,6 +1442,7 @@ export const saleMethods = {
     openCheckoutModal() {
         const ticket = this.getActiveTicket();
         if (!ticket.items.length) {
+            this.playPosSound?.('error');
             alert('Agrega al menos un artículo al ticket antes de cobrar.');
             this.focusPosEntry();
             return;
@@ -1197,6 +1451,7 @@ export const saleMethods = {
         const modal = document.getElementById('pos-checkout-modal');
         if (!modal) return;
 
+        this.populateCreditCustomerSelect?.();
         this.syncFormFromActiveTicket();
         const total = this.getSaleTotal();
         const method = document.getElementById('sale-payment-method')?.value || 'Efectivo';
@@ -1205,7 +1460,14 @@ export const saleMethods = {
             cashInput.value = total.toFixed(2);
         }
 
+        ['pos-mixed-cash', 'pos-mixed-card', 'pos-mixed-transfer', 'pos-credit-advance'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+
         this.updateCheckoutModalDisplay();
+        this.updateMixedPaymentsRemaining();
+        this.updateCreditPreview?.();
         modal.hidden = false;
 
         requestAnimationFrame(() => {
@@ -1394,7 +1656,7 @@ export const saleMethods = {
         return false;
     },
 
-    showLastSaleBanner(sale) {
+    showLastSaleBanner(sale, extraNote = '') {
         const bar = document.getElementById('pos-last-sale-bar');
         const summary = document.getElementById('pos-last-sale-summary');
         if (!bar || !summary || !sale) return;
@@ -1402,6 +1664,11 @@ export const saleMethods = {
         let text = `Venta ${sale.folio} cobrada por $${this.formatMoney(sale.total)}`;
         if (sale.payment_method === 'Efectivo' && sale.change_amount != null) {
             text += ` · Cambio: $${this.formatMoney(sale.change_amount)}`;
+        } else if (Number(sale.credit_balance) > 0) {
+            text += ` · Saldo fiado: $${this.formatMoney(sale.credit_balance)}`;
+        }
+        if (extraNote) {
+            text += ` · ${extraNote}`;
         }
         summary.textContent = text;
         bar.hidden = false;
@@ -1486,7 +1753,7 @@ export const saleMethods = {
         container.appendChild(btnNext);
     },
 
-    async completeSale({ printTicket = false } = {}) {
+    async completeSale({ printTicket = false, printMode = null } = {}) {
         const ticket = this.getActiveTicket();
         if (!ticket.items.length) {
             alert('El carrito está vacío.');
@@ -1494,29 +1761,61 @@ export const saleMethods = {
         }
 
         const total = this.getSaleTotal();
-        const cashInput = document.getElementById('sale-cash-received');
-        const cashReceived = parseFloat(cashInput?.value) || 0;
         const method = document.getElementById('sale-payment-method')?.value || 'Efectivo';
+        const cashInput = document.getElementById('sale-cash-received');
+        let cashReceived = parseFloat(cashInput?.value) || 0;
+        let payments = null;
+        let customerId = document.getElementById('sale-customer-id')?.value
+            ? Number(document.getElementById('sale-customer-id').value)
+            : null;
 
         if (method === 'Efectivo' && cashReceived < total) {
+            this.playPosSound?.('error');
             alert('El efectivo recibido es menor que el total de la venta.');
             cashInput?.focus();
             cashInput?.select();
             return;
         }
 
+        if (method === 'Mixto') {
+            payments = this.getMixedPaymentsBreakdown();
+            const sumPaid = payments.reduce((s, p) => s + p.amount, 0);
+            if (!payments.length || sumPaid + 0.001 < total) {
+                this.playPosSound?.('error');
+                alert(`El pago mixto ($${this.formatMoney(sumPaid)}) debe cubrir el total ($${this.formatMoney(total)}).`);
+                return;
+            }
+        }
+
+        if (method === 'Crédito') {
+            const creditCustId = document.getElementById('pos-credit-customer-select')?.value;
+            customerId = creditCustId ? Number(creditCustId) : customerId;
+            if (!customerId) {
+                this.playPosSound?.('error');
+                alert('Para ventas a crédito debes seleccionar un cliente.');
+                document.getElementById('pos-credit-customer-select')?.focus();
+                return;
+            }
+            cashReceived = Math.max(0, parseFloat(document.getElementById('pos-credit-advance')?.value) || 0);
+        }
+
         const data = {
+            customer_id: customerId,
             customer_name: document.getElementById('sale-customer-name')?.value.trim() || null,
             customer_phone: document.getElementById('sale-customer-phone')?.value.trim() || null,
             note: document.getElementById('sale-note')?.value.trim() || null,
             payment_method: method,
+            payments,
             discount: this.getSaleDiscount(),
-            cash_received: method === 'Efectivo' ? cashReceived : null,
-            items: ticket.items.map(({ product_id, description, quantity, unit_price, line_total }) => ({
+            cash_received: method === 'Efectivo' || method === 'Crédito' ? cashReceived : null,
+            items: ticket.items.map(({ product_id, order_id, deliver_order, description, quantity, unit_price, discount, line_total }) => ({
                 product_id,
+                order_id: order_id || null,
+                deliver_order: Boolean(deliver_order),
                 description,
                 quantity,
                 unit_price,
+                discount: Number(discount) || 0,
                 line_total
             }))
         };
@@ -1525,9 +1824,35 @@ export const saleMethods = {
             const sale = await window.api.sales.create(data);
             this.lastCompletedSale = sale;
 
-            if (this.playNotificationSound) this.playNotificationSound();
-            if (printTicket) {
-                window.api.sales.generateTicket(sale).catch((err) => {
+            this.playPosSound?.('sale');
+            this.broadcastCustomerDisplay?.('completed', {
+                folio: sale.folio,
+                total: sale.total,
+                change_amount: sale.change_amount
+            });
+
+            const resolvedMode = printMode || (printTicket ? 'pdf' : null);
+            const autoPrint = Boolean(this.currentAppSettings?.ticket_auto_print);
+            const ticketFormat = this.currentAppSettings?.ticket_format || 'a4';
+
+            if (resolvedMode === 'thermal' || (resolvedMode === 'auto' && autoPrint && (ticketFormat === 'thermal80' || ticketFormat === 'thermal58')) || (!resolvedMode && autoPrint && (ticketFormat === 'thermal80' || ticketFormat === 'thermal58'))) {
+                const isAutoThermal = resolvedMode !== 'thermal';
+                window.api.sales.printThermal?.(sale, { format: ticketFormat, auto: isAutoThermal })
+                    .then((res) => {
+                        if (res && res.skipped) {
+                            this.showLastSaleBanner(sale, 'Sin impresora térmica (saltada)');
+                        }
+                    })
+                    .catch((err) => {
+                        if (isAutoThermal) {
+                            console.warn('Impresión térmica automática omitida:', err);
+                            this.showLastSaleBanner(sale, 'Térmica omitida');
+                        } else {
+                            alert('Venta cobrada, pero falló impresión térmica: ' + err.message);
+                        }
+                    });
+            } else if (resolvedMode === 'pdf' || (autoPrint && resolvedMode !== null)) {
+                window.api.sales.generateTicket(sale, { format: ticketFormat }).catch((err) => {
                     alert('Venta cobrada, pero no se pudo generar el ticket: ' + err.message);
                 });
             }
@@ -1551,9 +1876,12 @@ export const saleMethods = {
 
             this.showLastSaleBanner(sale);
             this.loadPosInventoryCache().catch(() => {});
+            this.loadCustomersCache?.().catch(() => {});
+            this.refreshShiftBadge?.().catch(() => {});
             this.loadSales().catch(() => {});
             this.focusPosEntry();
         } catch (e) {
+            this.playPosSound?.('error');
             alert('No se pudo registrar la venta: ' + e.message);
         }
     },
@@ -1593,6 +1921,41 @@ export const saleMethods = {
         document.getElementById('sale-detail-received').textContent = sale.cash_received == null ? '--' : this.formatMoney(sale.cash_received);
         document.getElementById('sale-detail-change').textContent = sale.change_amount == null ? '--' : this.formatMoney(sale.change_amount);
 
+        const paymentsCard = document.getElementById('sale-detail-payments-card');
+        const paymentsList = document.getElementById('sale-detail-payments-list');
+        if (paymentsCard && paymentsList) {
+            const pays = sale.payments || [];
+            paymentsCard.hidden = pays.length === 0 && !(Number(sale.credit_balance) > 0);
+            paymentsList.innerHTML = pays.map(p => `
+                <div class="pos-shift-summary-row">
+                    <span>${this.escapeHtml(p.method)}</span>
+                    <strong>$${this.formatMoney(p.amount)}</strong>
+                </div>
+            `).join('') + (Number(sale.credit_balance) > 0 ? `
+                <div class="pos-shift-summary-row" style="color:var(--danger);">
+                    <span>Saldo pendiente a crédito</span>
+                    <strong>$${this.formatMoney(sale.credit_balance)}</strong>
+                </div>
+            ` : '');
+        }
+
+        const returnsCard = document.getElementById('sale-detail-returns-card');
+        const returnsList = document.getElementById('sale-detail-returns-list');
+        if (returnsCard && returnsList) {
+            const rets = sale.returns || [];
+            returnsCard.hidden = rets.length === 0;
+            returnsList.innerHTML = rets.map(r => `
+                <div class="payment-row">
+                    <div>
+                        <span>${this.escapeHtml(r.folio)} · ${this.formatDateTimeShort(r.created_at)}</span>
+                        <small>${this.escapeHtml(r.reason || '')} (${r.restock ? 'Reintegrado a stock' : 'Sin reintegro'})</small>
+                        <small>${(r.items || []).map(ri => `${ri.quantity}x ${this.escapeHtml(ri.description)}`).join(', ')}</small>
+                    </div>
+                    <strong style="color:var(--danger);">-$${this.formatMoney(r.total_refund)}</strong>
+                </div>
+            `).join('');
+        }
+
         const cancelSection = document.getElementById('sale-cancel-reason-line');
         if (cancelSection) {
             cancelSection.hidden = !isCanceled;
@@ -1602,9 +1965,10 @@ export const saleMethods = {
         }
 
         const btnCancel = document.getElementById('btn-cancel-sale');
-        if (btnCancel) {
-            btnCancel.hidden = isCanceled;
-        }
+        if (btnCancel) btnCancel.hidden = isCanceled;
+
+        const btnReturn = document.getElementById('btn-sale-partial-return');
+        if (btnReturn) btnReturn.hidden = isCanceled;
 
         this.hideSaleNoteEditBox();
 
@@ -1614,8 +1978,9 @@ export const saleMethods = {
         tbody.innerHTML = '';
         sale.items.forEach(item => {
             const tr = document.createElement('tr');
+            const discNote = Number(item.discount) > 0 ? ` <small style="color:var(--warning);">(-$${this.formatMoney(item.discount)})</small>` : '';
             tr.innerHTML = `
-                <td>${this.escapeHtml(item.description)}</td>
+                <td>${this.escapeHtml(item.description)}${discNote}</td>
                 <td>${item.quantity}</td>
                 <td>$${this.formatMoney(item.unit_price)}</td>
                 <td>$${this.formatMoney(item.line_total)}</td>
@@ -1630,6 +1995,21 @@ export const saleMethods = {
             await window.api.sales.generateTicket(this.currentSale);
         } catch (e) {
             alert('No se pudo generar el ticket: ' + e.message);
+        }
+    },
+
+    async printCurrentSaleThermal() {
+        if (!this.currentSale || !window.api?.sales?.printThermal) return;
+        try {
+            const format = this.currentAppSettings?.ticket_format === 'thermal58' ? 'thermal58' : 'thermal80';
+            const res = await window.api.sales.printThermal(this.currentSale, { format });
+            if (res && res.skipped) {
+                if (confirm(`${res.reason}\n\n¿Deseas generar el ticket en PDF en su lugar? (Cancelar para omitir)`)) {
+                    await window.api.sales.generateTicket(this.currentSale, { format });
+                }
+            }
+        } catch (e) {
+            alert('No se pudo imprimir el ticket térmico: ' + e.message);
         }
     },
 
@@ -1656,8 +2036,10 @@ export const saleMethods = {
     showSaleCancelPanel() {
         const panel = document.getElementById('sale-cancel-modal');
         const input = document.getElementById('sale-cancel-reason-input');
+        const restockCb = document.getElementById('sale-cancel-restock');
         if (!panel || !input) return;
 
+        if (restockCb) restockCb.checked = true;
         panel.hidden = false;
         requestAnimationFrame(() => {
             input.focus();
@@ -1678,6 +2060,7 @@ export const saleMethods = {
     async confirmCancelCurrentSale() {
         if (!this.currentSale) return;
         const input = document.getElementById('sale-cancel-reason-input');
+        const restock = document.getElementById('sale-cancel-restock')?.checked !== false;
         const reason = input?.value?.trim();
         if (!reason) {
             alert('La cancelación requiere motivo.');
@@ -1685,9 +2068,12 @@ export const saleMethods = {
         }
 
         try {
-            this.currentSale = await window.api.sales.cancel(this.currentSale.id, reason);
+            this.currentSale = await window.api.sales.cancel(this.currentSale.id, reason, { restock });
             this.renderSaleDetail();
             this.hideSaleCancelPanel();
+            this.loadPosInventoryCache?.().catch(() => {});
+            this.loadCustomersCache?.().catch(() => {});
+            this.refreshShiftBadge?.().catch(() => {});
         } catch (e) {
             alert('No se pudo cancelar la venta: ' + e.message);
         }

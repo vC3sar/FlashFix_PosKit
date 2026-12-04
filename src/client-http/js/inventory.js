@@ -338,6 +338,8 @@ export const inventoryMethods = {
         const minStock = parseFloat(document.getElementById('f-product-min-stock').value) || 0;
         const costPrice = parseFloat(document.getElementById('f-product-cost-price').value) || 0;
         const salePrice = parseFloat(document.getElementById('f-product-sale-price').value) || 0;
+        const wholesalePrice = parseFloat(document.getElementById('f-product-wholesale-price')?.value) || 0;
+        const wholesaleMinQty = Math.max(0, parseFloat(document.getElementById('f-product-wholesale-min-qty')?.value) || 0);
         const description = document.getElementById('f-product-description').value;
 
         const data = {
@@ -349,6 +351,8 @@ export const inventoryMethods = {
             min_stock: minStock,
             cost_price: costPrice,
             sale_price: salePrice,
+            wholesale_price: wholesalePrice,
+            wholesale_min_qty: wholesaleMinQty,
             description
         };
 
@@ -359,6 +363,7 @@ export const inventoryMethods = {
                 await window.api.inventory.create(data);
             }
             
+            this.loadPosInventoryCache?.().catch(() => {});
             // Limpiar formulario y volver al listado
             const form = document.getElementById('product-form');
             if (form) form.reset();
@@ -564,6 +569,7 @@ export const inventoryMethods = {
 
         try {
             await window.api.inventory.adjustStock(this.currentProduct.id, qty, type, concept);
+            this.loadPosInventoryCache?.().catch(() => {});
             // Recargar detalles
             await this.loadProductDetail(this.currentProduct.id);
         } catch (e) {
@@ -580,6 +586,10 @@ export const inventoryMethods = {
         document.getElementById('f-product-min-stock').value = product.min_stock;
         document.getElementById('f-product-cost-price').value = product.cost_price;
         document.getElementById('f-product-sale-price').value = product.sale_price;
+        const wholesalePriceEl = document.getElementById('f-product-wholesale-price');
+        if (wholesalePriceEl) wholesalePriceEl.value = product.wholesale_price || '';
+        const wholesaleMinEl = document.getElementById('f-product-wholesale-min-qty');
+        if (wholesaleMinEl) wholesaleMinEl.value = product.wholesale_min_qty || '';
         document.getElementById('f-product-description').value = product.description || '';
 
         // Asegurar que el campo de Código/SKU esté habilitado para edición
@@ -635,6 +645,7 @@ export const inventoryMethods = {
         if (confirm(`¿Seguro que deseas eliminar "${this.currentProduct.name}"? Esta acción borrará también su historial de movimientos.`)) {
             try {
                 await window.api.inventory.delete(this.currentProduct.id);
+                this.loadPosInventoryCache?.().catch(() => {});
                 this.showView('inventory');
             } catch (e) {
                 alert('Error al eliminar producto: ' + e.message);

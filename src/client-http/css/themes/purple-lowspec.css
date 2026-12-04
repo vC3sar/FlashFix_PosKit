@@ -277,3 +277,20 @@ input, select, textarea {
 .pos-modal-backdrop {
     background: rgba(15, 10, 28, 0.82) !important;
 }
+
+.pos-hud-btn,
+.pos-shift-pill,
+.pos-pin-keypad button,
+.pos-price-check-card,
+.pos-price-check-stat,
+.pos-shift-history-row,
+.pos-pin-card {
+    background: var(--surface-color) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+
+.pos-shift-pill.is-open {
+    background: var(--success) !important;
+    color: #fff !important;
+}

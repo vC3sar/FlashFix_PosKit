@@ -1277,3 +1277,35 @@ body {
     background: rgba(239, 68, 68, 0.16);
     color: #fecdd3;
 }
+
+.pos-hud-btn,
+.pos-shift-pill,
+.pos-pin-keypad button {
+    background: rgba(16, 17, 20, 0.85);
+    border-color: rgba(232, 238, 245, 0.16);
+    color: var(--text-main);
+}
+
+.pos-shift-pill.is-open {
+    background: rgba(6, 95, 70, 0.35);
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #6ee7b7;
+}
+
+.pos-price-check-card,
+.pos-price-check-stat,
+.pos-shift-history-row,
+.pos-pin-card {
+    background: rgba(24, 27, 34, 0.96);
+    border-color: var(--glass-border);
+}
+
+.pos-badge-mini {
+    background: rgba(37, 99, 235, 0.25);
+    color: #93c5fd;
+}
+
+.pos-badge-mini--order {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fde68a;
+}

@@ -31,6 +31,41 @@ let httpServer = null;
 let serverPort = 3861;
 let serverBaseUrl = null;
 let sessionCleanupInterval = null;
+const posDisplays = new Map();
+
+function updatePosDisplay(payload = {}) {
+    const terminalId = String(payload.terminal_id || 'default').trim().slice(0, 48) || 'default';
+    const terminalName = String(payload.terminal_name || terminalId).trim().slice(0, 60) || terminalId;
+    const state = {
+        ...payload,
+        terminal_id: terminalId,
+        terminal_name: terminalName,
+        updated_at: Date.now()
+    };
+    posDisplays.set(terminalId, state);
+    broadcast('pos:display_update', state);
+    return state;
+}
+
+function getPosDisplaysList() {
+    const cutoff = Date.now() - 12 * 60 * 60 * 1000;
+    const list = [];
+    for (const [id, st] of posDisplays.entries()) {
+        if ((st.updated_at || 0) < cutoff) {
+            posDisplays.delete(id);
+            continue;
+        }
+        list.push({
+            terminal_id: st.terminal_id,
+            terminal_name: st.terminal_name,
+            updated_at: st.updated_at,
+            count: st.count || 0,
+            total: st.total || 0
+        });
+    }
+    list.sort((a, b) => (b.updated_at || 0) - (a.updated_at || 0));
+    return list;
+}
 
 function getLocalIPv4() {
     const nets = os.networkInterfaces();
@@ -179,6 +214,7 @@ async function startAppServer(options = {}) {
         if (req.path === '/api/auth/login') return next();
         if (req.path === '/api/auth/check-session') return next();
         if (req.path === '/api/settings/public') return next();
+        if (req.path === '/api/pos/displays') return next();
         if (req.path.match(/^\/api\/orders\/[^\/]+\/pattern$/)) return next();
         if (req.path.match(/^\/api\/pattern\/session\//)) return next();
 
@@ -309,7 +345,8 @@ async function startAppServer(options = {}) {
         const settings = settingsService.getAppSettings();
         return {
             business_name: settings.business_name,
-            business_logo: settings.business_logo
+            business_logo: settings.business_logo,
+            theme_mode: settings.theme_mode
         };
     }));
     appInstance.get('/api/settings', wrap(() => settingsService.getAppSettings()));
@@ -576,8 +613,20 @@ async function startAppServer(options = {}) {
     appInstance.post('/api/customers/:id/payments', wrap(req => customersService.addCustomerPayment(Number(req.params.id), req.body)));
 
     // ─── API: Customer Display ────────────────────────────────────────────────
+    appInstance.get('/api/pos/displays', wrap(req => {
+        const terminals = getPosDisplaysList();
+        const tid = String(req.query.terminal || '').trim();
+        if (tid) {
+            return {
+                terminal: posDisplays.get(tid) || null,
+                terminals
+            };
+        }
+        return { terminals };
+    }));
+
     appInstance.post('/api/pos/display', wrap(req => {
-        broadcast('pos:display_update', req.body || {});
+        updatePosDisplay(req.body || {});
         return { ok: true };
     }));
 
@@ -820,6 +869,14 @@ async function startAppServer(options = {}) {
                         event: 'console:history', 
                         data: loggerService.getLogHistory() 
                     }));
+                } else if (parsed.event === 'pos:display_join') {
+                    const tid = String(parsed.data?.terminal_id || '').trim();
+                    if (tid && posDisplays.has(tid)) {
+                        ws.send(JSON.stringify({
+                            event: 'pos:display_update',
+                            data: posDisplays.get(tid)
+                        }));
+                    }
                 }
             } catch (e) {}
         });
@@ -888,5 +945,7 @@ module.exports = {
     startAppServer,
     stopAppServer,
     getAppServerStatus,
-    broadcast
+    broadcast,
+    updatePosDisplay,
+    getPosDisplaysList
 };

@@ -10,6 +10,7 @@ import { reportsMethods } from './reports.js';
 import { inventoryMethods } from './inventory.js';
 import { patternCaptureMethods } from './patternCapture.js';
 import { quotationMethods } from './quotations.js';
+import { posExtraMethods } from './pos-extras.js';
 
 const App = {
     currentOrder: null,
@@ -59,6 +60,7 @@ const App = {
     ...inventoryMethods,
     ...patternCaptureMethods,
     ...quotationMethods,
+    ...posExtraMethods,
 
     async init() {
         this.isDev = !!window.api.runtime?.isDev;
@@ -337,6 +339,8 @@ const App = {
         document.getElementById('sale-payment-method')?.addEventListener('change', () => this.updateSalePaymentFields());
         document.getElementById('btn-back-sales').addEventListener('click', () => this.showView('sales'));
         document.getElementById('btn-sale-ticket').addEventListener('click', () => this.generateSaleTicket());
+        document.getElementById('btn-sale-thermal-print')?.addEventListener('click', () => this.printCurrentSaleThermal());
+        document.getElementById('btn-sale-partial-return')?.addEventListener('click', () => this.openPosReturnModal(this.currentSale));
         document.getElementById('btn-sale-whatsapp').addEventListener('click', () => this.openSaleWhatsApp());
         document.getElementById('btn-cancel-sale').addEventListener('click', () => this.cancelCurrentSale());
         document.getElementById('btn-confirm-cancel-sale').addEventListener('click', () => this.confirmCancelCurrentSale());
@@ -690,8 +694,12 @@ const App = {
 
         this.bindLoginForm();
         this.bindSettingsTabs();
+        document.getElementById('btn-save-pos-settings')?.addEventListener('click', () => this.savePosSettings());
         if (typeof this.initPos === 'function') {
             this.initPos();
+        }
+        if (typeof this.initPosExtras === 'function') {
+            this.initPosExtras();
         }
     },
 

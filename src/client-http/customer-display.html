@@ -3,219 +3,1214 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pantalla de Cliente — FlashFix POS</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <title>Monitor de Cliente — FlashFix POS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg-canvas: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-hover: #eef3f8;
+            --bg-latest: rgba(15, 91, 220, 0.06);
+            --border-hairline: #cbd5e1;
+            --border-row: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #64748b;
+            --accent-primary: #0f5bdc;
+            --accent-green: #10b981;
+            --badge-green-bg: #ecfdf5;
+            --badge-gray-bg: #eef3f8;
+            --hero-bg: #0f5bdc;
+            --hero-text: #ffffff;
+            --hero-muted: rgba(255, 255, 255, 0.84);
+            --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.05);
+            --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.16);
+            --backdrop: rgba(15, 23, 42, 0.35);
+        }
+
+        html[data-theme="dark"] {
+            --bg-canvas: #101114;
+            --bg-surface: #181b22;
+            --bg-subtle: #20242d;
+            --bg-hover: #2a303a;
+            --bg-latest: rgba(37, 99, 235, 0.14);
+            --border-hairline: rgba(232, 238, 245, 0.12);
+            --border-row: rgba(232, 238, 245, 0.08);
+            --text-primary: #f4f7fb;
+            --text-secondary: #aab4c0;
+            --text-tertiary: #7b8698;
+            --accent-primary: #2563eb;
+            --accent-green: #34d399;
+            --badge-green-bg: rgba(52, 211, 153, 0.14);
+            --badge-gray-bg: #20242d;
+            --hero-bg: #2563eb;
+            --hero-text: #ffffff;
+            --hero-muted: rgba(255, 255, 255, 0.84);
+            --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.34), 0 10px 24px rgba(0, 0, 0, 0.18);
+            --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
+            --backdrop: rgba(0, 0, 0, 0.6);
+        }
+
+        html[data-theme="purple-lowspec"] {
+            --bg-canvas: #0f0a1c;
+            --bg-surface: #150f26;
+            --bg-subtle: #221a36;
+            --bg-hover: #2d2347;
+            --bg-latest: rgba(140, 82, 255, 0.14);
+            --border-hairline: #2f224f;
+            --border-row: #261c42;
+            --text-primary: #f0eafc;
+            --text-secondary: #a395be;
+            --text-tertiary: #7c6f97;
+            --accent-primary: #8c52ff;
+            --accent-green: #0ca678;
+            --badge-green-bg: rgba(12, 166, 120, 0.16);
+            --badge-gray-bg: #221a36;
+            --hero-bg: #8c52ff;
+            --hero-text: #ffffff;
+            --hero-muted: rgba(255, 255, 255, 0.86);
+            --shadow-card: none;
+            --shadow-modal: none;
+            --backdrop: rgba(10, 6, 20, 0.78);
+        }
+
+        html[data-theme="purple-lowspec"] *,
+        html[data-theme="purple-lowspec"] *::before,
+        html[data-theme="purple-lowspec"] *::after {
+            transition: none !important;
+            animation: none !important;
+            backdrop-filter: none !important;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
             height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            user-select: none;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
+
+        /* Header */
         header {
+            height: 56px;
+            flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 16px 28px;
-            background: rgba(15, 23, 42, 0.72);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            gap: 16px;
+            padding: 0 28px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-hairline);
         }
+
         .brand {
             display: flex;
             align-items: center;
             gap: 12px;
+            min-width: 0;
         }
-        .brand img {
-            width: 40px;
-            height: 40px;
+
+        .brand-mark {
+            width: 32px;
+            height: 32px;
             border-radius: 8px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .brand-mark img {
+            width: 100%;
+            height: 100%;
             object-fit: contain;
         }
-        .brand h1 { font-size: 1.35rem; font-weight: 800; }
-        .status-pill {
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            background: rgba(16, 185, 129, 0.18);
-            color: #6ee7b7;
-            border: 1px solid rgba(52, 211, 153, 0.35);
+
+        .brand-mark i {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
         }
+
+        .brand-name {
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-sep {
+            width: 1px;
+            height: 18px;
+            background: var(--border-hairline);
+            flex-shrink: 0;
+        }
+
+        .terminal-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .header-clock {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+            margin-right: 4px;
+        }
+
+        .conn-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+        }
+
+        .conn-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #34c759;
+        }
+
+        .conn-indicator.is-offline .conn-dot {
+            background: #ff9f0a;
+        }
+
+        .hdr-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 32px;
+            padding: 0 11px;
+            border-radius: 8px;
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .hdr-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        .hdr-btn--icon {
+            width: 32px;
+            padding: 0;
+        }
+
+        .hdr-btn i {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        /* Main POS Register Layout */
         main {
             flex: 1;
-            display: grid;
-            grid-template-columns: 1.4fr 0.9fr;
-            gap: 20px;
-            padding: 22px 28px;
             min-height: 0;
+            display: grid;
+            grid-template-columns: 1.5fr 0.95fr;
+            gap: 20px;
+            padding: 20px 28px 24px;
+            width: 100%;
+            max-width: 1640px;
+            margin: 0 auto;
         }
-        .items-card, .total-card {
-            background: rgba(30, 41, 59, 0.75);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+
+        .panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
             border-radius: 16px;
-            padding: 20px;
+            box-shadow: var(--shadow-card);
             display: flex;
             flex-direction: column;
             min-height: 0;
+            overflow: hidden;
         }
-        .items-card h2 {
-            font-size: 1rem;
+
+        /* Left: Receipt List */
+        .receipt-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 24px 14px;
+            border-bottom: 1px solid var(--border-hairline);
+            flex-shrink: 0;
+        }
+
+        .receipt-header h2 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .receipt-count {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .receipt-cols {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 24px;
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-hairline);
+            font-size: 0.74rem;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #94a3b8;
-            margin-bottom: 14px;
+            letter-spacing: 0.04em;
+            color: var(--text-tertiary);
+            flex-shrink: 0;
         }
+
+        .receipt-cols[hidden] {
+            display: none;
+        }
+
         .items-list {
             flex: 1;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 10px;
         }
+
+        .items-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .items-list::-webkit-scrollbar-thumb {
+            background: var(--border-hairline);
+            border-radius: 999px;
+        }
+
         .item-row {
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: 52px 1fr auto;
             align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            background: rgba(15, 23, 42, 0.6);
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            gap: 14px;
+            padding: 15px 24px;
+            border-bottom: 1px solid var(--border-row);
+            border-left: 3px solid transparent;
+            transition: background-color 0.15s ease;
         }
-        .item-name { font-size: 1.05rem; font-weight: 700; }
-        .item-sub { font-size: 0.88rem; color: #94a3b8; margin-top: 2px; }
-        .item-total { font-size: 1.15rem; font-weight: 800; color: #38bdf8; }
-        .empty-state {
+
+        .item-row.is-latest {
+            background: var(--bg-latest);
+            border-left-color: var(--accent-primary);
+        }
+
+        .item-qty {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .item-row.is-latest .item-qty {
+            color: var(--accent-primary);
+        }
+
+        .item-info {
+            min-width: 0;
+        }
+
+        .item-name {
+            font-size: 1.02rem;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            color: var(--text-primary);
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        .item-sub {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 3px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .item-tag {
+            display: inline-block;
+            padding: 1px 7px;
+            border-radius: 5px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .item-tag--wholesale {
+            background: var(--badge-gray-bg);
+            color: var(--text-primary);
+        }
+
+        .item-tag--discount {
+            background: var(--badge-green-bg);
+            color: var(--accent-green);
+        }
+
+        .item-total {
+            font-size: 1.08rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+
+        /* Idle Welcome View */
+        .welcome-stage {
             flex: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            color: #94a3b8;
+            padding: 36px 28px;
             gap: 12px;
         }
-        .empty-state i { font-size: 3rem; color: #38bdf8; opacity: 0.7; }
-        .total-card { justify-content: space-between; }
-        .summary-lines { display: flex; flex-direction: column; gap: 12px; }
+
+        .welcome-logo {
+            width: 72px;
+            height: 72px;
+            border-radius: 18px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .welcome-logo img {
+            width: 82%;
+            height: 82%;
+            object-fit: contain;
+        }
+
+        .welcome-logo i {
+            font-size: 1.8rem;
+            color: var(--text-secondary);
+        }
+
+        .welcome-stage h3 {
+            font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+        }
+
+        .welcome-stage p {
+            max-width: 360px;
+            font-size: 0.96rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .welcome-time {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-tertiary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Right: Summary & Total Hero */
+        .summary-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 0;
+        }
+
+        .summary-panel {
+            padding: 20px 24px;
+            flex: 1;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .summary-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-tertiary);
+            margin-bottom: 10px;
+        }
+
+        .summary-lines {
+            display: flex;
+            flex-direction: column;
+        }
+
         .summary-line {
             display: flex;
             justify-content: space-between;
-            font-size: 1.15rem;
-            color: #cbd5e1;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border-row);
+            font-size: 0.98rem;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
         }
-        .grand-total {
-            padding: 22px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #059669 0%, #047857 100%);
-            text-align: right;
+
+        .summary-line:last-child {
+            border-bottom: none;
         }
-        .grand-total span {
-            display: block;
-            font-size: 0.9rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            opacity: 0.9;
+
+        .summary-line strong {
+            font-weight: 600;
+            color: var(--text-primary);
         }
-        .grand-total strong {
-            display: block;
-            font-size: 3.4rem;
-            font-weight: 900;
-            line-height: 1.1;
-            margin-top: 4px;
+
+        .summary-line.is-savings {
+            color: var(--accent-green);
         }
+
+        .summary-line.is-savings strong {
+            color: var(--accent-green);
+        }
+
+        /* Completed Banner */
         .completed-banner {
-            padding: 18px;
+            position: relative;
+            overflow: hidden;
+            padding: 18px 20px 20px;
+            border-radius: 14px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .completed-check {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .completed-copy {
+            min-width: 0;
+        }
+
+        .completed-copy h3 {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .completed-copy p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+            margin-top: 2px;
+        }
+
+        .completed-progress {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            height: 2px;
+            width: 100%;
+            background: var(--accent-green);
+            transform-origin: left center;
+        }
+
+        .completed-progress.is-running {
+            animation: countdownBar 9s linear forwards;
+        }
+
+        @keyframes countdownBar {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+
+        /* High-Contrast Matte Total Hero */
+        .grand-total {
+            background: var(--hero-bg);
+            color: var(--hero-text);
+            border-radius: 14px;
+            padding: 24px 24px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .grand-total span {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--hero-muted);
+        }
+
+        .grand-total strong {
+            font-size: clamp(2.7rem, 4.6vw, 4.25rem);
+            font-weight: 700;
+            line-height: 1.04;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Terminal Picker Modal (macOS Sheet style) */
+        .picker-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--backdrop);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 60;
+        }
+
+        .picker-overlay[hidden] {
+            display: none;
+        }
+
+        .picker-card {
+            width: 100%;
+            max-width: 500px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: 18px;
+            box-shadow: var(--shadow-modal);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .picker-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px 14px;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        .picker-head h2 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+        }
+
+        .picker-body {
+            padding: 16px 22px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .picker-sub {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .picker-list {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-hairline);
             border-radius: 12px;
-            background: rgba(59, 130, 246, 0.22);
-            border: 1px solid rgba(96, 165, 250, 0.45);
+            overflow: hidden;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .picker-item {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            background: var(--bg-surface);
+            border: none;
+            border-bottom: 1px solid var(--border-row);
+            color: var(--text-primary);
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .picker-item:last-child {
+            border-bottom: none;
+        }
+
+        .picker-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .picker-item.is-selected {
+            background: var(--bg-latest);
+        }
+
+        .picker-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .picker-pc-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .picker-item.is-selected .picker-pc-icon {
+            color: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .picker-item strong {
+            display: block;
+            font-size: 0.94rem;
+            font-weight: 600;
+        }
+
+        .picker-item span {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .picker-amount {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .picker-empty {
+            padding: 20px 16px;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
             text-align: center;
         }
-        .completed-banner h3 { font-size: 1.4rem; color: #93c5fd; margin-bottom: 6px; }
-        .completed-banner p { font-size: 1.7rem; font-weight: 900; color: #6ee7b7; }
-        @media (max-width: 820px) {
-            main { grid-template-columns: 1fr; }
+
+        .picker-foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        /* Responsive Breakpoints */
+        @media (min-width: 1600px) {
+            main {
+                max-width: 1760px;
+            }
+        }
+
+        @media (max-height: 620px) and (min-width: 680px) {
+            header {
+                height: 48px;
+                padding: 0 18px;
+            }
+            main {
+                padding: 12px 18px 14px;
+                gap: 14px;
+            }
+            .receipt-header { padding: 12px 18px 10px; }
+            .item-row { padding: 10px 18px; }
+            .welcome-logo { width: 52px; height: 52px; border-radius: 14px; }
+            .summary-panel { padding: 14px 18px; gap: 12px; }
+            .summary-lines {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .summary-line {
+                flex-direction: column;
+                align-items: flex-start;
+                border-bottom: none;
+                padding: 8px 10px;
+                background: var(--bg-subtle);
+                border-radius: 10px;
+                font-size: 0.84rem;
+            }
+            .grand-total { padding: 16px 20px; }
+            .grand-total strong { font-size: clamp(2rem, 4vw, 2.8rem); }
+        }
+
+        @media (max-width: 960px) {
+            header { padding: 0 16px; }
+            main {
+                grid-template-columns: 1fr;
+                grid-template-rows: minmax(220px, 1fr) auto;
+                padding: 14px 16px 16px;
+                gap: 14px;
+            }
+            .summary-panel { padding: 16px 18px; gap: 12px; }
+            .summary-title { display: none; }
+            .summary-lines {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .summary-line {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+                padding: 10px 12px;
+                background: var(--bg-subtle);
+                border-radius: 10px;
+                border-bottom: none;
+                font-size: 0.86rem;
+            }
+            .grand-total { padding: 18px 20px; }
             .grand-total strong { font-size: 2.5rem; }
+        }
+
+        @media (max-width: 560px) {
+            header { padding: 0 12px; gap: 8px; }
+            .header-sep,
+            .terminal-label,
+            .header-clock {
+                display: none;
+            }
+            .brand-name { font-size: 0.94rem; }
+            .hdr-btn span { display: none; }
+            .hdr-btn { padding: 0 9px; }
+            .conn-indicator { padding: 4px 8px; font-size: 0.72rem; }
+            main { padding: 10px 12px 12px; gap: 10px; }
+            .receipt-header { padding: 12px 16px; }
+            .receipt-cols { padding: 7px 16px; }
+            .item-row {
+                grid-template-columns: 42px 1fr auto;
+                gap: 10px;
+                padding: 11px 16px;
+            }
+            .item-name { font-size: 0.94rem; }
+            .item-total { font-size: 0.98rem; }
+            .summary-lines { grid-template-columns: 1fr 1fr; }
+            #display-discount-row {
+                grid-column: 1 / -1;
+                flex-direction: row;
+                align-items: center;
+            }
+            .grand-total { padding: 16px 18px; }
+            .grand-total strong { font-size: 2.15rem; }
+            .picker-overlay { padding: 12px; }
+            .picker-card { max-height: 92dvh; overflow-y: auto; }
         }
     </style>
 </head>
 <body>
     <header>
         <div class="brand">
-            <img id="display-logo" style="display: none;" alt="Logo">
-            <h1 id="display-business-name">FlashFix POS</h1>
+            <div class="brand-mark">
+                <img id="display-logo" style="display: none;" alt="Logo">
+                <i class="fa-solid fa-store" id="display-logo-fallback"></i>
+            </div>
+            <span class="brand-name" id="display-business-name">FlashFix POS</span>
+            <span class="header-sep" id="header-terminal-sep" hidden aria-hidden="true"></span>
+            <span class="terminal-label" id="display-terminal-name" hidden></span>
         </div>
-        <span class="status-pill" id="ws-pill">Conectado</span>
+
+        <div class="header-right">
+            <span class="header-clock" id="display-clock">--:--</span>
+            <span class="conn-indicator" id="ws-pill">
+                <span class="conn-dot"></span>
+                <span id="ws-pill-text">Conectando</span>
+            </span>
+            <button type="button" class="hdr-btn hdr-btn--icon" id="btn-display-theme" title="Cambiar aspecto claro / oscuro" aria-label="Cambiar aspecto">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <button type="button" class="hdr-btn hdr-btn--icon" id="btn-display-fullscreen" title="Pantalla completa" aria-label="Pantalla completa">
+                <i class="fa-solid fa-expand"></i>
+            </button>
+            <button type="button" class="hdr-btn" id="btn-change-terminal">
+                <i class="fa-solid fa-desktop"></i>
+                <span>Cambiar caja</span>
+            </button>
+        </div>
     </header>
-    <main>
-        <section class="items-card">
-            <h2>Detalle de compra</h2>
-            <div class="items-list" id="display-items">
-                <div class="empty-state">
-                    <i class="fa-solid fa-store"></i>
-                    <h3>¡Bienvenido!</h3>
-                    <p>En un momento aparecerán aquí sus productos y el total a pagar.</p>
+
+    <div class="picker-overlay" id="terminal-picker-overlay" hidden>
+        <div class="picker-card" role="dialog" aria-modal="true" aria-label="Seleccionar caja">
+            <div class="picker-head">
+                <h2>Seleccionar caja</h2>
+                <button type="button" class="hdr-btn" id="btn-close-picker" hidden>Cerrar</button>
+            </div>
+            <div class="picker-body">
+                <p class="picker-sub">Elige la PC o punto de venta que quieres mostrar en esta pantalla.</p>
+                <div class="picker-list" id="terminal-picker-list">
+                    <div class="picker-empty">Buscando cajas activas...</div>
+                </div>
+                <div class="picker-foot">
+                    <button type="button" class="hdr-btn" id="btn-refresh-terminals">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>Actualizar</span>
+                    </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <main>
+        <section class="panel">
+            <div class="receipt-header">
+                <h2>Detalle de compra</h2>
+                <span class="receipt-count" id="display-items-pill">0 artículos</span>
+            </div>
+            <div class="receipt-cols" id="receipt-cols" hidden>
+                <span>Producto</span>
+                <span>Importe</span>
+            </div>
+            <div class="items-list" id="display-items"></div>
         </section>
-        <section class="total-card">
-            <div class="summary-lines">
-                <div class="summary-line"><span>Artículos</span><strong id="display-count">0</strong></div>
-                <div class="summary-line"><span>Subtotal</span><strong id="display-subtotal">$0.00</strong></div>
-                <div class="summary-line"><span>Descuento</span><strong id="display-discount">$0.00</strong></div>
-            </div>
-            <div class="completed-banner" id="completed-banner" style="display: none;">
-                <h3>¡Gracias por su compra!</h3>
-                <p id="completed-change">Cambio: $0.00</p>
-            </div>
-            <div class="grand-total">
-                <span>Total a pagar</span>
-                <strong id="display-total">$0.00</strong>
-            </div>
-        </section>
+
+        <div class="summary-column">
+            <section class="panel summary-panel">
+                <div>
+                    <div class="summary-title">Resumen</div>
+                    <div class="summary-lines">
+                        <div class="summary-line"><span>Artículos</span><strong id="display-count">0</strong></div>
+                        <div class="summary-line"><span>Subtotal</span><strong id="display-subtotal">$0.00</strong></div>
+                        <div class="summary-line" id="display-discount-row"><span>Descuento</span><strong id="display-discount">$0.00</strong></div>
+                    </div>
+                </div>
+
+                <div class="completed-banner" id="completed-banner" style="display: none;">
+                    <div class="completed-check"><i class="fa-solid fa-check"></i></div>
+                    <div class="completed-copy">
+                        <h3>Pago confirmado · Gracias por su compra</h3>
+                        <p id="completed-change">Cambio: $0.00</p>
+                    </div>
+                    <div class="completed-progress" id="completed-progress"></div>
+                </div>
+
+                <div class="grand-total" id="grand-total-card">
+                    <span>Total a pagar</span>
+                    <strong id="display-total">$0.00</strong>
+                </div>
+            </section>
+        </div>
     </main>
+
     <script>
         const fmt = (n) => (Number(n) || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const STORAGE_KEY = 'flashfix.customerDisplay.terminalId';
+        const THEME_KEY = 'flashfix.customerDisplay.theme';
+        const APP_THEME_KEY = 'flashfix.themeMode';
+        const THEME_ORDER = ['light', 'dark', 'purple-lowspec'];
+        const THEME_ICONS = {
+            light: 'fa-solid fa-moon',
+            dark: 'fa-solid fa-palette',
+            'purple-lowspec': 'fa-solid fa-sun'
+        };
+        const THEME_TITLES = {
+            light: 'Tema actual: Claro (cambiar a Oscuro)',
+            dark: 'Tema actual: Oscuro (cambiar a Morado)',
+            'purple-lowspec': 'Tema actual: Morado (cambiar a Claro)'
+        };
         let resetTimer = null;
+        let selectedTerminalId = '';
+        let knownTerminals = [];
+        let activeWs = null;
+        let businessNameText = 'FlashFix POS';
+        let businessLogoUrl = '';
 
         function escapeHtml(val) {
             return String(val ?? '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
         }
 
+        function normalizeTheme(raw) {
+            const val = String(raw || '').trim().toLowerCase();
+            if (val === 'system') {
+                return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            return THEME_ORDER.includes(val) ? val : 'light';
+        }
+
+        function applyTheme(theme, persist = false) {
+            const next = normalizeTheme(theme);
+            document.documentElement.setAttribute('data-theme', next);
+            const btn = document.getElementById('btn-display-theme');
+            if (btn) {
+                btn.querySelector('i').className = THEME_ICONS[next] || 'fa-solid fa-moon';
+                btn.title = THEME_TITLES[next] || 'Cambiar tema';
+            }
+            if (persist) {
+                try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+            }
+        }
+
+        let hasLocalDisplayTheme = false;
+        try {
+            const savedOwn = localStorage.getItem(THEME_KEY);
+            if (savedOwn && THEME_ORDER.includes(savedOwn)) {
+                hasLocalDisplayTheme = true;
+                applyTheme(savedOwn, false);
+            } else {
+                applyTheme(localStorage.getItem(APP_THEME_KEY) || 'system', false);
+            }
+        } catch (_) {
+            applyTheme('light', false);
+        }
+
+        document.getElementById('btn-display-theme')?.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            const next = THEME_ORDER[(THEME_ORDER.indexOf(current) + 1) % THEME_ORDER.length];
+            hasLocalDisplayTheme = true;
+            applyTheme(next, true);
+        });
+
+        function formatClockLong() {
+            const now = new Date();
+            return now.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }) +
+                ' · ' + now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function updateClock() {
+            const hdrClock = document.getElementById('display-clock');
+            const now = new Date();
+            if (hdrClock) {
+                hdrClock.textContent = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+            }
+            const welcomeClock = document.getElementById('welcome-clock');
+            if (welcomeClock) {
+                welcomeClock.textContent = formatClockLong();
+            }
+        }
+        updateClock();
+        setInterval(updateClock, 15000);
+
+        function updateTerminalHeader(name) {
+            const sep = document.getElementById('header-terminal-sep');
+            const label = document.getElementById('display-terminal-name');
+            if (!sep || !label) return;
+            if (selectedTerminalId) {
+                label.textContent = name || selectedTerminalId;
+                sep.hidden = false;
+                label.hidden = false;
+            } else {
+                sep.hidden = true;
+                label.hidden = true;
+            }
+        }
+
+        function buildWelcomeHtml() {
+            const media = businessLogoUrl
+                ? `<img src="${escapeHtml(businessLogoUrl)}" alt="Logo">`
+                : '<i class="fa-solid fa-store"></i>';
+            return `
+                <div class="welcome-stage">
+                    <div class="welcome-logo">${media}</div>
+                    <h3>Bienvenido a ${escapeHtml(businessNameText)}</h3>
+                    <p>Los artículos y el total de tu compra aparecerán aquí en cuanto comencemos a atenderte.</p>
+                    <div class="welcome-time" id="welcome-clock">${escapeHtml(formatClockLong())}</div>
+                </div>
+            `;
+        }
+
+        function renderTerminalPickerList(terminals = []) {
+            knownTerminals = Array.isArray(terminals) ? terminals : [];
+            const listEl = document.getElementById('terminal-picker-list');
+            if (!listEl) return;
+
+            if (!knownTerminals.length) {
+                listEl.innerHTML = '<div class="picker-empty">No hay cajas activas todavía. Abre la vista de Caja en la PC que deseas vincular o escanea su QR desde el ícono de monitor.</div>';
+                return;
+            }
+
+            listEl.innerHTML = knownTerminals.map(t => {
+                const isSelected = selectedTerminalId && t.terminal_id === selectedTerminalId;
+                return `
+                    <button type="button" class="picker-item${isSelected ? ' is-selected' : ''}" data-terminal-id="${escapeHtml(t.terminal_id)}">
+                        <div class="picker-item-left">
+                            <div class="picker-pc-icon"><i class="fa-solid fa-desktop"></i></div>
+                            <div>
+                                <strong>${escapeHtml(t.terminal_name || t.terminal_id)}${isSelected ? ' · Conectada' : ''}</strong>
+                                <span>${escapeHtml(t.terminal_id)} · ${t.count || 0} art.</span>
+                            </div>
+                        </div>
+                        <div class="picker-amount">$${fmt(t.total || 0)}</div>
+                    </button>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('[data-terminal-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectTerminal(btn.getAttribute('data-terminal-id'));
+                });
+            });
+        }
+
+        async function loadTerminalsPicker(openOverlay = false) {
+            const overlay = document.getElementById('terminal-picker-overlay');
+            const closeBtn = document.getElementById('btn-close-picker');
+            if (openOverlay && overlay) {
+                overlay.hidden = false;
+                if (closeBtn) closeBtn.hidden = !selectedTerminalId;
+            }
+            try {
+                const url = selectedTerminalId
+                    ? `/api/pos/displays?terminal=${encodeURIComponent(selectedTerminalId)}`
+                    : '/api/pos/displays';
+                const res = await fetch(url);
+                const json = await res.json();
+                const terminals = json?.data?.terminals || [];
+                renderTerminalPickerList(terminals);
+                if (selectedTerminalId && json?.data?.terminal) {
+                    updateTerminalHeader(json.data.terminal.terminal_name);
+                    renderState(json.data.terminal);
+                }
+            } catch (_) {}
+        }
+
+        function selectTerminal(terminalId) {
+            const clean = String(terminalId || '').trim();
+            if (!clean) return;
+            selectedTerminalId = clean;
+            try {
+                localStorage.setItem(STORAGE_KEY, clean);
+                const nextUrl = new URL(location.href);
+                nextUrl.searchParams.set('terminal', clean);
+                history.replaceState(null, '', nextUrl.toString());
+            } catch (_) {}
+
+            const overlay = document.getElementById('terminal-picker-overlay');
+            if (overlay) overlay.hidden = true;
+            updateTerminalHeader(knownTerminals.find(t => t.terminal_id === clean)?.terminal_name || clean);
+
+            if (activeWs && activeWs.readyState === WebSocket.OPEN) {
+                activeWs.send(JSON.stringify({ event: 'pos:display_join', data: { terminal_id: clean } }));
+            }
+            loadTerminalsPicker(false);
+        }
+
         fetch('/api/settings/public').then(r => r.json()).then(res => {
             const d = res?.data;
             if (!d) return;
-            if (d.business_name) document.getElementById('display-business-name').textContent = d.business_name;
+            if (d.theme_mode && !hasLocalDisplayTheme) {
+                applyTheme(d.theme_mode, false);
+            }
+            if (d.business_name) {
+                businessNameText = d.business_name;
+                document.getElementById('display-business-name').textContent = d.business_name;
+                document.title = `${d.business_name} — Monitor de Cliente`;
+            }
             if (d.business_logo) {
+                businessLogoUrl = d.business_logo;
                 const img = document.getElementById('display-logo');
+                const fallback = document.getElementById('display-logo-fallback');
                 img.src = d.business_logo;
                 img.style.display = 'block';
+                if (fallback) fallback.style.display = 'none';
+            }
+            if (!document.querySelector('.item-row')) {
+                document.getElementById('display-items').innerHTML = buildWelcomeHtml();
             }
         }).catch(() => {});
 
         function renderState(payload = {}) {
             clearTimeout(resetTimer);
             const itemsEl = document.getElementById('display-items');
+            const colsEl = document.getElementById('receipt-cols');
             const banner = document.getElementById('completed-banner');
+            const progress = document.getElementById('completed-progress');
+            const discountRow = document.getElementById('display-discount-row');
             const items = Array.isArray(payload.items) ? payload.items : [];
+            const countVal = Number(payload.count || 0);
+            const discountVal = Number(payload.discount || 0);
+            const totalVal = Number(payload.total || 0);
 
-            document.getElementById('display-count').textContent = String(payload.count || 0);
+            if (payload.terminal_name && payload.terminal_id === selectedTerminalId) {
+                updateTerminalHeader(payload.terminal_name);
+            }
+
+            document.getElementById('display-count').textContent = String(countVal);
+            document.getElementById('display-items-pill').textContent = `${countVal} artículo${countVal === 1 ? '' : 's'}`;
             document.getElementById('display-subtotal').textContent = '$' + fmt(payload.subtotal);
-            document.getElementById('display-discount').textContent = '$' + fmt(payload.discount);
-            document.getElementById('display-total').textContent = '$' + fmt(payload.total);
+            document.getElementById('display-discount').textContent = discountVal > 0 ? '-$' + fmt(discountVal) : '$0.00';
+            if (discountRow) {
+                discountRow.classList.toggle('is-savings', discountVal > 0);
+                discountRow.querySelector('span').textContent = discountVal > 0 ? 'Ahorro' : 'Descuento';
+            }
+            document.getElementById('display-total').textContent = '$' + fmt(totalVal);
 
             if (payload.mode === 'completed') {
-                banner.style.display = 'block';
+                banner.style.display = 'flex';
                 document.getElementById('completed-change').textContent =
                     payload.change_amount != null
                         ? `Cambio: $${fmt(payload.change_amount)}`
-                        : `Folio ${payload.folio || ''} — Pagado`;
+                        : `Folio ${payload.folio || ''} · Pagado`;
+                if (progress) {
+                    progress.classList.remove('is-running');
+                    void progress.offsetWidth;
+                    progress.classList.add('is-running');
+                }
                 resetTimer = setTimeout(() => {
                     banner.style.display = 'none';
                     renderState({ items: [], count: 0, subtotal: 0, discount: 0, total: 0 });
@@ -224,47 +1219,130 @@
                 banner.style.display = 'none';
             }
 
+            if (colsEl) {
+                colsEl.hidden = items.length === 0;
+            }
+
             if (!items.length && payload.mode !== 'completed') {
-                itemsEl.innerHTML = `
-                    <div class="empty-state">
-                        <i class="fa-solid fa-store"></i>
-                        <h3>¡Bienvenido!</h3>
-                        <p>En un momento aparecerán aquí sus productos y el total a pagar.</p>
-                    </div>`;
+                itemsEl.innerHTML = buildWelcomeHtml();
                 return;
             }
 
             if (items.length) {
-                itemsEl.innerHTML = items.map(it => `
-                    <div class="item-row">
-                        <div>
-                            <div class="item-name">${escapeHtml(it.description)}</div>
-                            <div class="item-sub">${it.quantity} x $${fmt(it.unit_price)}</div>
+                itemsEl.innerHTML = items.map((it, idx) => {
+                    const isLatest = idx === items.length - 1;
+                    const itemDisc = Number(it.discount) || 0;
+                    const tags = [];
+                    if (it.is_wholesale) {
+                        tags.push('<span class="item-tag item-tag--wholesale">Mayoreo</span>');
+                    }
+                    if (itemDisc > 0) {
+                        tags.push(`<span class="item-tag item-tag--discount">-$${fmt(itemDisc)}</span>`);
+                    }
+                    return `
+                        <div class="item-row${isLatest ? ' is-latest' : ''}">
+                            <div class="item-qty">${it.quantity}×</div>
+                            <div class="item-info">
+                                <div class="item-name">${escapeHtml(it.description)}</div>
+                                <div class="item-sub">
+                                    <span>$${fmt(it.unit_price)} c/u</span>
+                                    ${tags.join('')}
+                                </div>
+                            </div>
+                            <div class="item-total">$${fmt(it.line_total)}</div>
                         </div>
-                        <div class="item-total">$${fmt(it.line_total)}</div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
+                itemsEl.scrollTop = itemsEl.scrollHeight;
             }
         }
 
         function connect() {
             const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
             const ws = new WebSocket(`${proto}//${location.host}`);
+            activeWs = ws;
             const pill = document.getElementById('ws-pill');
-            ws.onopen = () => { pill.textContent = 'En vivo'; };
+            const pillText = document.getElementById('ws-pill-text');
+            ws.onopen = () => {
+                pill.classList.remove('is-offline');
+                pillText.textContent = 'En línea';
+                if (selectedTerminalId) {
+                    ws.send(JSON.stringify({ event: 'pos:display_join', data: { terminal_id: selectedTerminalId } }));
+                }
+            };
             ws.onclose = () => {
-                pill.textContent = 'Reconectando...';
+                pill.classList.add('is-offline');
+                pillText.textContent = 'Reconectando';
                 setTimeout(connect, 2500);
             };
             ws.onmessage = (ev) => {
                 try {
                     const msg = JSON.parse(ev.data);
                     if (msg.event === 'pos:display_update') {
-                        renderState(msg.data || {});
+                        const data = msg.data || {};
+                        if (data.terminal_id) {
+                            const idx = knownTerminals.findIndex(t => t.terminal_id === data.terminal_id);
+                            const summary = {
+                                terminal_id: data.terminal_id,
+                                terminal_name: data.terminal_name || data.terminal_id,
+                                updated_at: data.updated_at || Date.now(),
+                                count: data.count || 0,
+                                total: data.total || 0
+                            };
+                            if (idx >= 0) knownTerminals[idx] = summary;
+                            else knownTerminals.unshift(summary);
+                            const pickerOverlay = document.getElementById('terminal-picker-overlay');
+                            if (pickerOverlay && !pickerOverlay.hidden) {
+                                renderTerminalPickerList(knownTerminals);
+                            }
+                        }
+                        if (!selectedTerminalId || data.terminal_id !== selectedTerminalId) {
+                            return;
+                        }
+                        renderState(data);
                     }
                 } catch (_) {}
             };
         }
+
+        function syncFullscreenBtn() {
+            const btn = document.getElementById('btn-display-fullscreen');
+            if (!btn) return;
+            const active = Boolean(document.fullscreenElement);
+            btn.querySelector('i').className = active ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+        }
+        document.getElementById('btn-display-fullscreen')?.addEventListener('click', async () => {
+            try {
+                if (document.fullscreenElement) await document.exitFullscreen();
+                else await document.documentElement.requestFullscreen();
+            } catch (_) {}
+            syncFullscreenBtn();
+        });
+        document.addEventListener('fullscreenchange', syncFullscreenBtn);
+
+        document.getElementById('btn-change-terminal')?.addEventListener('click', () => loadTerminalsPicker(true));
+        document.getElementById('btn-refresh-terminals')?.addEventListener('click', () => loadTerminalsPicker(true));
+        document.getElementById('btn-close-picker')?.addEventListener('click', () => {
+            if (selectedTerminalId) {
+                document.getElementById('terminal-picker-overlay').hidden = true;
+            }
+        });
+
+        document.getElementById('display-items').innerHTML = buildWelcomeHtml();
+
+        try {
+            const params = new URLSearchParams(location.search);
+            selectedTerminalId = (params.get('terminal') || localStorage.getItem(STORAGE_KEY) || '').trim();
+        } catch (_) {}
+
+        if (selectedTerminalId) {
+            try { localStorage.setItem(STORAGE_KEY, selectedTerminalId); } catch (_) {}
+            updateTerminalHeader(selectedTerminalId);
+            loadTerminalsPicker(false);
+        } else {
+            loadTerminalsPicker(true);
+        }
+
         connect();
     </script>
 </body>

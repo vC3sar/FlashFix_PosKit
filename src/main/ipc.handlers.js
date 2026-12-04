@@ -127,6 +127,38 @@ function initIpcHandlers(getMainWindow, mode = 'full') {
         const appSettings = settingsService.getAppSettings();
         const format = options.format || (appSettings.ticket_format === 'thermal58' ? 'thermal58' : 'thermal80');
         const widthMm = format === 'thermal58' ? 58 : 80;
+
+        const isVirtualPrinter = (p) => /microsoft print to pdf|microsoft xps|onenote|fax/i.test(`${p?.name || ''} ${p?.displayName || ''}`);
+        const mainWin = getMainWindow();
+        let printers = [];
+        if (mainWin && !mainWin.isDestroyed()) {
+            try {
+                printers = await mainWin.webContents.getPrintersAsync();
+            } catch (_) {
+                printers = [];
+            }
+        }
+
+        if (!Array.isArray(printers) || printers.length === 0) {
+            return { printed: false, skipped: true, reason: 'No se detectó ninguna impresora conectada.' };
+        }
+
+        const requestedPrinter = String(options.deviceName || appSettings.ticket_printer || '').trim();
+        let deviceName;
+        if (requestedPrinter) {
+            const matched = printers.find(p => p.name === requestedPrinter);
+            if (!matched) {
+                return { printed: false, skipped: true, reason: 'La impresora configurada no está conectada.' };
+            }
+            deviceName = matched.name;
+        } else {
+            const physical = printers.filter(p => !isVirtualPrinter(p));
+            if (physical.length === 0) {
+                return { printed: false, skipped: true, reason: 'No se detectó ninguna impresora térmica/física conectada.' };
+            }
+            deviceName = (physical.find(p => p.isDefault) || physical[0]).name;
+        }
+
         const html = salesService.generateThermalTicketHtml(sale, widthMm);
 
         const printWin = new BrowserWindow({
@@ -142,9 +174,8 @@ function initIpcHandlers(getMainWindow, mode = 'full') {
         try {
             await printWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
             const silent = options.silent !== undefined ? Boolean(options.silent) : Boolean(appSettings.ticket_silent_print);
-            const deviceName = options.deviceName || appSettings.ticket_printer || undefined;
 
-            await new Promise((resolve, reject) => {
+            const result = await new Promise((resolve, reject) => {
                 printWin.webContents.print(
                     {
                         silent,
@@ -153,12 +184,17 @@ function initIpcHandlers(getMainWindow, mode = 'full') {
                         margins: { marginType: 'none' }
                     },
                     (success, failureReason) => {
-                        if (success) resolve(true);
-                        else reject(new Error(failureReason || 'Impresión cancelada o fallida.'));
+                        if (success) {
+                            resolve({ printed: true, skipped: false, deviceName });
+                        } else if (failureReason === 'cancelled' || options.auto) {
+                            resolve({ printed: false, skipped: true, reason: failureReason || 'Impresión cancelada.' });
+                        } else {
+                            reject(new Error(failureReason || 'Impresión cancelada o fallida.'));
+                        }
                     }
                 );
             });
-            return true;
+            return result;
         } finally {
             if (!printWin.isDestroyed()) {
                 printWin.close();
@@ -199,7 +235,7 @@ function initIpcHandlers(getMainWindow, mode = 'full') {
 
     // Customer Display broadcast
     ipcMain.handle('posDisplay:update', (event, payload) => {
-        appServerService.broadcast('pos:display_update', payload || {});
+        appServerService.updatePosDisplay(payload || {});
         return true;
     });
 

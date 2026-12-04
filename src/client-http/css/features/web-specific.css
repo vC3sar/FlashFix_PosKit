@@ -69,15 +69,18 @@
 body {
     overflow: hidden !important;
     height: 100vh !important;
+    height: 100dvh !important;
 }
 
 html {
     height: 100vh !important;
+    height: 100dvh !important;
     overflow: hidden !important;
 }
 
 .app-container {
     height: 100vh !important;
+    height: 100dvh !important;
 }
 
 .main-content {
@@ -93,8 +96,16 @@ html {
     overflow-y: auto !important;
 }
 
-.view-container.is-pos-active {
-    overflow: hidden !important;
+@media (min-width: 961px) and (min-height: 641px) {
+    .view-container.is-pos-active {
+        overflow: hidden !important;
+    }
+}
+
+@media (max-width: 960px), (max-height: 640px) {
+    .view-container.is-pos-active {
+        overflow-y: auto !important;
+    }
 }
 
 /* Toast notification */

@@ -220,7 +220,9 @@ export const settingsMethods = {
                 { id: 'settings-business-email', key: 'business_email' },
                 { id: 'settings-business-social', key: 'business_social' },
                 { id: 'settings-pdf-footer-msg', key: 'pdf_footer_msg' },
-                { id: 'settings-default-warranty', key: 'default_warranty_terms' }
+                { id: 'settings-default-warranty', key: 'default_warranty_terms' },
+                { id: 'settings-ticket-format', key: 'ticket_format' },
+                { id: 'settings-pos-lock-pin', key: 'pos_lock_pin' }
             ];
             fields.forEach(f => {
                 const el = document.getElementById(f.id);
@@ -228,6 +230,12 @@ export const settingsMethods = {
                     el.value = this.currentAppSettings[f.key];
                 }
             });
+
+            const autoPrintEl = document.getElementById('settings-ticket-auto-print');
+            if (autoPrintEl) autoPrintEl.checked = !!this.currentAppSettings.ticket_auto_print;
+            const silentPrintEl = document.getElementById('settings-ticket-silent-print');
+            if (silentPrintEl) silentPrintEl.checked = !!this.currentAppSettings.ticket_silent_print;
+            await this.loadPrinterOptions().catch(() => {});
 
             // Setup logo file input listener
             const logoFileInput = document.getElementById('settings-business-logo-file');
@@ -560,6 +568,53 @@ export const settingsMethods = {
             });
             this.currentAppSettings = { ...(this.currentAppSettings || {}), ...(settings || {}) };
             if (status) { status.textContent = 'Textos guardados correctamente.'; status.className = 'settings-status is-success'; }
+        } catch (e) {
+            if (status) { status.textContent = 'Error: ' + e.message; status.className = 'settings-status is-error'; }
+        }
+    },
+
+    async loadPrinterOptions() {
+        const select = document.getElementById('settings-ticket-printer');
+        if (!select || typeof window.api?.printers?.list !== 'function') return;
+
+        const saved = this.currentAppSettings?.ticket_printer || '';
+        const printers = await window.api.printers.list();
+        select.innerHTML = '<option value="">Impresora predeterminada del sistema</option>';
+        (printers || []).forEach((p) => {
+            const opt = document.createElement('option');
+            opt.value = p.name;
+            opt.textContent = p.isDefault ? `${p.displayName || p.name} (Predeterminada)` : (p.displayName || p.name);
+            select.appendChild(opt);
+        });
+        if (saved && !Array.from(select.options).some(o => o.value === saved)) {
+            const opt = document.createElement('option');
+            opt.value = saved;
+            opt.textContent = saved;
+            select.appendChild(opt);
+        }
+        select.value = saved;
+    },
+
+    async savePosSettings() {
+        const ticketFormat = document.getElementById('settings-ticket-format')?.value || 'a4';
+        const ticketPrinter = document.getElementById('settings-ticket-printer')?.value || '';
+        const autoPrint = !!document.getElementById('settings-ticket-auto-print')?.checked;
+        const silentPrint = !!document.getElementById('settings-ticket-silent-print')?.checked;
+        const lockPin = (document.getElementById('settings-pos-lock-pin')?.value || '').trim() || '1234';
+
+        const status = document.getElementById('settings-pos-status');
+        if (status) { status.textContent = 'Guardando configuración POS...'; status.className = 'settings-status is-info'; }
+
+        try {
+            const settings = await window.api.settings.update({
+                ticket_format: ticketFormat,
+                ticket_printer: ticketPrinter,
+                ticket_auto_print: autoPrint,
+                ticket_silent_print: silentPrint,
+                pos_lock_pin: lockPin
+            });
+            this.currentAppSettings = { ...(this.currentAppSettings || {}), ...(settings || {}) };
+            if (status) { status.textContent = 'Configuración POS guardada correctamente.'; status.className = 'settings-status is-success'; }
         } catch (e) {
             if (status) { status.textContent = 'Error: ' + e.message; status.className = 'settings-status is-error'; }
         }
@@ -961,6 +1016,19 @@ export const settingsMethods = {
         this._globalShortcutHandler = (event) => {
             const loginOverlay = document.getElementById('login-overlay');
             if (loginOverlay && !loginOverlay.classList.contains('is-hidden')) return;
+            if (this.isPinLockOpen?.()) return;
+
+            if (event.key === 'F11' && !event.ctrlKey && !event.altKey && !event.metaKey) {
+                event.preventDefault();
+                this.toggleFullscreen?.();
+                return;
+            }
+
+            if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'l') {
+                event.preventDefault();
+                this.lockPosScreen?.();
+                return;
+            }
 
             const navTo = (view) => {
                 event.preventDefault();
@@ -1007,15 +1075,43 @@ export const settingsMethods = {
                     this.openPosSearchModal?.();
                     return;
                 }
-                if (event.key === 'F11' && !event.ctrlKey && !event.altKey) {
+                if ((event.key === 'Insert' && !event.ctrlKey && !event.altKey) || (event.ctrlKey && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'b')) {
                     event.preventDefault();
                     this.openPosCommonModal?.(false);
+                    return;
+                }
+                if (event.altKey && !event.ctrlKey && !event.shiftKey) {
+                    const altKey = event.key.toLowerCase();
+                    if (altKey === 'v') {
+                        event.preventDefault();
+                        this.openPriceCheckModal?.();
+                        return;
+                    }
+                    if (altKey === 'o') {
+                        event.preventDefault();
+                        this.openPosOrderChargeModal?.();
+                        return;
+                    }
+                    if (altKey === 'm') {
+                        event.preventDefault();
+                        this.openPosShiftModal?.();
+                        return;
+                    }
+                    if (altKey === 'd') {
+                        event.preventDefault();
+                        this.openPosReturnModal?.();
+                        return;
+                    }
+                }
+                if (event.ctrlKey && event.shiftKey && !event.altKey && event.key.toLowerCase() === 'p') {
+                    event.preventDefault();
+                    this.reprintLastSale?.();
                     return;
                 }
                 if ((event.key === 'F12' && !event.ctrlKey && !event.altKey) || (event.ctrlKey && event.key === 'Enter')) {
                     event.preventDefault();
                     if (!document.getElementById('pos-checkout-modal')?.hidden) {
-                        this.completeSale?.({ printTicket: false });
+                        this.completeSale?.({ printMode: 'auto' });
                     } else {
                         this.openCheckoutModal?.();
                     }
@@ -1024,7 +1120,7 @@ export const settingsMethods = {
                 if (event.ctrlKey && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'p') {
                     if (!document.getElementById('pos-checkout-modal')?.hidden) {
                         event.preventDefault();
-                        this.completeSale?.({ printTicket: true });
+                        this.completeSale?.({ printMode: 'pdf' });
                         return;
                     }
                 }
